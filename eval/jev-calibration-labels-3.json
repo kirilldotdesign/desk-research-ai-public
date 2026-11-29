@@ -1,0 +1,82 @@
+{
+ "spec_hash": "5548bbc967",
+ "exported_at": "2026-11-29T13:25:34.408Z",
+ "never_tags": [
+  "Weihnachten",
+  "Singer-Songwriter",
+  "Jazz",
+  "Soul",
+  "Deutschpop",
+  "Westeuropäischer Folk",
+  "Free Jazz",
+  "Drum & Bass",
+  "Metal",
+  "Deutschpunk",
+  "Glam Metal",
+  "80s Funk"
+ ],
+ "hidden_by_never": [
+  "m8284"
+ ],
+ "items": [
+  {
+   "id": "m6779",
+   "heading": "Shantel & Bucovina Club Soundsystem",
+   "comment": "Shantel is out, verbindung von balkan und bass is out, nur purer balkan ist interessant",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m6860",
+   "heading": "Evanora: Unlimited support: Angus Scratch Green + San Cha",
+   "answers": {
+    "interest": "go"
+   }
+  },
+  {
+   "id": "m7721",
+   "heading": "Polyphia | Perturbator",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m7716",
+   "heading": "Dis Fig, Space Afrika",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m11445",
+   "heading": "Dis Fig (us/de), Space Afrika (uk/de) Stubnitz presents: Exit Elbbrücken",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m7590",
+   "heading": "JAHNERATION -",
+   "comment": "kein kontinetales europäisches reggaer, roots reggae live, nicht als dj"
+  },
+  {
+   "id": "m8429",
+   "heading": "COILGUNS + Support",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m9289",
+   "heading": "Permanently Shadowed",
+   "answers": {
+    "interest": "go"
+   }
+  }
+ ],
+ "chat_notes": [
+  "Permanently Shadowed (Harsh Noise / Power Electronics, MS Stubnitz) = Volltreffer.",
+  "Artists bei sperrstunde falsch extrahiert: Titel = Reihenname, Artists nur im Text."
+ ]
+}

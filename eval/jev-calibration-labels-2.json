@@ -1,0 +1,59 @@
+{
+ "spec_hash": "c7179d1c92",
+ "exported_at": "2026-11-29T13:14:21.086Z",
+ "never_tags": [
+  "Weihnachten",
+  "Singer-Songwriter",
+  "Jazz",
+  "Soul",
+  "Deutschpop",
+  "Westeuropäischer Folk",
+  "Free Jazz",
+  "Drum & Bass",
+  "Metal",
+  "Deutschpunk",
+  "Glam Metal"
+ ],
+ "items": [
+  {
+   "id": "m6228",
+   "answers": {
+    "interest": "go"
+   }
+  },
+  {
+   "id": "m6646",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m11810",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m7797",
+   "answers": {
+    "interest": "unsure"
+   }
+  },
+  {
+   "id": "m7723",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m7903",
+   "answers": {
+    "interest": "no"
+   }
+  }
+ ],
+ "chat_notes": [
+  "Metal-Bands aus Runde 1/2 sind keine Extrem-Musik (Tagging-Fehler Claude).",
+  "Caribbean: Mainstream nein; aktuelle Interpreten höchstwahrscheinlich nein; DJ nur, wenn er alte Sachen spielt."
+ ]
+}
