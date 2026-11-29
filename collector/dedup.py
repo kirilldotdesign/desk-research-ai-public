@@ -43,6 +43,7 @@ VENUE_ALIASES = {
     "frau hedis tanzkaffee": "Frau Hedi",
     "markthalle hamburg": "Markthalle",
     "fabrik hamburg": "Fabrik",
+    "betty": "Betty",  # SPEC T20: one source writes "BETTY"
 }
 
 
@@ -68,9 +69,13 @@ def same_title(a, b):
     common = len(os.path.commonprefix([a, b]))
     if common >= 15:
         return True
+    wa, wb = a.split(), b.split()
+    # SPEC T20: "ÜBERJAZZ Kampnagel" vs "Überjazz Festival": one long first word is enough
+    # ("The …", "Top …" are too short to say anything)
+    if wa[0] == wb[0] and len(wa[0]) > 4:
+        return True
     # "Holy Mother - The Holy Storm Tour" vs "Holy Mother + Wicked Maraya – …": same first two words
     # (only ever compared within one venue and one day, across different sources)
-    wa, wb = a.split(), b.split()
     return len(wa) >= 2 and len(wb) >= 2 and wa[:2] == wb[:2] and len(" ".join(wa[:2])) >= 8
 
 

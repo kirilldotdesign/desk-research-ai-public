@@ -31,6 +31,22 @@ class AliasTest(unittest.TestCase):
         self.assertTrue(same_title("Billy Zach + Support: Snakevision", "Billy Zach („A little Hope“ Release Konzert) + Snakevision"))
         self.assertFalse(same_title("Top Ten", "Top Gun Night"))
 
+    def test_t20_long_first_word_is_enough(self):
+        from collector.dedup import same_title
+
+        # live 05.11: Kampnagel site vs Concert News, shown twice
+        self.assertTrue(same_title("ÜBERJAZZ Kampnagel", "Überjazz Festival"))
+        # short first words still need more than that
+        self.assertFalse(same_title("The Notwist", "The Hirsch Effekt"))
+        self.assertFalse(same_title("Kiss Kiss", "Kiss the Sky"))
+        # known trade-off: a generic long first word merges two shows of one venue on one day,
+        # if they come from two different sources (live 29.11: 0 such pairs in the feed)
+        self.assertTrue(same_title("Night Moves", "Night Beats"))
+
+    def test_t20_betty_one_name(self):
+        self.assertEqual(canonical_venue("BETTY"), "Betty")
+        self.assertEqual(canonical_venue("Betty"), "Betty")
+
     def test_fabrik_is_not_gaengeviertel(self):
         self.assertFalse(same_venue("Fabrik", "Fabrik Im Gängeviertel"))
         self.assertTrue(same_venue("Fabrik Im Gängeviertel", "Gängeviertel"))
