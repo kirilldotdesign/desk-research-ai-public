@@ -48,6 +48,11 @@ CREATE TABLE IF NOT EXISTS findings (
 -- the bot marks a finding when it has been sent to subscribers
 ALTER TABLE findings ADD COLUMN IF NOT EXISTS sent_at TIMESTAMPTZ;
 
+-- SPEC 2 v5 T24: Jev's probabilities {question: p}, an act from DADA DANCE, when asked (NULL = not asked yet)
+ALTER TABLE findings ADD COLUMN IF NOT EXISTS jev JSONB;
+ALTER TABLE findings ADD COLUMN IF NOT EXISTS taste_artist BOOLEAN;
+ALTER TABLE findings ADD COLUMN IF NOT EXISTS jev_at TIMESTAMPTZ;
+
 CREATE TABLE IF NOT EXISTS subscribers (
     chat_id     BIGINT PRIMARY KEY,
     name        TEXT,

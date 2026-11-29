@@ -1,6 +1,7 @@
 """Worker: takes new materials from the database, asks the model, writes findings.
+Then asks Jev about the taste of every upcoming event (SPEC 2 v5, worker/jev.py).
 
-This is the only place in the system where a model is called.
+The worker is the only place in the system where a model is called.
 """
 
 import json
@@ -9,6 +10,7 @@ import time
 import urllib.request
 
 import db
+from worker.jev import Jev
 
 SERVICE = "worker"
 MODEL = os.environ.get("MODEL", "anthropic/claude-haiku-5.5")
@@ -129,6 +131,7 @@ def main():
     db.init_schema(conn)
     db.log(SERVICE, f"жду новые материалы в базе, модель {MODEL}")
     last_retry = float("-inf")
+    jev = Jev()
     while True:
         try:
             # materials the model failed on go back into the queue once an hour
@@ -136,6 +139,7 @@ def main():
                 retry_failed(conn)
                 last_retry = time.monotonic()
             process_new(conn)
+            jev.process(conn)
         except Exception as error:
             db.log(SERVICE, f"упал: {error}")
             conn = db.connect()
