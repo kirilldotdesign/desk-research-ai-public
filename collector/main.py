@@ -47,9 +47,10 @@ def save(conn, source_id, run_id, event, from_aggregator=False):
         for duplicate_id, *_ in duplicates:
             conn.execute("DELETE FROM findings WHERE material_id = %s", (duplicate_id,))
             conn.execute("DELETE FROM materials WHERE id = %s", (duplicate_id,))
+    artists = event.get("artists") or []
     row = conn.execute(
-        """INSERT INTO materials (source_id, run_id, url, title, text, published_at, starts_at, venue)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+        """INSERT INTO materials (source_id, run_id, url, title, text, published_at, starts_at, venue, artists)
+           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
            ON CONFLICT (url) DO NOTHING RETURNING id""",
         (
             source_id,
@@ -60,8 +61,12 @@ def save(conn, source_id, run_id, event, from_aggregator=False):
             event["starts_at"],
             event["starts_at"],
             event["venue"],
+            artists,
         ),
     ).fetchone()
+    if row is None and artists:
+        # SPEC 2 v5 T23: events collected before the artists column get them on the next run
+        conn.execute("UPDATE materials SET artists = %s WHERE url = %s AND artists IS NULL", (artists, event["url"]))
     return row is not None
 
 

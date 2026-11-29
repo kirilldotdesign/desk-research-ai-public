@@ -57,6 +57,8 @@ CREATE TABLE IF NOT EXISTS subscribers (
 -- SPEC 1 (T1): events instead of AI news
 ALTER TABLE materials ADD COLUMN IF NOT EXISTS starts_at TIMESTAMPTZ;  -- event start, Europe/Berlin
 ALTER TABLE materials ADD COLUMN IF NOT EXISTS venue TEXT;            -- club / location name
+-- SPEC 2 v5 T23: the acts of the event, where the source names them (NULL = collected before T23)
+ALTER TABLE materials ADD COLUMN IF NOT EXISTS artists TEXT[];
 ALTER TABLE findings  ADD COLUMN IF NOT EXISTS event_type TEXT;       -- Konzert | Party | Sonstiges
 
 -- remove the AI template: findings -> materials -> sources (idempotent, by source name)

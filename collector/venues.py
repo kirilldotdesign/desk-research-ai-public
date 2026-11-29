@@ -2,6 +2,7 @@
 
 Every parser takes the page as text and returns a list of events:
     {"url", "title", "text", "starts_at" (aware datetime, Europe/Berlin), "venue"}
+and, where the source names the acts, "artists": [names] (SPEC 2 v5 T23).
 Fetching, the 14-day window and cancelled events are handled in collector/main.py.
 """
 
@@ -24,6 +25,36 @@ def clean(fragment):
     """HTML fragment -> one line of plain text."""
     text = re.sub(r"<[^>]+>", " ", fragment or "")
     return " ".join(htmllib.unescape(text).split())
+
+
+# ---------- SPEC 2 v5 T23: the acts of an event, so the series name is not taken for an artist ----------
+
+NOT_ACTS = re.compile(
+    r"^(support|special guests?|guests?|friends|tba|tbc|more|u\.\s?a\.|and more|live|dj|djs|unlimited|aftershowparty)$",
+    re.IGNORECASE,
+)
+# a series, festival or party name, not an act
+EVENT_WORDS = re.compile(r"(?i)\bfest(ival)?\b|\bvol\.|#\d|\btour\b|jubil[äa]um|\bnight\b|\bparty\b|\bclub\*\*\*")
+
+
+def split_acts(text):
+    """'NOWAR(Kiel) + Offcell (FFM/Darmstadt)' -> ['NOWAR', 'Offcell'].
+
+    Splits on commas, ' + ' and ' // ' only ('&' is often part of a band name), drops
+    '(origin)' notes, 'support' / 'feat.' / 'w/' / 'live:' / 'Djs:' words, tails like
+    ' - 4h Set' or ' | Techno', series / festival names and placeholders."""
+    text = re.sub(r"\([^)]*\)", " ", clean(text))
+    text = re.sub(r"^.*\*\*\*", "", text)  # "Off The Radar Club***Yur Mum" -> "Yur Mum"
+    acts = []
+    for part in re.split(r",|\s\+\s|\+(?=\s)|\s//\s", text):
+        part = re.sub(r"(?i)^\s*(support:?|feat\.?|ft\.?|w/|with)\s+", "", part)
+        part = re.sub(r"(?i)^\s*(live|djs?|dj-set)\s*:\s*", "", part)
+        part = re.split(r"\s[|–-]\s", part)[0]
+        part = re.sub(r"(?i)\s*&\s*more$", "", part)
+        part = " ".join(part.strip(" :;-*").split())
+        if part and not NOT_ACTS.match(part) and not EVENT_WORDS.search(part) and part not in acts:
+            acts.append(part)
+    return acts
 
 
 def at(day, time=None):
@@ -188,12 +219,15 @@ def parse_ohschonhell(page):
                 starts_at = at(e["date"], e.get("event_time") or None)
             except ValueError:
                 continue  # SPEC T21: one unreadable time drops this event, not the whole source
+            name = clean(e["name"])
+            guests = re.search(r"(?i)\s(?:w/|with|feat\.?)\s(.+)$", name)
             found[e["event_id"]] = {
                 "url": OHSCHONHELL + e["event_post"],
-                "title": clean(e["name"]),
+                "title": name,
                 "text": clean((e.get("lineup") or "").replace("<br />", " "))[:1500],
                 "starts_at": starts_at,
                 "venue": clean(e["location_name"]),
+                "artists": split_acts(re.sub(r"\s(&|b2b|B2B|x)\s", ", ", guests.group(1))) if guests else [],
             }
     return list(found.values())
 
@@ -245,6 +279,16 @@ SPERRSTUNDE = "https://www.sperrstunde.org"
 SPERRSTUNDE_MUSIC = {"Konzert", "Party"}  # the rest is talks, Küfa, workshops, demos
 
 
+def sperrstunde_acts(fragment):
+    """'Birthed, Jugendwerkhof, .PK., smr.tni, Tintin Patrone<br />harsh noise | …' -> the five acts.
+    Only a first line that looks like a list of names: several parts, no genre bars, no sentences."""
+    first = clean(re.split(r"<br\s*/?>|</p>", fragment, maxsplit=1)[0])
+    if "|" in first or re.search(r"[!?]$", first):
+        return []
+    acts = split_acts(first)
+    return acts if len(acts) >= 2 and all(len(a.split()) <= 5 for a in acts) else []
+
+
 def parse_sperrstunde(page):
     events = []
     for block in re.split(r'<div class="event event-published">', page)[1:]:
@@ -262,6 +306,7 @@ def parse_sperrstunde(page):
                 "text": "; ".join(x for x in (", ".join(sorted(categories)), clean(text.group(1)) if text else "") if x)[:1500],
                 "starts_at": at(link.group(2), time.group(1) if time else None),
                 "venue": clean(venue.group(1)),
+                "artists": sperrstunde_acts(text.group(1)) if text else [],
             }
         )
     return events
@@ -319,6 +364,14 @@ def parse_pudel(page):
 HAFENKLANG = "https://www.hafenklang.com"
 
 
+def hafenklang_acts(title):
+    """'Evanora: Unlimited support: Angus Scratch Green + San Cha' -> ['Evanora', 'Angus Scratch Green', 'San Cha']."""
+    title = re.sub(r"^.*\*\*\*\s*(live:\s*)?", "", title)  # "Off The Radar Club*** live: X" -> "X"
+    main, *support = re.split(r"(?i)\bsupport\b:?", title)
+    main = re.split(r":|\s[-–]\s", main)[0]
+    return split_acts(", ".join([main] + support))
+
+
 def parse_hafenklang(page):
     events, seen = [], set()
     for article in re.findall(r"<article class='cp-event.*?</article>", page, re.S):
@@ -342,6 +395,7 @@ def parse_hafenklang(page):
                 "text": "; ".join(clean(x.group(1)) for x in (kind, room, sub) if x)[:1500],
                 "starts_at": at(de_date(day.group(1) + "20" + day.group(2)), time.group(1) if time else None),
                 "venue": "Hafenklang",
+                "artists": hafenklang_acts(title) if kind and clean(kind.group(1)) == "Konzert" else [],
             }
         )
     return events
@@ -490,6 +544,7 @@ def parse_krach(page):
                 "text": "; ".join(x for x in (", ".join(genres), clean(artists.group(1)) if artists else "") if x),
                 "starts_at": at(day.group(1), time.group(1) if time else None),
                 "venue": venue,
+                "artists": split_acts(artists.group(1)) if artists else [clean(title.group(1))],
             }
         )
     return events
@@ -572,13 +627,16 @@ def parse_vamh(page):
         if not (link and when and len(heads) > 1):
             continue
         text = re.search(r'<p class="wrapped-text">(.*?)<a ', body, re.S)
+        title = clean(heads[1])
+        lineup = re.search(r"\smit\s(.+)$", title)
         events.append(
             {
                 "url": VAMH + link.group(1),
-                "title": clean(heads[1]),
+                "title": title,
                 "text": clean(text.group(1))[:1500] if text else "",
                 "starts_at": at(de_date(when.group(1)), when.group(2)),
                 "venue": clean(place.group(1)).split("|")[0].strip() if place else "VAMH",
+                "artists": split_acts(re.sub(r"\s(und|and)\s", ", ", lineup.group(1))) if lineup else [],
             }
         )
     return events
