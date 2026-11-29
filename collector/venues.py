@@ -8,7 +8,7 @@ Fetching, the 14-day window and cancelled events are handled in collector/main.p
 import html as htmllib
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 BERLIN = ZoneInfo("Europe/Berlin")
@@ -32,6 +32,8 @@ def at(day, time=None):
     if time:
         hour, minute = (int(x) for x in re.split(r"[:.]", time.strip())[:2])
     year, month, dom = (int(x) for x in day.split("-"))
+    if (hour, minute) == (24, 0):  # SPEC T21: "24:00" = midnight, the start of the next day
+        return datetime(year, month, dom, tzinfo=BERLIN) + timedelta(days=1)
     return datetime(year, month, dom, hour, minute, tzinfo=BERLIN)
 
 
@@ -182,11 +184,15 @@ def parse_ohschonhell(page):
         for e in day.get("events") or []:
             if not (e.get("name") and e.get("date") and e.get("event_post") and e.get("location_name")):
                 continue
+            try:
+                starts_at = at(e["date"], e.get("event_time") or None)
+            except ValueError:
+                continue  # SPEC T21: one unreadable time drops this event, not the whole source
             found[e["event_id"]] = {
                 "url": OHSCHONHELL + e["event_post"],
                 "title": clean(e["name"]),
                 "text": clean((e.get("lineup") or "").replace("<br />", " "))[:1500],
-                "starts_at": at(e["date"], e.get("event_time") or None),
+                "starts_at": starts_at,
                 "venue": clean(e["location_name"]),
             }
     return list(found.values())
