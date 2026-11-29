@@ -1,0 +1,127 @@
+{
+ "spec_hash": "2a046ffb30",
+ "exported_at": "2026-11-29T13:47:08.289Z",
+ "never_tags": [
+  "Weihnachten",
+  "Singer-Songwriter",
+  "Jazz",
+  "Soul",
+  "Deutschpop",
+  "Westeuropäischer Folk",
+  "Free Jazz",
+  "Drum & Bass",
+  "Metal",
+  "Deutschpunk",
+  "Glam Metal",
+  "80s Funk",
+  "Latin Hip-Hop",
+  "Darkwave",
+  "Gothic",
+  "Black Metal",
+  "Post-Punk",
+  "House",
+  "UK Garage"
+ ],
+ "hidden_by_never": [
+  "m9059",
+  "m8761",
+  "m11495",
+  "m11496",
+  "m11484",
+  "m11407",
+  "m11423",
+  "m12571"
+ ],
+ "items": [
+  {
+   "id": "m8631",
+   "heading": "Basement Reggae",
+   "comment": "habe doch gesagt reggae als dj-party nicht vorschalgen!"
+  },
+  {
+   "id": "m8740",
+   "heading": "80´s Electric",
+   "comment": "80´s Electric als partyx nimeals",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m8737",
+   "heading": "42 JAHRE ATISHAs JUNGBRUNNEN / Electro & Disco Dance Mix",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m10096",
+   "heading": "HOKETUS 2 mit La Festa delle Rane, Chien Fer, Brutto",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m9107",
+   "heading": "Offene Formation #1",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m9542",
+   "heading": "Mental Cruelty",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m9792",
+   "heading": "SYSTEM OLYMPIA (LIVE) - DJ: DonPopon",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m10098",
+   "heading": "Sounding Situations - Secret Sun",
+   "answers": {
+    "interest": "unsure"
+   }
+  },
+  {
+   "id": "m10323",
+   "heading": "üBELST UNVERSTäRKT: PERCUSSION -",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m10869",
+   "heading": "Hezron Chetty (Folk, World, Nu Jazz)",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m10754",
+   "heading": "Passierzettel - 30jähriges Bühnen Jubiläum & Record Release support: Ditterich von Euler‑Donnersperg",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m11711",
+   "heading": "Cory Wong presents The Fretboard Odyssey",
+   "answers": {
+    "interest": "no"
+   }
+  },
+  {
+   "id": "m11485",
+   "heading": "Excrementory Grindfuckers, Midnight Prey, Ritvs",
+   "answers": {
+    "interest": "no"
+   }
+  }
+ ]
+}
