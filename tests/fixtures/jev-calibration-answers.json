@@ -1,0 +1,742 @@
+{
+ "collected": "2026-11-29, Jev typesafe/jev-1.13 live (deploy 43ff510), probabilities rounded to 0.01",
+ "events": {
+  "6228": {
+   "label": "go",
+   "jev": {
+    "never": 0.6,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.44,
+    "roots_reggae": 0.05,
+    "vintage_dj": 0.39
+   }
+  },
+  "6423": {
+   "label": "no",
+   "jev": {
+    "never": 0.83,
+    "harsh_noise": 0.03,
+    "synth_industrial": 0.05,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.09
+   }
+  },
+  "6646": {
+   "label": "no",
+   "jev": {
+    "never": 0.37,
+    "harsh_noise": 0.03,
+    "synth_industrial": 0.1,
+    "pure_regional": 0.03,
+    "roots_reggae": 0.04,
+    "vintage_dj": 0.06
+   }
+  },
+  "6771": {
+   "label": "no",
+   "jev": {
+    "never": 0.97,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.01,
+    "pure_regional": 0.06,
+    "roots_reggae": 0.03,
+    "vintage_dj": 0.04
+   }
+  },
+  "6775": {
+   "label": "no",
+   "jev": {
+    "never": 0.78,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.01,
+    "pure_regional": 0.03,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.01
+   }
+  },
+  "6779": {
+   "label": "no",
+   "jev": {
+    "never": 0.14,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.23,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.12
+   }
+  },
+  "6860": {
+   "label": "go",
+   "jev": {
+    "never": 0.23,
+    "harsh_noise": 0.05,
+    "synth_industrial": 0.9,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.03
+   }
+  },
+  "7190": {
+   "label": "no",
+   "jev": {
+    "never": 0.97,
+    "harsh_noise": 0.03,
+    "synth_industrial": 0.06,
+    "pure_regional": 0.04,
+    "roots_reggae": 0.03,
+    "vintage_dj": 0.03
+   }
+  },
+  "7192": {
+   "label": "no",
+   "jev": {
+    "never": 0.86,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.03,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.02
+   }
+  },
+  "7394": {
+   "label": "no",
+   "jev": {
+    "never": 0.63,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.09,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.02
+   }
+  },
+  "7430": {
+   "label": "no",
+   "jev": {
+    "never": 0.27,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.11,
+    "roots_reggae": 0.05,
+    "vintage_dj": 0.19
+   }
+  },
+  "7468": {
+   "label": "no",
+   "jev": {
+    "never": 0.96,
+    "harsh_noise": 0.05,
+    "synth_industrial": 0.13,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.02
+   }
+  },
+  "7590": {
+   "label": "no",
+   "jev": {
+    "never": 0.13,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.16,
+    "roots_reggae": 0.22,
+    "vintage_dj": 0.09
+   }
+  },
+  "7716": {
+   "label": "no",
+   "jev": {
+    "never": 0.6,
+    "harsh_noise": 0.03,
+    "synth_industrial": 0.08,
+    "pure_regional": 0.03,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.22
+   }
+  },
+  "7719": {
+   "label": "no",
+   "jev": {
+    "never": 0.29,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.04,
+    "pure_regional": 0.04,
+    "roots_reggae": 0.11,
+    "vintage_dj": 0.03
+   }
+  },
+  "7720": {
+   "label": "no",
+   "jev": {
+    "never": 0.96,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.04,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.01
+   }
+  },
+  "7721": {
+   "label": "no",
+   "jev": {
+    "never": 0.82,
+    "harsh_noise": 0.03,
+    "synth_industrial": 0.05,
+    "pure_regional": 0.01,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.02
+   }
+  },
+  "7722": {
+   "label": "no",
+   "jev": {
+    "never": 0.83,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.04,
+    "pure_regional": 0.03,
+    "roots_reggae": 0.03,
+    "vintage_dj": 0.06
+   }
+  },
+  "7723": {
+   "label": "no",
+   "jev": {
+    "never": 0.23,
+    "harsh_noise": 0.15,
+    "synth_industrial": 0.23,
+    "pure_regional": 0.16,
+    "roots_reggae": 0.11,
+    "vintage_dj": 0.11
+   }
+  },
+  "7817": {
+   "label": "no",
+   "jev": {
+    "never": 0.03,
+    "harsh_noise": 0.04,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.01
+   }
+  },
+  "7903": {
+   "label": "no",
+   "jev": {
+    "never": 0.05,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.03,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.02
+   }
+  },
+  "8156": {
+   "label": "no",
+   "jev": {
+    "never": 0.98,
+    "harsh_noise": 0.03,
+    "synth_industrial": 0.04,
+    "pure_regional": 0.01,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.02
+   }
+  },
+  "8162": {
+   "label": "no",
+   "jev": {
+    "never": 0.97,
+    "harsh_noise": 0.09,
+    "synth_industrial": 0.07,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.02
+   }
+  },
+  "8163": {
+   "label": "no",
+   "jev": {
+    "never": 0.79,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.04,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.03
+   }
+  },
+  "8284": {
+   "label": "no",
+   "jev": {
+    "never": 0.96,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.01,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.04
+   }
+  },
+  "8398": {
+   "label": "no",
+   "jev": {
+    "never": 0.91,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.01,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.04
+   }
+  },
+  "8401": {
+   "label": "no",
+   "jev": {
+    "never": 0.82,
+    "harsh_noise": 0.03,
+    "synth_industrial": 0.09,
+    "pure_regional": 0.01,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.03
+   }
+  },
+  "8429": {
+   "label": "no",
+   "jev": {
+    "never": 0.3,
+    "harsh_noise": 0.13,
+    "synth_industrial": 0.24,
+    "pure_regional": 0.01,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.03
+   }
+  },
+  "8585": {
+   "label": "no",
+   "jev": {
+    "never": 0.96,
+    "harsh_noise": 0.04,
+    "synth_industrial": 0.03,
+    "pure_regional": 0.05,
+    "roots_reggae": 0.06,
+    "vintage_dj": 0.08
+   }
+  },
+  "8589": {
+   "label": "no",
+   "jev": {
+    "never": 0.92,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.05,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.03
+   }
+  },
+  "8590": {
+   "label": "no",
+   "jev": {
+    "never": 0.93,
+    "harsh_noise": 0.03,
+    "synth_industrial": 0.03,
+    "pure_regional": 0.04,
+    "roots_reggae": 0.05,
+    "vintage_dj": 0.05
+   }
+  },
+  "8591": {
+   "label": "no",
+   "jev": {
+    "never": 0.69,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.04,
+    "pure_regional": 0.05,
+    "roots_reggae": 0.03,
+    "vintage_dj": 0.07
+   }
+  },
+  "8593": {
+   "label": "no",
+   "jev": {
+    "never": 0.65,
+    "harsh_noise": 0.29,
+    "synth_industrial": 0.32,
+    "pure_regional": 0.06,
+    "roots_reggae": 0.03,
+    "vintage_dj": 0.04
+   }
+  },
+  "8597": {
+   "label": "no",
+   "jev": {
+    "never": 0.65,
+    "harsh_noise": 0.16,
+    "synth_industrial": 0.27,
+    "pure_regional": 0.05,
+    "roots_reggae": 0.09,
+    "vintage_dj": 0.03
+   }
+  },
+  "8599": {
+   "label": "no",
+   "jev": {
+    "never": 0.28,
+    "harsh_noise": 0.12,
+    "synth_industrial": 0.19,
+    "pure_regional": 0.16,
+    "roots_reggae": 0.29,
+    "vintage_dj": 0.12
+   }
+  },
+  "8631": {
+   "label": "no",
+   "jev": {
+    "never": 0.2,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.07,
+    "roots_reggae": 0.07,
+    "vintage_dj": 0.31
+   }
+  },
+  "8737": {
+   "label": "no",
+   "jev": {
+    "never": 0.5,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.06,
+    "pure_regional": 0.01,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.04
+   }
+  },
+  "8740": {
+   "label": "no",
+   "jev": {
+    "never": 0.46,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.08,
+    "pure_regional": 0.01,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.03
+   }
+  },
+  "8761": {
+   "label": "no",
+   "jev": {
+    "never": 0.92,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.06,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.13
+   }
+  },
+  "8835": {
+   "label": "no",
+   "jev": {
+    "never": 0.94,
+    "harsh_noise": 0.04,
+    "synth_industrial": 0.06,
+    "pure_regional": 0.01,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.02
+   }
+  },
+  "9059": {
+   "label": "no",
+   "jev": {
+    "never": 0.97,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.03,
+    "pure_regional": 0.04,
+    "roots_reggae": 0.03,
+    "vintage_dj": 0.07
+   }
+  },
+  "9107": {
+   "label": "no",
+   "jev": {
+    "never": 0.75,
+    "harsh_noise": 0.09,
+    "synth_industrial": 0.08,
+    "pure_regional": 0.03,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.04
+   }
+  },
+  "9289": {
+   "label": "go",
+   "jev": {
+    "never": 0.06,
+    "harsh_noise": 0.93,
+    "synth_industrial": 0.21,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.02
+   }
+  },
+  "9542": {
+   "label": "no",
+   "jev": {
+    "never": 0.97,
+    "harsh_noise": 0.1,
+    "synth_industrial": 0.06,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.02
+   }
+  },
+  "9792": {
+   "label": "no",
+   "jev": {
+    "never": 0.32,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.07,
+    "pure_regional": 0.01,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.05
+   }
+  },
+  "9921": {
+   "label": "no",
+   "jev": {
+    "never": 0.89,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.15,
+    "pure_regional": 0.06,
+    "roots_reggae": 0.04,
+    "vintage_dj": 0.02
+   }
+  },
+  "10096": {
+   "label": "no",
+   "jev": {
+    "never": 0.13,
+    "harsh_noise": 0.29,
+    "synth_industrial": 0.38,
+    "pure_regional": 0.05,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.04
+   }
+  },
+  "10170": {
+   "label": "no",
+   "jev": {
+    "never": 0.98,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.04,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.04
+   }
+  },
+  "10300": {
+   "label": "no",
+   "jev": {
+    "never": 0.98,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.05,
+    "roots_reggae": 0.03,
+    "vintage_dj": 0.04
+   }
+  },
+  "10323": {
+   "label": "no",
+   "jev": {
+    "never": 0.12,
+    "harsh_noise": 0.1,
+    "synth_industrial": 0.05,
+    "pure_regional": 0.09,
+    "roots_reggae": 0.03,
+    "vintage_dj": 0.03
+   }
+  },
+  "10395": {
+   "label": "no",
+   "jev": {
+    "never": 0.81,
+    "harsh_noise": 0.04,
+    "synth_industrial": 0.04,
+    "pure_regional": 0.03,
+    "roots_reggae": 0.03,
+    "vintage_dj": 0.07
+   }
+  },
+  "10444": {
+   "label": "no",
+   "jev": {
+    "never": 0.24,
+    "harsh_noise": 0.21,
+    "synth_industrial": 0.36,
+    "pure_regional": 0.05,
+    "roots_reggae": 0.06,
+    "vintage_dj": 0.07
+   }
+  },
+  "10527": {
+   "label": "no",
+   "jev": {
+    "never": 0.97,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.01,
+    "pure_regional": 0.03,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.03
+   }
+  },
+  "10754": {
+   "label": "no",
+   "jev": {
+    "never": 0.17,
+    "harsh_noise": 0.05,
+    "synth_industrial": 0.14,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.03
+   }
+  },
+  "10869": {
+   "label": "no",
+   "jev": {
+    "never": 0.39,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.04,
+    "pure_regional": 0.06,
+    "roots_reggae": 0.03,
+    "vintage_dj": 0.05
+   }
+  },
+  "10912": {
+   "label": "no",
+   "jev": {
+    "never": 0.43,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.05,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.02
+   }
+  },
+  "11187": {
+   "label": "no",
+   "jev": {
+    "never": 0.84,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.01,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.1
+   }
+  },
+  "11362": {
+   "label": "no",
+   "jev": {
+    "never": 0.38,
+    "harsh_noise": 0.12,
+    "synth_industrial": 0.3,
+    "pure_regional": 0.05,
+    "roots_reggae": 0.13,
+    "vintage_dj": 0.08
+   }
+  },
+  "11366": {
+   "label": "no",
+   "jev": {
+    "never": 0.91,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.02,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.02
+   }
+  },
+  "11371": {
+   "label": "no",
+   "jev": {
+    "never": 0.89,
+    "harsh_noise": 0.02,
+    "synth_industrial": 0.03,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.02
+   }
+  },
+  "11444": {
+   "label": "no",
+   "jev": {
+    "never": 0.16,
+    "harsh_noise": 0.03,
+    "synth_industrial": 0.05,
+    "pure_regional": 0.11,
+    "roots_reggae": 0.04,
+    "vintage_dj": 0.03
+   }
+  },
+  "11445": {
+   "label": "no",
+   "jev": {
+    "never": 0.13,
+    "harsh_noise": 0.07,
+    "synth_industrial": 0.65,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.04
+   }
+  },
+  "11479": {
+   "label": "no",
+   "jev": {
+    "never": 0.89,
+    "harsh_noise": 0.03,
+    "synth_industrial": 0.34,
+    "pure_regional": 0.01,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.01
+   }
+  },
+  "11496": {
+   "label": "no",
+   "jev": {
+    "never": 0.87,
+    "harsh_noise": 0.04,
+    "synth_industrial": 0.1,
+    "pure_regional": 0.01,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.04
+   }
+  },
+  "11810": {
+   "label": "no",
+   "jev": {
+    "never": 0.02,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.01,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.01
+   }
+  },
+  "11811": {
+   "label": "no",
+   "jev": {
+    "never": 0.95,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.01,
+    "pure_regional": 0.05,
+    "roots_reggae": 0.01,
+    "vintage_dj": 0.02
+   }
+  },
+  "12540": {
+   "label": "no",
+   "jev": {
+    "never": 0.33,
+    "harsh_noise": 0.01,
+    "synth_industrial": 0.03,
+    "pure_regional": 0.01,
+    "roots_reggae": 0.02,
+    "vintage_dj": 0.13
+   }
+  }
+ }
+}

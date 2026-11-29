@@ -22,4 +22,17 @@ def load(path=TASTE_FILE):
         "never": list(data.get("never") or []),
         "questions": dict(data.get("questions") or {}),
         "artists": list(data.get("artists") or []),
+        "thresholds": {k: float(v) for k, v in (data.get("thresholds") or {}).items()},
     }
+
+
+def wants_push(jev, taste_artist, thresholds):
+    """SPEC 2 v5: an act from DADA DANCE always; otherwise one yes question at or above its
+    threshold and the stop-list question below its own. Not asked yet -> no push."""
+    if taste_artist:
+        return True
+    if not jev:
+        return False
+    if jev.get("never", 1.0) >= thresholds["never"]:
+        return False
+    return any(jev.get(q, 0.0) >= t for q, t in thresholds.items() if q != "never")
