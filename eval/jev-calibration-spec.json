@@ -1,8 +1,8 @@
 {
- "title": "Kalibrierung Jev, Runde 3: nur deine Genres",
- "intro": "Nur Events, deren Stil zu deinem Geschmack passen **könnte** (Disco/Italo, Funk, Reggae, Balkan/World, Wave/EBM/Post-Punk, Noise/Experimental, Grind/Black Metal …) — 31 aus dem Feed der nächsten 14 Tage. Mehr gibt es dort nicht. Frage: **Würdest du hingehen?** Wenn dich ein Stil nie interessiert: „… niemals“. Gründe gern als Kommentar (z. B. „aktuelle Band, nicht Vintage“) — daraus werden die Regeln.\n\nDeine Ausschlüsse aus Runde 1 und 2 sind gesetzt. Am Ende „JSON für den Agenten kopieren“.",
- "task": "Runde 3 der Jev-Kalibrierung (hamburg-clubnacht, SPEC 2 v4, T24): nur Events aus Kirills Genres. JSON speichern als eval/jev-calibration-labels-3.json. Antworten go / no / unsure, Kommentare = Gründe; never_tags in die Stoppliste. Präzision der Genre-Liste berechnen: Anteil go unter den sichtbaren Events.",
- "file_stem": "jev-calibration-3",
+ "title": "Kalibrierung Jev, Runde 3b: restliche Events, Hörlinks pro Artist",
+ "intro": "Die 22 offenen Events aus Runde 3. Jetzt mit **Hörlinks pro Artist** (YouTube / Bandcamp / Spotify), nicht mehr nach dem Eventnamen gesucht. Bei Motto- und DJ-Abenden ohne Namen gibt es nur die Event-Seite.\n\nFrage wie gehabt: **Würdest du hingehen?** Gründe gern als Kommentar. Am Ende „JSON für den Agenten kopieren“.",
+ "task": "Runde 3b der Jev-Kalibrierung (hamburg-clubnacht, SPEC 2 v4, T24): nur Events aus Kirills Genres. JSON speichern als eval/jev-calibration-labels-3b.json. Antworten go / no / unsure, Kommentare = Gründe; never_tags in die Stoppliste. Präzision der Genre-Liste berechnen: Anteil go unter den sichtbaren Events.",
+ "file_stem": "jev-calibration-3b",
  "numbered": true,
  "general_comment": true,
  "item_defaults": {
@@ -23,7 +23,8 @@
    "Drum & Bass",
    "Metal",
    "Deutschpunk",
-   "Glam Metal"
+   "Glam Metal",
+   "80s Funk"
   ]
  },
  "ui": {
@@ -51,302 +52,13 @@
  },
  "items": [
   {
-   "id": "m6779",
-   "heading": "Shantel & Bucovina Club Soundsystem",
-   "meta": "Mo 30.11 · Mojo Club · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Shantel+%26+Bucovina+Club+Soundsystem",
-   "body": "**Balkan-Beats mit Live-Brass und Gypsy-Sound**\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Shantel+%26+Bucovina+Club+Soundsystem) · [Bandcamp](https://bandcamp.com/search?q=Shantel+%26+Bucovina+Club+Soundsystem) · [Spotify](https://open.spotify.com/search/Shantel%20%26%20Bucovina%20Club%20Soundsystem) · [Seite: concert-news.de](https://www.concert-news.de/konzertkalender/#2026-11-30-shantel-bucovina-club-soundsystem-mojo-club) (nur Kalender)",
-   "tags": [
-    "Balkan",
-    "Gypsy-Brass"
-   ],
-   "questions": [
-    {
-     "id": "interest",
-     "type": "choice",
-     "label": "Würdest du hingehen?",
-     "options": [
-      {
-       "value": "go",
-       "label": "Würde hingehen"
-      },
-      {
-       "value": "no",
-       "label": "Sicher nicht"
-      },
-      {
-       "value": "unsure",
-       "label": "Weiß nicht"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "m6860",
-   "heading": "Evanora: Unlimited support: Angus Scratch Green + San Cha",
-   "meta": "Mo 30.11 20:00 · Hafenklang · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Evanora%3A+Unlimited+support%3A+Angus+Scratch+Green+%2B+San+Cha",
-   "body": "**Synth-Punk, Electro-Industrial und Experimental-Pop**\n\nKonzert; Hafenklang; Synth-Punk - Electro-Industrial - Experimental-Pop.\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Evanora%3A+Unlimited+support%3A+Angus+Scratch+Green+%2B+San+Cha) · [Bandcamp](https://bandcamp.com/search?q=Evanora%3A+Unlimited+support%3A+Angus+Scratch+Green+%2B+San+Cha) · [Spotify](https://open.spotify.com/search/Evanora%3A%20Unlimited%20support%3A%20Angus%20Scratch%20Green%20%2B%20San%20Cha) · [Seite: hafenklang.com](https://www.hafenklang.com/programm?cpnr=70115)",
-   "tags": [
-    "Synth-Punk",
-    "Electro-Industrial",
-    "Experimental"
-   ],
-   "questions": [
-    {
-     "id": "interest",
-     "type": "choice",
-     "label": "Würdest du hingehen?",
-     "options": [
-      {
-       "value": "go",
-       "label": "Würde hingehen"
-      },
-      {
-       "value": "no",
-       "label": "Sicher nicht"
-      },
-      {
-       "value": "unsure",
-       "label": "Weiß nicht"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "m7721",
-   "heading": "Polyphia | Perturbator",
-   "meta": "Mi 02.12 · Docks · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Polyphia+%7C+Perturbator",
-   "body": "**Instrumental-Prog-Metal und Synthwave**\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Polyphia+%7C+Perturbator) · [Bandcamp](https://bandcamp.com/search?q=Polyphia+%7C+Perturbator) · [Spotify](https://open.spotify.com/search/Polyphia%20%7C%20Perturbator) · [Seite: concert-news.de](https://www.concert-news.de/konzertkalender/#2026-12-02-polyphia-perturbator-docks) (nur Kalender)",
-   "tags": [
-    "Synthwave",
-    "Prog-Metal"
-   ],
-   "questions": [
-    {
-     "id": "interest",
-     "type": "choice",
-     "label": "Würdest du hingehen?",
-     "options": [
-      {
-       "value": "go",
-       "label": "Würde hingehen"
-      },
-      {
-       "value": "no",
-       "label": "Sicher nicht"
-      },
-      {
-       "value": "unsure",
-       "label": "Weiß nicht"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "m7716",
-   "heading": "Dis Fig, Space Afrika",
-   "meta": "Mi 02.12 · MS Stubnitz · Party",
-   "link": "https://www.youtube.com/results?search_query=Dis+Fig%2C+Space+Afrika",
-   "body": "**DJ-Set, Afro-Electronica und Club-Sounds**\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Dis+Fig%2C+Space+Afrika) · [Bandcamp](https://bandcamp.com/search?q=Dis+Fig%2C+Space+Afrika) · [Spotify](https://open.spotify.com/search/Dis%20Fig%2C%20Space%20Afrika) · [Seite: concert-news.de](https://www.concert-news.de/konzertkalender/#2026-12-02-dis-fig-space-afrika-ms-stubnitz) (nur Kalender)",
-   "tags": [
-    "Experimentelle Elektronik",
-    "Afro-Electronica"
-   ],
-   "questions": [
-    {
-     "id": "interest",
-     "type": "choice",
-     "label": "Würdest du hingehen?",
-     "options": [
-      {
-       "value": "go",
-       "label": "Würde hingehen"
-      },
-      {
-       "value": "no",
-       "label": "Sicher nicht"
-      },
-      {
-       "value": "unsure",
-       "label": "Weiß nicht"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "m11445",
-   "heading": "Dis Fig (us/de), Space Afrika (uk/de) Stubnitz presents: Exit Elbbrücken",
-   "meta": "Mi 02.12 19:30 · MS Stubnitz · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Dis+Fig+%28us%2Fde%29%2C+Space+Afrika+%28uk%2Fde%29+Stubnitz+presents%3A+Exit+Elbbr%C3%BCcken",
-   "body": "**Experimentelle Elektronik, Industrial und Ambient**\n\nKonzert; experimental | electronic | industrial | ambient | modern classical | trip hop\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Dis+Fig+%28us%2Fde%29%2C+Space+Afrika+%28uk%2Fde%29+Stubnitz+presents%3A+Exit+Elbbr%C3%BCcken) · [Bandcamp](https://bandcamp.com/search?q=Dis+Fig+%28us%2Fde%29%2C+Space+Afrika+%28uk%2Fde%29+Stubnitz+presents%3A+Exit+Elbbr%C3%BCcken) · [Spotify](https://open.spotify.com/search/Dis%20Fig%20%28us%2Fde%29%2C%20Space%20Afrika%20%28uk%2Fde%29%20Stubnitz%20presents%3A%20Exit%20Elbbr%C3%BCcken) · [Seite: sperrstunde.org](https://www.sperrstunde.org/events/2026-12-02-dis-fig-us-de-space-afrika-uk-de-stubnitz-presents-exit-elbbruecken-ea9c9d53-80f0-4dd4-bd87-89e38a0c0e22)",
-   "tags": [
-    "Experimentelle Elektronik",
-    "Industrial",
-    "Ambient"
-   ],
-   "questions": [
-    {
-     "id": "interest",
-     "type": "choice",
-     "label": "Würdest du hingehen?",
-     "options": [
-      {
-       "value": "go",
-       "label": "Würde hingehen"
-      },
-      {
-       "value": "no",
-       "label": "Sicher nicht"
-      },
-      {
-       "value": "unsure",
-       "label": "Weiß nicht"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "m7590",
-   "heading": "JAHNERATION -",
-   "meta": "Mi 02.12 21:00 · Knust · Konzert",
-   "link": "https://www.youtube.com/results?search_query=JAHNERATION+-",
-   "body": "**Reggae mit Live-Band**\n\nREGGAE\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=JAHNERATION+-) · [Bandcamp](https://bandcamp.com/search?q=JAHNERATION+-) · [Spotify](https://open.spotify.com/search/JAHNERATION%20-) · [Seite: knusthamburg.de](https://knusthamburg.de/event/jahneration_111667553/)",
-   "tags": [
-    "Reggae"
-   ],
-   "questions": [
-    {
-     "id": "interest",
-     "type": "choice",
-     "label": "Würdest du hingehen?",
-     "options": [
-      {
-       "value": "go",
-       "label": "Würde hingehen"
-      },
-      {
-       "value": "no",
-       "label": "Sicher nicht"
-      },
-      {
-       "value": "unsure",
-       "label": "Weiß nicht"
-      }
-     ]
-    }
-   ]
-  },
-  {
    "id": "m8631",
    "heading": "Basement Reggae",
    "meta": "Do 03.12 20:00 · Tiefgang Bar · Party",
-   "link": "https://www.youtube.com/results?search_query=Basement+Reggae",
-   "body": "**Partyabend mit Tresenbetrieb**\n\nParty, Tresen\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Basement+Reggae) · [Bandcamp](https://bandcamp.com/search?q=Basement+Reggae) · [Spotify](https://open.spotify.com/search/Basement%20Reggae) · [Seite: sperrstunde.org](https://www.sperrstunde.org/events/2026-12-03-basement-reggae)",
+   "link": "https://www.sperrstunde.org/events/2026-12-03-basement-reggae",
+   "body": "**Partyabend mit Tresenbetrieb**\n\nParty, Tresen\n\nKein Artist genannt (DJ-/Motto-Abend). [Seite: sperrstunde.org](https://www.sperrstunde.org/events/2026-12-03-basement-reggae)",
    "tags": [
     "Reggae"
-   ],
-   "questions": [
-    {
-     "id": "interest",
-     "type": "choice",
-     "label": "Würdest du hingehen?",
-     "options": [
-      {
-       "value": "go",
-       "label": "Würde hingehen"
-      },
-      {
-       "value": "no",
-       "label": "Sicher nicht"
-      },
-      {
-       "value": "unsure",
-       "label": "Weiß nicht"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "m8284",
-   "heading": "Ludwig Mausberg (80's Funk, House)",
-   "meta": "Do 03.12 21:00 · Pony Bar · Party",
-   "link": "https://www.youtube.com/results?search_query=Ludwig+Mausberg+%2880%27s+Funk%2C+House%29",
-   "body": "**80s-Funk und House, DJ-Set**\n\nPony Bar , Allende-Platz 1 Hamburg\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Ludwig+Mausberg+%2880%27s+Funk%2C+House%29) · [Bandcamp](https://bandcamp.com/search?q=Ludwig+Mausberg+%2880%27s+Funk%2C+House%29) · [Spotify](https://open.spotify.com/search/Ludwig%20Mausberg%20%2880%27s%20Funk%2C%20House%29) · [Seite: programm.ponybar.de](https://programm.ponybar.de/?id=3195052d-98aa-48fe-9857-ea0f5bc2e90d)",
-   "tags": [
-    "80s Funk",
-    "House"
-   ],
-   "questions": [
-    {
-     "id": "interest",
-     "type": "choice",
-     "label": "Würdest du hingehen?",
-     "options": [
-      {
-       "value": "go",
-       "label": "Würde hingehen"
-      },
-      {
-       "value": "no",
-       "label": "Sicher nicht"
-      },
-      {
-       "value": "unsure",
-       "label": "Weiß nicht"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "m8429",
-   "heading": "COILGUNS + Support",
-   "meta": "Fr 04.12 · Hafenklang · Konzert",
-   "link": "https://www.youtube.com/results?search_query=COILGUNS+%2B+Support",
-   "body": "**Noise-Punk mit Vorband**\n\nKonzert; Hafenklang; presented by trapped in purgatory\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=COILGUNS+%2B+Support) · [Bandcamp](https://bandcamp.com/search?q=COILGUNS+%2B+Support) · [Spotify](https://open.spotify.com/search/COILGUNS%20%2B%20Support) · [Seite: hafenklang.com](https://www.hafenklang.com/programm?cpnr=70124)",
-   "tags": [
-    "Noise-Punk",
-    "Hardcore"
-   ],
-   "questions": [
-    {
-     "id": "interest",
-     "type": "choice",
-     "label": "Würdest du hingehen?",
-     "options": [
-      {
-       "value": "go",
-       "label": "Würde hingehen"
-      },
-      {
-       "value": "no",
-       "label": "Sicher nicht"
-      },
-      {
-       "value": "unsure",
-       "label": "Weiß nicht"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "m9289",
-   "heading": "Permanently Shadowed",
-   "meta": "Fr 04.12 19:30 · MS Stubnitz · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Permanently+Shadowed",
-   "body": "**Harsh Noise, Wall Noise und Power Electronics**\n\nKonzert; PERMANENTLY SHADOWED Birthed, Jugendwerkhof, .PK., smr.tni, Tintin Patrone harsh noise | wall noise | power electronics\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Permanently+Shadowed) · [Bandcamp](https://bandcamp.com/search?q=Permanently+Shadowed) · [Spotify](https://open.spotify.com/search/Permanently%20Shadowed) · [Seite: sperrstunde.org](https://www.sperrstunde.org/events/2026-12-04-permanently-shadowed)",
-   "tags": [
-    "Harsh Noise",
-    "Power Electronics"
    ],
    "questions": [
     {
@@ -374,8 +86,8 @@
    "id": "m8740",
    "heading": "80´s Electric",
    "meta": "Fr 04.12 21:00 · Cascadas · Party",
-   "link": "https://www.youtube.com/results?search_query=80%C2%B4s+Electric",
-   "body": "**Pop, Wave, NDW und Italo Disco**\n\nParty; Pop & Wave / Neue Deutsche Welle / Italo Disco\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=80%C2%B4s+Electric) · [Bandcamp](https://bandcamp.com/search?q=80%C2%B4s+Electric) · [Spotify](https://open.spotify.com/search/80%C2%B4s%20Electric) · [Seite: cascadas.club](https://cascadas.club/programm/#article-2998)",
+   "link": "https://cascadas.club/programm/#article-2998",
+   "body": "**Pop, Wave, NDW und Italo Disco**\n\nParty; Pop & Wave / Neue Deutsche Welle / Italo Disco\n\nKein Artist genannt (DJ-/Motto-Abend). [Seite: cascadas.club](https://cascadas.club/programm/#article-2998)",
    "tags": [
     "Italo Disco",
     "NDW",
@@ -407,8 +119,8 @@
    "id": "m8737",
    "heading": "42 JAHRE ATISHAs JUNGBRUNNEN / Electro & Disco Dance Mix",
    "meta": "Fr 04.12 21:00 · Cascadas · Party",
-   "link": "https://www.youtube.com/results?search_query=42+JAHRE+ATISHAs+JUNGBRUNNEN+%2F+Electro+%26+Disco+Dance+Mix",
-   "body": "**Geburtstagsparty mit Electro- und Disco-Sounds**\n\nParty; Abendkasse: 14€ inkl. Garderobe\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=42+JAHRE+ATISHAs+JUNGBRUNNEN+%2F+Electro+%26+Disco+Dance+Mix) · [Bandcamp](https://bandcamp.com/search?q=42+JAHRE+ATISHAs+JUNGBRUNNEN+%2F+Electro+%26+Disco+Dance+Mix) · [Spotify](https://open.spotify.com/search/42%20JAHRE%20ATISHAs%20JUNGBRUNNEN%20%2F%20Electro%20%26%20Disco%20Dance%20Mix) · [Seite: cascadas.club](https://cascadas.club/programm/#article-2532)",
+   "link": "https://cascadas.club/programm/#article-2532",
+   "body": "**Geburtstagsparty mit Electro- und Disco-Sounds**\n\nParty; Abendkasse: 14€ inkl. Garderobe\n\nKein Artist genannt (DJ-/Motto-Abend). [Seite: cascadas.club](https://cascadas.club/programm/#article-2532)",
    "tags": [
     "Disco",
     "Electro"
@@ -439,8 +151,8 @@
    "id": "m9059",
    "heading": "Delinquent Habits - El Ritmo: 30th Anniversary & Album Tour + support Alyzah",
    "meta": "Sa 05.12 · Bahnhof Pauli · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Delinquent+Habits+-+El+Ritmo%3A+30th+Anniversary+%26+Album+Tour+%2B+support+Alyzah",
-   "body": "**Latin-Hip-Hop, 30-Jahre-Jubiläum mit Albumtour**\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Delinquent+Habits+-+El+Ritmo%3A+30th+Anniversary+%26+Album+Tour+%2B+support+Alyzah) · [Bandcamp](https://bandcamp.com/search?q=Delinquent+Habits+-+El+Ritmo%3A+30th+Anniversary+%26+Album+Tour+%2B+support+Alyzah) · [Spotify](https://open.spotify.com/search/Delinquent%20Habits%20-%20El%20Ritmo%3A%2030th%20Anniversary%20%26%20Album%20Tour%20%2B%20support%20Alyzah) · [Seite: concert-news.de](https://www.concert-news.de/konzertkalender/#2026-12-05-delinquent-habits-el-ritmo-30th-anniversary-album-tour-support-alyzah-bahnhof-pauli) (nur Kalender)",
+   "link": "https://www.concert-news.de/konzertkalender/#2026-12-05-delinquent-habits-el-ritmo-30th-anniversary-album-tour-support-alyzah-bahnhof-pauli",
+   "body": "**Latin-Hip-Hop, 30-Jahre-Jubiläum mit Albumtour**\n\n**Artists — reinhören:**\n- Delinquent Habits: [YouTube](https://www.youtube.com/results?search_query=Delinquent+Habits) · [Bandcamp](https://bandcamp.com/search?q=Delinquent+Habits) · [Spotify](https://open.spotify.com/search/Delinquent%20Habits)\n- Alyzah: [YouTube](https://www.youtube.com/results?search_query=Alyzah) · [Bandcamp](https://bandcamp.com/search?q=Alyzah) · [Spotify](https://open.spotify.com/search/Alyzah)\n\n[Seite: concert-news.de](https://www.concert-news.de/konzertkalender/#2026-12-05-delinquent-habits-el-ritmo-30th-anniversary-album-tour-support-alyzah-bahnhof-pauli) (nur Kalender)",
    "tags": [
     "Latin Hip-Hop"
    ],
@@ -470,8 +182,8 @@
    "id": "m9381",
    "heading": "VIVE LA FÊTE LA DISCOTHEQUE FRANCAISE",
    "meta": "Sa 05.12 · Frau Hedi · Party",
-   "link": "https://www.youtube.com/results?search_query=VIVE+LA+F%C3%8ATE+LA+DISCOTHEQUE+FRANCAISE",
-   "body": "**Französische Disco-Party**\n\nparty\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=VIVE+LA+F%C3%8ATE+LA+DISCOTHEQUE+FRANCAISE) · [Bandcamp](https://bandcamp.com/search?q=VIVE+LA+F%C3%8ATE+LA+DISCOTHEQUE+FRANCAISE) · [Spotify](https://open.spotify.com/search/VIVE%20LA%20F%C3%8ATE%20LA%20DISCOTHEQUE%20FRANCAISE) · [Seite: frauhedi.de](https://frauhedi.de/vive-la-fetela-discotheque-francaise-051226/)",
+   "link": "https://frauhedi.de/vive-la-fetela-discotheque-francaise-051226/",
+   "body": "**Französische Disco-Party**\n\nparty\n\nKein Artist genannt (DJ-/Motto-Abend). [Seite: frauhedi.de](https://frauhedi.de/vive-la-fetela-discotheque-francaise-051226/)",
    "tags": [
     "Französische Disco"
    ],
@@ -501,8 +213,8 @@
    "id": "m10096",
    "heading": "HOKETUS 2 mit La Festa delle Rane, Chien Fer, Brutto",
    "meta": "Sa 05.12 19:00 · SENDER · Konzert",
-   "link": "https://www.youtube.com/results?search_query=HOKETUS+2+mit+La+Festa+delle+Rane%2C+Chien+Fer%2C+Brutto",
-   "body": "**Experimenteller Sound und Performance**\n\nDie zweite der Konzert-, Sound- und Performancereihe HOKETUS mit La Festa delle Rane, Chien Fer und Brutto. La Festa delle Rane\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=HOKETUS+2+mit+La+Festa+delle+Rane%2C+Chien+Fer%2C+Brutto) · [Bandcamp](https://bandcamp.com/search?q=HOKETUS+2+mit+La+Festa+delle+Rane%2C+Chien+Fer%2C+Brutto) · [Spotify](https://open.spotify.com/search/HOKETUS%202%20mit%20La%20Festa%20delle%20Rane%2C%20Chien%20Fer%2C%20Brutto) · [Seite: vamh.de](https://vamh.de/gigs/5813)",
+   "link": "https://vamh.de/gigs/5813",
+   "body": "**Experimenteller Sound und Performance**\n\nDie zweite der Konzert-, Sound- und Performancereihe HOKETUS mit La Festa delle Rane, Chien Fer und Brutto. La Festa delle Rane\n\n**Artists — reinhören:**\n- La Festa delle Rane: [YouTube](https://www.youtube.com/results?search_query=La+Festa+delle+Rane) · [Bandcamp](https://bandcamp.com/search?q=La+Festa+delle+Rane) · [Spotify](https://open.spotify.com/search/La%20Festa%20delle%20Rane)\n- Chien Fer: [YouTube](https://www.youtube.com/results?search_query=Chien+Fer) · [Bandcamp](https://bandcamp.com/search?q=Chien+Fer) · [Spotify](https://open.spotify.com/search/Chien%20Fer)\n- Brutto: [YouTube](https://www.youtube.com/results?search_query=Brutto) · [Bandcamp](https://bandcamp.com/search?q=Brutto) · [Spotify](https://open.spotify.com/search/Brutto)\n\n[Seite: vamh.de](https://vamh.de/gigs/5813)",
    "tags": [
     "Experimental",
     "Performance"
@@ -533,8 +245,8 @@
    "id": "m9107",
    "heading": "Offene Formation #1",
    "meta": "Sa 05.12 20:00 · HausDrei – Stadtteilkulturzentrum Altona-Altstadt Hospitalstr. 107 im August-Lütgens-Park 22767 Hamburg-Altona · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Offene+Formation+%231",
-   "body": "**Freie Improvisation, wechselnde Besetzung**\n\nDas Eingang.Kollektiv ist ein Ensemble für freie Improvisation ohne feste Besetzung. Den Kern bilden Julian Eingang (Kontrabass, Elektronik), Alex Petratos (Schlagzeug,\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Offene+Formation+%231) · [Bandcamp](https://bandcamp.com/search?q=Offene+Formation+%231) · [Spotify](https://open.spotify.com/search/Offene%20Formation%20%231) · [Seite: vamh.de](https://vamh.de/gigs/5797)",
+   "link": "https://vamh.de/gigs/5797",
+   "body": "**Freie Improvisation, wechselnde Besetzung**\n\nDas Eingang.Kollektiv ist ein Ensemble für freie Improvisation ohne feste Besetzung. Den Kern bilden Julian Eingang (Kontrabass, Elektronik), Alex Petratos (Schlagzeug,\n\n**Artists — reinhören:**\n- Eingang.Kollektiv: [YouTube](https://www.youtube.com/results?search_query=Eingang.Kollektiv) · [Bandcamp](https://bandcamp.com/search?q=Eingang.Kollektiv) · [Spotify](https://open.spotify.com/search/Eingang.Kollektiv)\n- Julian Eingang: [YouTube](https://www.youtube.com/results?search_query=Julian+Eingang) · [Bandcamp](https://bandcamp.com/search?q=Julian+Eingang) · [Spotify](https://open.spotify.com/search/Julian%20Eingang)\n- Alex Petratos: [YouTube](https://www.youtube.com/results?search_query=Alex+Petratos) · [Bandcamp](https://bandcamp.com/search?q=Alex+Petratos) · [Spotify](https://open.spotify.com/search/Alex%20Petratos)\n\n[Seite: vamh.de](https://vamh.de/gigs/5797)",
    "tags": [
     "Freie Improvisation"
    ],
@@ -564,8 +276,8 @@
    "id": "m8761",
    "heading": "DISCOVAGANZA W/ BOVSKI & NYRA",
    "meta": "Sa 05.12 23:59 · Uebel & Gefährlich · Party",
-   "link": "https://www.youtube.com/results?search_query=DISCOVAGANZA+W%2F+BOVSKI+%26+NYRA",
-   "body": "**Disco- und House-Nacht mit DJ-Sets**\n\nKlub, Saal & Turmzimmer\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=DISCOVAGANZA+W%2F+BOVSKI+%26+NYRA) · [Bandcamp](https://bandcamp.com/search?q=DISCOVAGANZA+W%2F+BOVSKI+%26+NYRA) · [Spotify](https://open.spotify.com/search/DISCOVAGANZA%20W%2F%20BOVSKI%20%26%20NYRA) · [Seite: uebelundgefaehrlich.com](https://www.uebelundgefaehrlich.com/veranstaltungen/discovaganza-w-bovski-nyra/)",
+   "link": "https://www.uebelundgefaehrlich.com/veranstaltungen/discovaganza-w-bovski-nyra/",
+   "body": "**Disco- und House-Nacht mit DJ-Sets**\n\nKlub, Saal & Turmzimmer\n\n**Artists — reinhören:**\n- Bovski: [YouTube](https://www.youtube.com/results?search_query=Bovski) · [Bandcamp](https://bandcamp.com/search?q=Bovski) · [Spotify](https://open.spotify.com/search/Bovski)\n- Nyra: [YouTube](https://www.youtube.com/results?search_query=Nyra) · [Bandcamp](https://bandcamp.com/search?q=Nyra) · [Spotify](https://open.spotify.com/search/Nyra)\n\n[Seite: uebelundgefaehrlich.com](https://www.uebelundgefaehrlich.com/veranstaltungen/discovaganza-w-bovski-nyra/)",
    "tags": [
     "Disco",
     "House"
@@ -596,8 +308,8 @@
    "id": "m9542",
    "heading": "Mental Cruelty",
    "meta": "So 06.12 · Bahnhof Pauli · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Mental+Cruelty",
-   "body": "**Metal-Konzert**\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Mental+Cruelty) · [Bandcamp](https://bandcamp.com/search?q=Mental+Cruelty) · [Spotify](https://open.spotify.com/search/Mental%20Cruelty) · [Seite: concert-news.de](https://www.concert-news.de/konzertkalender/#2026-12-06-mental-cruelty-bahnhof-pauli) (nur Kalender)",
+   "link": "https://www.concert-news.de/konzertkalender/#2026-12-06-mental-cruelty-bahnhof-pauli",
+   "body": "**Metal-Konzert**\n\n**Artists — reinhören:**\n- Mental Cruelty: [YouTube](https://www.youtube.com/results?search_query=Mental+Cruelty) · [Bandcamp](https://bandcamp.com/search?q=Mental+Cruelty) · [Spotify](https://open.spotify.com/search/Mental%20Cruelty)\n\n[Seite: concert-news.de](https://www.concert-news.de/konzertkalender/#2026-12-06-mental-cruelty-bahnhof-pauli) (nur Kalender)",
    "tags": [
     "Deathcore"
    ],
@@ -627,8 +339,8 @@
    "id": "m9792",
    "heading": "SYSTEM OLYMPIA (LIVE) - DJ: DonPopon",
    "meta": "Mo 07.12 21:00 · Knust · Konzert",
-   "link": "https://www.youtube.com/results?search_query=SYSTEM+OLYMPIA+%28LIVE%29+-+DJ%3A+DonPopon",
-   "body": "**Italo Disco und Electro-Pop mit DJ-Set**\n\nELECTRONIC,ITALO DISCO,POP\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=SYSTEM+OLYMPIA+%28LIVE%29+-+DJ%3A+DonPopon) · [Bandcamp](https://bandcamp.com/search?q=SYSTEM+OLYMPIA+%28LIVE%29+-+DJ%3A+DonPopon) · [Spotify](https://open.spotify.com/search/SYSTEM%20OLYMPIA%20%28LIVE%29%20-%20DJ%3A%20DonPopon) · [Seite: knusthamburg.de](https://knusthamburg.de/event/system-olympia-live_111650326/)",
+   "link": "https://knusthamburg.de/event/system-olympia-live_111650326/",
+   "body": "**Italo Disco und Electro-Pop mit DJ-Set**\n\nELECTRONIC,ITALO DISCO,POP\n\n**Artists — reinhören:**\n- System Olympia: [YouTube](https://www.youtube.com/results?search_query=System+Olympia) · [Bandcamp](https://bandcamp.com/search?q=System+Olympia) · [Spotify](https://open.spotify.com/search/System%20Olympia)\n- DonPopon: [YouTube](https://www.youtube.com/results?search_query=DonPopon) · [Bandcamp](https://bandcamp.com/search?q=DonPopon) · [Spotify](https://open.spotify.com/search/DonPopon)\n\n[Seite: knusthamburg.de](https://knusthamburg.de/event/system-olympia-live_111650326/)",
    "tags": [
     "Italo Disco",
     "Electro-Pop"
@@ -659,8 +371,8 @@
    "id": "m10098",
    "heading": "Sounding Situations - Secret Sun",
    "meta": "Di 08.12 20:00 · St. Gertrud Kirche · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Sounding+Situations+-+Secret+Sun",
-   "body": "**Experimentelle Klangkunst, dritter Teil einer Trilogie**\n\nEine geheime Sonne scheint für alle – und doch gehört sie nur wenigen. SECRET SUN, der dritte Teil der Trilogie »Distant\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Sounding+Situations+-+Secret+Sun) · [Bandcamp](https://bandcamp.com/search?q=Sounding+Situations+-+Secret+Sun) · [Spotify](https://open.spotify.com/search/Sounding%20Situations%20-%20Secret%20Sun) · [Seite: vamh.de](https://vamh.de/gigs/5798)",
+   "link": "https://vamh.de/gigs/5798",
+   "body": "**Experimentelle Klangkunst, dritter Teil einer Trilogie**\n\nEine geheime Sonne scheint für alle – und doch gehört sie nur wenigen. SECRET SUN, der dritte Teil der Trilogie »Distant\n\n**Artists — reinhören:**\n- Sounding Situations Secret Sun: [YouTube](https://www.youtube.com/results?search_query=Sounding+Situations+Secret+Sun) · [Bandcamp](https://bandcamp.com/search?q=Sounding+Situations+Secret+Sun) · [Spotify](https://open.spotify.com/search/Sounding%20Situations%20Secret%20Sun)\n\n[Seite: vamh.de](https://vamh.de/gigs/5798)",
    "tags": [
     "Klangkunst",
     "Experimental"
@@ -691,8 +403,8 @@
    "id": "m10323",
    "heading": "üBELST UNVERSTäRKT: PERCUSSION -",
    "meta": "Mi 09.12 20:00 · Uebel & Gefährlich · Konzert",
-   "link": "https://www.youtube.com/results?search_query=%C3%BCBELST+UNVERST%C3%A4RKT%3A+PERCUSSION+-",
-   "body": "**Akustisches Schlagwerk, experimentell**\n\nKonzert, Saal\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=%C3%BCBELST+UNVERST%C3%A4RKT%3A+PERCUSSION+-) · [Bandcamp](https://bandcamp.com/search?q=%C3%BCBELST+UNVERST%C3%A4RKT%3A+PERCUSSION+-) · [Spotify](https://open.spotify.com/search/%C3%BCBELST%20UNVERST%C3%A4RKT%3A%20PERCUSSION%20-) · [Seite: uebelundgefaehrlich.com](https://www.uebelundgefaehrlich.com/veranstaltungen/uebelst-unverstaerkt-percussion/)",
+   "link": "https://www.uebelundgefaehrlich.com/veranstaltungen/uebelst-unverstaerkt-percussion/",
+   "body": "**Akustisches Schlagwerk, experimentell**\n\nKonzert, Saal\n\nKein Artist genannt (DJ-/Motto-Abend). [Seite: uebelundgefaehrlich.com](https://www.uebelundgefaehrlich.com/veranstaltungen/uebelst-unverstaerkt-percussion/)",
    "tags": [
     "Experimental",
     "Percussion"
@@ -723,8 +435,8 @@
    "id": "m10869",
    "heading": "Hezron Chetty (Folk, World, Nu Jazz)",
    "meta": "Do 10.12 20:00 · Pony Bar · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Hezron+Chetty+%28Folk%2C+World%2C+Nu+Jazz%29",
-   "body": "**Weltmusik, Folk und Spoken Word mit Psychedelic-Electro**\n\nDer Soundscape- und Musik-Alchemist Hezron Chetty kehrt am 10. Dezember 2026 in die Pony Bar in Hamburg zurück. Diesmal mit einem Sound, der oft als genreübergreifende Mischung beschrieben wird und Einflüsse aus World Music, Folk und Spoken Word vereint, gewürzt mit einem Hauch von Psychedelic/Electro sowie einem Anflu…\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Hezron+Chetty+%28Folk%2C+World%2C+Nu+Jazz%29) · [Bandcamp](https://bandcamp.com/search?q=Hezron+Chetty+%28Folk%2C+World%2C+Nu+Jazz%29) · [Spotify](https://open.spotify.com/search/Hezron%20Chetty%20%28Folk%2C%20World%2C%20Nu%20Jazz%29) · [Seite: programm.ponybar.de](https://programm.ponybar.de/?id=b03d51af-a6ab-450e-a584-006ba105953b)",
+   "link": "https://programm.ponybar.de/?id=b03d51af-a6ab-450e-a584-006ba105953b",
+   "body": "**Weltmusik, Folk und Spoken Word mit Psychedelic-Electro**\n\nDer Soundscape- und Musik-Alchemist Hezron Chetty kehrt am 10. Dezember 2026 in die Pony Bar in Hamburg zurück. Diesmal mit einem Sound, der oft als genreübergreifende Mischung beschrieben wird und Einflüsse aus World Music, Folk und Spoken Word vereint, gewürzt mit einem Hauch von Psychedelic/Electro sowie einem Anflu…\n\n**Artists — reinhören:**\n- Hezron Chetty: [YouTube](https://www.youtube.com/results?search_query=Hezron+Chetty) · [Bandcamp](https://bandcamp.com/search?q=Hezron+Chetty) · [Spotify](https://open.spotify.com/search/Hezron%20Chetty)\n\n[Seite: programm.ponybar.de](https://programm.ponybar.de/?id=b03d51af-a6ab-450e-a584-006ba105953b)",
    "tags": [
     "World",
     "Folk",
@@ -756,8 +468,8 @@
    "id": "m10754",
    "heading": "Passierzettel - 30jähriges Bühnen Jubiläum & Record Release support: Ditterich von Euler‑Donnersperg",
    "meta": "Do 10.12 21:00 · Hafenklang · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Passierzettel+-+30j%C3%A4hriges+B%C3%BChnen+Jubil%C3%A4um+%26+Record+Release+support%3A+Ditterich+v",
-   "body": "**Neo-Kraut, Psychedelic und No Wave**\n\nKonzert; Goldener Salon; Neo-Kraut - Psychedelic - No Wave\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Passierzettel+-+30j%C3%A4hriges+B%C3%BChnen+Jubil%C3%A4um+%26+Record+Release+support%3A+Ditterich+v) · [Bandcamp](https://bandcamp.com/search?q=Passierzettel+-+30j%C3%A4hriges+B%C3%BChnen+Jubil%C3%A4um+%26+Record+Release+support%3A+Ditterich+v) · [Spotify](https://open.spotify.com/search/Passierzettel%20-%2030j%C3%A4hriges%20B%C3%BChnen%20Jubil%C3%A4um%20%26%20Record%20Release%20support%3A%20Ditterich%20v) · [Seite: hafenklang.com](https://www.hafenklang.com/programm?cpnr=70137)",
+   "link": "https://www.hafenklang.com/programm?cpnr=70137",
+   "body": "**Neo-Kraut, Psychedelic und No Wave**\n\nKonzert; Goldener Salon; Neo-Kraut - Psychedelic - No Wave\n\n**Artists — reinhören:**\n- Passierzettel: [YouTube](https://www.youtube.com/results?search_query=Passierzettel) · [Bandcamp](https://bandcamp.com/search?q=Passierzettel) · [Spotify](https://open.spotify.com/search/Passierzettel)\n- Ditterich von Euler-Donnersperg: [YouTube](https://www.youtube.com/results?search_query=Ditterich+von+Euler-Donnersperg) · [Bandcamp](https://bandcamp.com/search?q=Ditterich+von+Euler-Donnersperg) · [Spotify](https://open.spotify.com/search/Ditterich%20von%20Euler-Donnersperg)\n\n[Seite: hafenklang.com](https://www.hafenklang.com/programm?cpnr=70137)",
    "tags": [
     "Krautrock",
     "Psychedelic",
@@ -789,8 +501,8 @@
    "id": "m11711",
    "heading": "Cory Wong presents The Fretboard Odyssey",
    "meta": "Sa 12.12 · Georg Elser Halle · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Cory+Wong+presents+The+Fretboard+Odyssey",
-   "body": "**Instrumentaler Funk mit Gitarrenshow**\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Cory+Wong+presents+The+Fretboard+Odyssey) · [Bandcamp](https://bandcamp.com/search?q=Cory+Wong+presents+The+Fretboard+Odyssey) · [Spotify](https://open.spotify.com/search/Cory%20Wong%20presents%20The%20Fretboard%20Odyssey) · [Seite: concert-news.de](https://www.concert-news.de/konzertkalender/#2026-12-12-cory-wong-presents-the-fretboard-odyssey-georg-elser-halle) (nur Kalender)",
+   "link": "https://www.concert-news.de/konzertkalender/#2026-12-12-cory-wong-presents-the-fretboard-odyssey-georg-elser-halle",
+   "body": "**Instrumentaler Funk mit Gitarrenshow**\n\n**Artists — reinhören:**\n- Cory Wong: [YouTube](https://www.youtube.com/results?search_query=Cory+Wong) · [Bandcamp](https://bandcamp.com/search?q=Cory+Wong) · [Spotify](https://open.spotify.com/search/Cory%20Wong)\n\n[Seite: concert-news.de](https://www.concert-news.de/konzertkalender/#2026-12-12-cory-wong-presents-the-fretboard-odyssey-georg-elser-halle) (nur Kalender)",
    "tags": [
     "Funk"
    ],
@@ -820,8 +532,8 @@
    "id": "m11495",
    "heading": "Project Pitchfork",
    "meta": "Sa 12.12 · Markthalle · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Project+Pitchfork",
-   "body": "**Darkwave und EBM, Live-Band**\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Project+Pitchfork) · [Bandcamp](https://bandcamp.com/search?q=Project+Pitchfork) · [Spotify](https://open.spotify.com/search/Project%20Pitchfork) · [Seite: markthalle-hamburg.de](https://markthalle-hamburg.de/konzerte/project-pitchfork-6/)",
+   "link": "https://markthalle-hamburg.de/konzerte/project-pitchfork-6/",
+   "body": "**Darkwave und EBM, Live-Band**\n\n**Artists — reinhören:**\n- Project Pitchfork: [YouTube](https://www.youtube.com/results?search_query=Project+Pitchfork) · [Bandcamp](https://bandcamp.com/search?q=Project+Pitchfork) · [Spotify](https://open.spotify.com/search/Project%20Pitchfork)\n\n[Seite: markthalle-hamburg.de](https://markthalle-hamburg.de/konzerte/project-pitchfork-6/)",
    "tags": [
     "Darkwave",
     "EBM"
@@ -852,8 +564,8 @@
    "id": "m11496",
    "heading": "Return of the living dead party",
    "meta": "Sa 12.12 · Markthalle · Party",
-   "link": "https://www.youtube.com/results?search_query=Return+of+the+living+dead+party",
-   "body": "**Horror-Motto-Party mit Gothic, Punk und Wave**\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Return+of+the+living+dead+party) · [Bandcamp](https://bandcamp.com/search?q=Return+of+the+living+dead+party) · [Spotify](https://open.spotify.com/search/Return%20of%20the%20living%20dead%20party) · [Seite: markthalle-hamburg.de](https://markthalle-hamburg.de/konzerte/return-of-the-living-dead-party-16/)",
+   "link": "https://markthalle-hamburg.de/konzerte/return-of-the-living-dead-party-16/",
+   "body": "**Horror-Motto-Party mit Gothic, Punk und Wave**\n\nKein Artist genannt (DJ-/Motto-Abend). [Seite: markthalle-hamburg.de](https://markthalle-hamburg.de/konzerte/return-of-the-living-dead-party-16/)",
    "tags": [
     "Gothic",
     "Punk",
@@ -885,8 +597,8 @@
    "id": "m11484",
    "heading": "Cursed Abyss",
    "meta": "Sa 12.12 19:00 · Bandhaus Hamburg GmbH · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Cursed+Abyss",
-   "body": "**Black Metal mit Live-Bands**\n\nBlack Metal; Cursed Abyss , Celebrate The Bloodshed\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Cursed+Abyss) · [Bandcamp](https://bandcamp.com/search?q=Cursed+Abyss) · [Spotify](https://open.spotify.com/search/Cursed%20Abyss) · [Seite: krach.app](https://krach.app/de/events/cursed-abyss-2026-12-12-bandhaus-hamburg-gmbh)",
+   "link": "https://krach.app/de/events/cursed-abyss-2026-12-12-bandhaus-hamburg-gmbh",
+   "body": "**Black Metal mit Live-Bands**\n\nBlack Metal; Cursed Abyss , Celebrate The Bloodshed\n\n**Artists — reinhören:**\n- Cursed Abyss: [YouTube](https://www.youtube.com/results?search_query=Cursed+Abyss) · [Bandcamp](https://bandcamp.com/search?q=Cursed+Abyss) · [Spotify](https://open.spotify.com/search/Cursed%20Abyss)\n- Celebrate The Bloodshed: [YouTube](https://www.youtube.com/results?search_query=Celebrate+The+Bloodshed) · [Bandcamp](https://bandcamp.com/search?q=Celebrate+The+Bloodshed) · [Spotify](https://open.spotify.com/search/Celebrate%20The%20Bloodshed)\n\n[Seite: krach.app](https://krach.app/de/events/cursed-abyss-2026-12-12-bandhaus-hamburg-gmbh)",
    "tags": [
     "Black Metal"
    ],
@@ -916,8 +628,8 @@
    "id": "m11485",
    "heading": "Excrementory Grindfuckers, Midnight Prey, Ritvs",
    "meta": "Sa 12.12 20:00 · Bambi Galore · Konzert",
-   "link": "https://www.youtube.com/results?search_query=Excrementory+Grindfuckers%2C+Midnight+Prey%2C+Ritvs",
-   "body": "**Grindcore-Abend mit drei Live-Bands**\n\nGrindcore; Excrementory Grindfuckers , Midnight Prey , Ritvs\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Excrementory+Grindfuckers%2C+Midnight+Prey%2C+Ritvs) · [Bandcamp](https://bandcamp.com/search?q=Excrementory+Grindfuckers%2C+Midnight+Prey%2C+Ritvs) · [Spotify](https://open.spotify.com/search/Excrementory%20Grindfuckers%2C%20Midnight%20Prey%2C%20Ritvs) · [Seite: krach.app](https://krach.app/de/events/excrementory-grindfuckers-midnight-prey-ritvs-2026-12-12-bambi-galore)",
+   "link": "https://krach.app/de/events/excrementory-grindfuckers-midnight-prey-ritvs-2026-12-12-bambi-galore",
+   "body": "**Grindcore-Abend mit drei Live-Bands**\n\nGrindcore; Excrementory Grindfuckers , Midnight Prey , Ritvs\n\n**Artists — reinhören:**\n- Excrementory Grindfuckers: [YouTube](https://www.youtube.com/results?search_query=Excrementory+Grindfuckers) · [Bandcamp](https://bandcamp.com/search?q=Excrementory+Grindfuckers) · [Spotify](https://open.spotify.com/search/Excrementory%20Grindfuckers)\n- Midnight Prey: [YouTube](https://www.youtube.com/results?search_query=Midnight+Prey) · [Bandcamp](https://bandcamp.com/search?q=Midnight+Prey) · [Spotify](https://open.spotify.com/search/Midnight%20Prey)\n- Ritvs: [YouTube](https://www.youtube.com/results?search_query=Ritvs) · [Bandcamp](https://bandcamp.com/search?q=Ritvs) · [Spotify](https://open.spotify.com/search/Ritvs)\n\n[Seite: krach.app](https://krach.app/de/events/excrementory-grindfuckers-midnight-prey-ritvs-2026-12-12-bambi-galore)",
    "tags": [
     "Grindcore"
    ],
@@ -947,8 +659,8 @@
    "id": "m11407",
    "heading": "DJANE STELLA FLINTA NIGHT",
    "meta": "Sa 12.12 21:00 · Molotow · Party",
-   "link": "https://www.youtube.com/results?search_query=DJANE+STELLA+FLINTA+NIGHT",
-   "body": "**DJ-Set mit Post-Punk, Rock und mehr**\n\nParty, Top Ten Bar; DJane Stella (Nachthafen) präsentiert ihre exellente Auswahl von Post Punk bis Rock und alles was gut ist....\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=DJANE+STELLA+FLINTA+NIGHT) · [Bandcamp](https://bandcamp.com/search?q=DJANE+STELLA+FLINTA+NIGHT) · [Spotify](https://open.spotify.com/search/DJANE%20STELLA%20FLINTA%20NIGHT) · [Seite: molotowclub.com](https://molotowclub.com/programm/programm.php?nr=67079)",
+   "link": "https://molotowclub.com/programm/programm.php?nr=67079",
+   "body": "**DJ-Set mit Post-Punk, Rock und mehr**\n\nParty, Top Ten Bar; DJane Stella (Nachthafen) präsentiert ihre exellente Auswahl von Post Punk bis Rock und alles was gut ist....\n\n**Artists — reinhören:**\n- DJane Stella Nachthafen: [YouTube](https://www.youtube.com/results?search_query=DJane+Stella+Nachthafen) · [Bandcamp](https://bandcamp.com/search?q=DJane+Stella+Nachthafen) · [Spotify](https://open.spotify.com/search/DJane%20Stella%20Nachthafen)\n\n[Seite: molotowclub.com](https://molotowclub.com/programm/programm.php?nr=67079)",
    "tags": [
     "Post-Punk",
     "Rock"
@@ -979,8 +691,8 @@
    "id": "m11423",
    "heading": "Mash Up Di Bass***feat. Bodhi (Wales)",
    "meta": "Sa 12.12 22:00 · Hafenklang · Party",
-   "link": "https://www.youtube.com/results?search_query=Mash+Up+Di+Bass%2A%2A%2Afeat.+Bodhi+%28Wales%29",
-   "body": "**UK Garage, Breaks und Bass-Electronica mit Gast aus Wales**\n\nParty; Hafenklang; UK Garage/Breaks/Bass/Electronica\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=Mash+Up+Di+Bass%2A%2A%2Afeat.+Bodhi+%28Wales%29) · [Bandcamp](https://bandcamp.com/search?q=Mash+Up+Di+Bass%2A%2A%2Afeat.+Bodhi+%28Wales%29) · [Spotify](https://open.spotify.com/search/Mash%20Up%20Di%20Bass%2A%2A%2Afeat.%20Bodhi%20%28Wales%29) · [Seite: hafenklang.com](https://www.hafenklang.com/programm?cpnr=70140)",
+   "link": "https://www.hafenklang.com/programm?cpnr=70140",
+   "body": "**UK Garage, Breaks und Bass-Electronica mit Gast aus Wales**\n\nParty; Hafenklang; UK Garage/Breaks/Bass/Electronica\n\n**Artists — reinhören:**\n- Bodhi: [YouTube](https://www.youtube.com/results?search_query=Bodhi) · [Bandcamp](https://bandcamp.com/search?q=Bodhi) · [Spotify](https://open.spotify.com/search/Bodhi)\n\n[Seite: hafenklang.com](https://www.hafenklang.com/programm?cpnr=70140)",
    "tags": [
     "UK Garage",
     "Breaks"
@@ -1011,8 +723,8 @@
    "id": "m12571",
    "heading": "DEEPER",
    "meta": "Sa 12.12 23:00 · Frappant · Party",
-   "link": "https://www.youtube.com/results?search_query=DEEPER",
-   "body": "**Disco-to-House-Clubnacht mit DJ-Sets und Live-House**\n\nFrom Disco to House and beyond. More warm than dark and definetly not a sterile night out. Chiki G (DJ Set) Ludwig Mausberg ( 2x MPC 2000 House Live Set) Marian Tone (DJ Set\n\n🎧 [YouTube](https://www.youtube.com/results?search_query=DEEPER) · [Bandcamp](https://bandcamp.com/search?q=DEEPER) · [Spotify](https://open.spotify.com/search/DEEPER) · [Seite: ohschonhell.de](https://ohschonhell.de/date/frappant-hamburg-12-12-2026-deeper)",
+   "link": "https://ohschonhell.de/date/frappant-hamburg-12-12-2026-deeper",
+   "body": "**Disco-to-House-Clubnacht mit DJ-Sets und Live-House**\n\nFrom Disco to House and beyond. More warm than dark and definetly not a sterile night out. Chiki G (DJ Set) Ludwig Mausberg ( 2x MPC 2000 House Live Set) Marian Tone (DJ Set\n\n**Artists — reinhören:**\n- Chiki G: [YouTube](https://www.youtube.com/results?search_query=Chiki+G) · [Bandcamp](https://bandcamp.com/search?q=Chiki+G) · [Spotify](https://open.spotify.com/search/Chiki%20G)\n- Ludwig Mausberg: [YouTube](https://www.youtube.com/results?search_query=Ludwig+Mausberg) · [Bandcamp](https://bandcamp.com/search?q=Ludwig+Mausberg) · [Spotify](https://open.spotify.com/search/Ludwig%20Mausberg)\n- Marian Tone: [YouTube](https://www.youtube.com/results?search_query=Marian+Tone) · [Bandcamp](https://bandcamp.com/search?q=Marian+Tone) · [Spotify](https://open.spotify.com/search/Marian%20Tone)\n\n[Seite: ohschonhell.de](https://ohschonhell.de/date/frappant-hamburg-12-12-2026-deeper)",
    "tags": [
     "Disco",
     "House"
