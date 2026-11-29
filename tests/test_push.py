@@ -1,0 +1,121 @@
+"""SPEC 2 v6 T26: push "Neu nach deinem Geschmack" with 👍 / 👎, votes in the base — no network."""
+
+import json
+import os
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest import mock
+
+from bot.push import marked, parse_vote, push_new, record_vote, vote_buttons
+
+TH = {"never": 0.65, "harsh_noise": 0.5}
+
+
+class ButtonsTest(unittest.TestCase):
+    def test_buttons_and_parse(self):
+        up, down = vote_buttons(123)
+        self.assertEqual(parse_vote(up["callback_data"]), ("push", 1, 123))
+        self.assertEqual(parse_vote(down["callback_data"]), ("push", -1, 123))
+        self.assertEqual(parse_vote(vote_buttons(7, "r")[0]["callback_data"]), ("radar", 1, 7))
+
+    def test_foreign_data_is_ignored(self):
+        for data in (None, "", "x", "vp+", "vx+1", "vp*1", "vp+1a"):
+            self.assertIsNone(parse_vote(data))
+
+    def test_pressed_button_says_gemerkt_and_can_change(self):
+        keyboard = [vote_buttons(1), vote_buttons(2)]
+        once = marked(keyboard, "vp+1")
+        self.assertEqual([b["text"] for b in once[0]], ["👍 gemerkt", "👎"])
+        self.assertEqual([b["text"] for b in once[1]], ["👍", "👎"])  # other rows untouched
+        twice = marked(once, "vp-1")
+        self.assertEqual([b["text"] for b in twice[0]], ["👍", "👎 gemerkt"])
+
+
+@unittest.skipUnless(os.environ.get("TEST_DATABASE_URL"), "TEST_DATABASE_URL not set")
+class PushDbTest(unittest.TestCase):
+    def setUp(self):
+        import psycopg
+
+        self.conn = psycopg.connect(os.environ["TEST_DATABASE_URL"], autocommit=True)
+        self.conn.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
+        self.conn.execute((Path(__file__).resolve().parents[1] / "db" / "schema.sql").read_text())
+        self.conn.execute("INSERT INTO subscribers (chat_id, name) VALUES (1, 'k'), (2, 'b')")
+        source = self.conn.execute("SELECT id FROM sources LIMIT 1").fetchone()[0]
+        soon = datetime.now(timezone.utc) + timedelta(days=2)
+        rows = [
+            ("Permanently Shadowed", {"never": 0.1, "harsh_noise": 0.93}, False, soon),
+            ("Gabi Lunca", {"never": 0.9}, True, soon),  # DADA DANCE artist: always
+            ("Weihnachtsjazz", {"never": 0.9, "harsh_noise": 0.9}, False, soon),  # stop list
+            ("Indie Abend", {"never": 0.1, "harsh_noise": 0.2}, False, soon),  # nothing above threshold
+            ("Nicht gefragt", None, None, soon),  # Jev has not answered yet
+            ("Vorbei", {"never": 0.1, "harsh_noise": 0.99}, False, soon - timedelta(days=5)),
+        ]
+        self.ids = {}
+        for n, (title, jev, artist, when) in enumerate(rows):
+            mid = self.conn.execute(
+                "INSERT INTO materials (source_id, url, title, starts_at, venue, status)"
+                " VALUES (%s, %s, %s, %s, 'MS Stubnitz', 'done') RETURNING id",
+                (source, f"https://x/{n}", title, when),
+            ).fetchone()[0]
+            self.ids[title] = self.conn.execute(
+                "INSERT INTO findings (material_id, summary, model, prompt_version, jev, taste_artist)"
+                " VALUES (%s, 'Harsh Noise', 'm', 'v', %s::jsonb, %s) RETURNING id",
+                (mid, None if jev is None else json.dumps(jev), artist),
+            ).fetchone()[0]
+        self.log = mock.patch("bot.push.db.log")
+        self.log.start()
+
+    def tearDown(self):
+        self.log.stop()
+        self.conn.close()
+
+    def test_one_message_per_event_and_chat_never_again(self):
+        sent = []
+        self.assertEqual(push_new(self.conn, lambda c, t, k: sent.append((c, t, k)), TH), 2)
+        titles = sorted({t.split("· ")[-1].split(" —")[0] for _, t, _ in sent})
+        self.assertEqual(titles, ["Gabi Lunca", "Permanently Shadowed"])
+        self.assertEqual(len(sent), 4)  # 2 events x 2 subscribers
+        self.assertTrue(all(t.startswith("<b>Neu nach deinem Geschmack</b>") for _, t, _ in sent))
+        self.assertEqual(push_new(self.conn, lambda *a: self.fail("sent again"), TH), 0)
+
+    def test_answer_arriving_later_is_pushed_then(self):
+        push_new(self.conn, lambda *a: None, TH)
+        self.conn.execute(
+            "UPDATE findings SET jev = '{\"never\": 0.1, \"harsh_noise\": 0.8}', taste_artist = false WHERE id = %s",
+            (self.ids["Nicht gefragt"],),
+        )
+        sent = []
+        self.assertEqual(push_new(self.conn, lambda c, t, k: sent.append(k), TH), 1)
+        self.assertEqual(sent[0][0][0]["callback_data"], f"vp+{self.ids['Nicht gefragt']}")
+
+    def test_button_writes_the_vote_and_a_second_press_changes_it(self):
+        fid = self.ids["Permanently Shadowed"]
+        self.assertEqual(record_vote(self.conn, 1, f"vp+{fid}"), ("push", 1, fid))
+        record_vote(self.conn, 1, f"vp-{fid}")
+        record_vote(self.conn, 2, f"vp+{fid}")
+        votes = self.conn.execute("SELECT chat_id, channel, vote FROM votes ORDER BY chat_id").fetchall()
+        self.assertEqual(votes, [(1, "push", -1), (2, "push", 1)])
+        self.assertIsNone(record_vote(self.conn, 1, "something else"))
+
+    def test_bot_callback_stores_vote_and_marks_the_button(self):
+        from bot import main as bot
+
+        fid = self.ids["Permanently Shadowed"]
+        query = {
+            "id": "q1",
+            "from": {"id": 1},
+            "data": f"vp+{fid}",
+            "message": {"message_id": 5, "chat": {"id": 1}, "reply_markup": {"inline_keyboard": [vote_buttons(fid)]}},
+        }
+        with mock.patch.object(bot, "api") as api:
+            bot.handle_callback(self.conn, query)
+        calls = {c.args[0]: c.args[1] for c in api.call_args_list}
+        self.assertEqual(calls["answerCallbackQuery"]["text"], "👍 gemerkt")
+        row = calls["editMessageReplyMarkup"]["reply_markup"]["inline_keyboard"][0]
+        self.assertEqual([b["text"] for b in row], ["👍 gemerkt", "👎"])
+        self.assertEqual(self.conn.execute("SELECT vote FROM votes").fetchone()[0], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

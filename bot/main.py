@@ -3,6 +3,7 @@
 - remembers everyone who pressed Start (table subscribers);
 - after each collection is sorted by the worker, sends one summary to subscribers and marks findings.sent_at;
 - answers /start and /status;
+- pushes "Neu nach deinem Geschmack" with 👍 / 👎 and stores the votes (SPEC 2 v6, bot/push.py);
 - serves the Mini App page on PORT, the bot opens it inside Telegram.
 """
 
@@ -18,6 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import db
+from bot import push
 from bot.events import BERLIN, digest_days, digest_title, event_line, today_in_hamburg, window
 
 SERVICE = "bot"
@@ -82,6 +84,19 @@ def say(chat_id, text, button=True):
             ]
         }
     api("sendMessage", payload)
+
+
+def say_with_buttons(chat_id, text, keyboard):
+    api(
+        "sendMessage",
+        {
+            "chat_id": chat_id,
+            "text": text,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+            "reply_markup": {"inline_keyboard": keyboard},
+        },
+    )
 
 
 EVENT_ROWS = (
@@ -240,6 +255,24 @@ def handle(conn, message):
         say(chat["id"], "Я понимаю /start и /status. Афиша в ленте:")
 
 
+def handle_callback(conn, query):
+    """A 👍 / 👎 button: store the vote, mark the pressed button, a short confirmation."""
+    data, message = query.get("data"), query.get("message") or {}
+    chat_id = (message.get("chat") or {}).get("id") or query["from"]["id"]
+    vote = push.record_vote(conn, chat_id, data)
+    api("answerCallbackQuery", {"callback_query_id": query["id"], "text": ("👍" if vote[1] > 0 else "👎") + push.DONE if vote else ""})
+    if vote and message.get("message_id"):
+        keyboard = (message.get("reply_markup") or {}).get("inline_keyboard") or []
+        api(
+            "editMessageReplyMarkup",
+            {
+                "chat_id": chat_id,
+                "message_id": message["message_id"],
+                "reply_markup": {"inline_keyboard": push.marked(keyboard, data)},
+            },
+        )
+
+
 def poll_forever():
     """Long polling: asks Telegram for new messages and answers them."""
     offset = None
@@ -247,7 +280,7 @@ def poll_forever():
         try:
             updates = api(
                 "getUpdates",
-                {"timeout": 30, "offset": offset, "allowed_updates": ["message"]},
+                {"timeout": 30, "offset": offset, "allowed_updates": ["message", "callback_query"]},
                 timeout=40,
             )
             if updates:
@@ -256,6 +289,8 @@ def poll_forever():
                         offset = update["update_id"] + 1
                         if "message" in update:
                             handle(conn, update["message"])
+                        elif "callback_query" in update:
+                            handle_callback(conn, update["callback_query"])
         except urllib.error.HTTPError as error:
             if error.code == 409:
                 # Telegram gives updates to one program at a time
@@ -275,6 +310,11 @@ def send_forever():
                 send_new(conn)
         except Exception as error:
             db.log(SERVICE, f"рассылка не прошла: {error}")
+        try:
+            with db.connect() as conn:
+                push.push_new(conn, say_with_buttons)
+        except Exception as error:
+            db.log(SERVICE, f"пуш по вкусу не прошёл: {error}")
         time.sleep(SEND_EVERY_SECONDS)
 
 

@@ -52,6 +52,8 @@ ALTER TABLE findings ADD COLUMN IF NOT EXISTS sent_at TIMESTAMPTZ;
 ALTER TABLE findings ADD COLUMN IF NOT EXISTS jev JSONB;
 ALTER TABLE findings ADD COLUMN IF NOT EXISTS taste_artist BOOLEAN;
 ALTER TABLE findings ADD COLUMN IF NOT EXISTS jev_at TIMESTAMPTZ;
+-- SPEC 2 v6 T26: when the event went out as "Neu nach deinem Geschmack" (NULL = not pushed)
+ALTER TABLE findings ADD COLUMN IF NOT EXISTS taste_pushed_at TIMESTAMPTZ;
 
 CREATE TABLE IF NOT EXISTS subscribers (
     chat_id     BIGINT PRIMARY KEY,
@@ -126,3 +128,13 @@ ON CONFLICT (name) DO NOTHING;
 UPDATE sources SET kind = 'concertnews_json',
     url = 'https://raw.githubusercontent.com/kirilldotdesign/desk-research-ai-public/data/concertnews.json'
 WHERE name = 'Concert News';
+
+-- SPEC 2 v6 T26: 👍 (1) / 👎 (-1) per event, chat and channel (push | radar); pressing again changes the vote
+CREATE TABLE IF NOT EXISTS votes (
+    finding_id  INTEGER NOT NULL REFERENCES findings(id) ON DELETE CASCADE,
+    chat_id     BIGINT NOT NULL,
+    channel     TEXT NOT NULL,
+    vote        SMALLINT NOT NULL,
+    voted_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (finding_id, chat_id, channel)
+);
