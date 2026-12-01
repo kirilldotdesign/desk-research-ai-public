@@ -1,71 +1,5 @@
 [
  {
-  "starts_at": "2026-12-01T00:00:00+01:00",
-  "title": "AFAR, Anadol",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-01-afar-anadol-ms-stubnitz",
-  "venue": "MS Stubnitz"
- },
- {
-  "starts_at": "2026-12-01T00:00:00+01:00",
-  "title": "Alex Henry Foster",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-01-alex-henry-foster-nochtspeicher",
-  "venue": "Nochtspeicher"
- },
- {
-  "starts_at": "2026-12-01T00:00:00+01:00",
-  "title": "Björn von Morgenstern",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-01-bj-rn-von-morgenstern-markthalle",
-  "venue": "Markthalle"
- },
- {
-  "starts_at": "2026-12-01T00:00:00+01:00",
-  "title": "BOSSE - Stabile Poesie Clubtour 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-01-bosse-stabile-poesie-clubtour-2026-grosse-freiheit-36",
-  "venue": "Grosse Freiheit 36"
- },
- {
-  "starts_at": "2026-12-01T00:00:00+01:00",
-  "title": "Okvsho +experience",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-01-okvsho-experience-mojo-club",
-  "venue": "Mojo Club"
- },
- {
-  "starts_at": "2026-12-01T00:00:00+01:00",
-  "title": "Pearl & The Oysters",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-01-pearl-the-oysters-molotow",
-  "venue": "Molotow"
- },
- {
-  "starts_at": "2026-12-01T00:00:00+01:00",
-  "title": "Stefan Gwildis",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-01-stefan-gwildis-st-pauli-theater",
-  "venue": "St. Pauli Theater"
- },
- {
-  "starts_at": "2026-12-01T00:00:00+01:00",
-  "title": "STEVE´N´SEAGULLS",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-01-steve-n-seagulls-fabrik",
-  "venue": "Fabrik"
- },
- {
-  "starts_at": "2026-12-01T00:00:00+01:00",
-  "title": "TÄRA - The Zefiro Tour",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-01-t-ra-the-zefiro-tour-uebel-gef-hrlich",
-  "venue": "Uebel & Gefährlich"
- },
- {
-  "starts_at": "2026-12-01T00:00:00+01:00",
-  "title": "Tony Momrelle",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-01-tony-momrelle-nica-jazz-club",
-  "venue": "Nica Jazz Club"
- },
- {
-  "starts_at": "2026-12-01T00:00:00+01:00",
-  "title": "WEDNESDAY 13 & & THE BIRTHDAY MASSACRE",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-01-wednesday-13-the-birthday-massacre-knust",
-  "venue": "Knust"
- },
- {
   "starts_at": "2026-12-02T00:00:00+01:00",
   "title": "Björn von Morgenstern",
   "url": "https://www.concert-news.de/konzertkalender/#2026-12-02-bj-rn-von-morgenstern-markthalle",
@@ -5892,6 +5826,12 @@
   "venue": "Nica Jazz Club"
  },
  {
+  "starts_at": "2027-05-04T00:00:00+02:00",
+  "title": "The Ultimate Nirvana Tribute",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-05-04-the-ultimate-nirvana-tribute-betty",
+  "venue": "BETTY"
+ },
+ {
   "starts_at": "2027-05-05T00:00:00+02:00",
   "title": "Boy In Space - \"The Man Who Lost It All\" - Tour",
   "url": "https://www.concert-news.de/konzertkalender/#2027-05-05-boy-in-space-the-man-who-lost-it-all-tour-nochtspeicher",
@@ -6331,6 +6271,12 @@
  },
  {
   "starts_at": "2027-05-28T00:00:00+02:00",
+  "title": "Final Stair",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-05-28-final-stair-betty",
+  "venue": "BETTY"
+ },
+ {
+  "starts_at": "2027-05-28T00:00:00+02:00",
   "title": "WISECRÄCKER",
   "url": "https://www.concert-news.de/konzertkalender/#2027-05-28-wisecr-cker-logo",
   "venue": "Logo"
@@ -6504,6 +6450,12 @@
   "venue": "Grosse Freiheit 36"
  },
  {
+  "starts_at": "2027-06-12T00:00:00+02:00",
+  "title": "The Smashing Pumpkins",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-06-12-the-smashing-pumpkins-barclays-arena",
+  "venue": "Barclays Arena"
+ },
+ {
   "starts_at": "2027-06-14T00:00:00+02:00",
   "title": "DIIV",
   "url": "https://www.concert-news.de/konzertkalender/#2027-06-14-diiv-gruenspan",
@@ -6562,6 +6514,12 @@
   "title": "Kobo Town",
   "url": "https://www.concert-news.de/konzertkalender/#2027-07-06-kobo-town-nochtspeicher",
   "venue": "Nochtspeicher"
+ },
+ {
+  "starts_at": "2027-07-07T00:00:00+02:00",
+  "title": "Fat Freddy's Drop",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-07-07-fat-freddy-s-drop-stadtpark",
+  "venue": "Stadtpark"
  },
  {
   "starts_at": "2027-07-12T00:00:00+02:00",
@@ -7321,6 +7279,12 @@
  },
  {
   "starts_at": "2027-11-19T00:00:00+01:00",
+  "title": "Roller Derby",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-11-19-roller-derby-molotow",
+  "venue": "Molotow"
+ },
+ {
+  "starts_at": "2027-11-19T00:00:00+01:00",
   "title": "The Irish Folk Festival",
   "url": "https://www.concert-news.de/konzertkalender/#2027-11-19-the-irish-folk-festival-fabrik",
   "venue": "Fabrik"
@@ -7386,9 +7350,21 @@
   "venue": "Uebel & Gefährlich"
  },
  {
+  "starts_at": "2027-12-01T00:00:00+01:00",
+  "title": "Scooter",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-12-01-scooter-barclays-arena",
+  "venue": "Barclays Arena"
+ },
+ {
   "starts_at": "2027-12-02T00:00:00+01:00",
   "title": "Provinz",
   "url": "https://www.concert-news.de/konzertkalender/#2027-12-02-provinz-barclays-arena",
+  "venue": "Barclays Arena"
+ },
+ {
+  "starts_at": "2027-12-03T00:00:00+01:00",
+  "title": "Scooter",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-12-03-scooter-barclays-arena",
   "venue": "Barclays Arena"
  },
  {
@@ -7396,6 +7372,18 @@
   "title": "Field Commander C. - The Songs of Leonard Cohen",
   "url": "https://www.concert-news.de/konzertkalender/#2027-12-04-field-commander-c-the-songs-of-leonard-cohen-laeiszhalle",
   "venue": "Laeiszhalle"
+ },
+ {
+  "starts_at": "2027-12-04T00:00:00+01:00",
+  "title": "Scooter",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-12-04-scooter-barclays-arena",
+  "venue": "Barclays Arena"
+ },
+ {
+  "starts_at": "2027-12-09T00:00:00+01:00",
+  "title": "makko",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-12-09-makko-sporthalle-hamburg",
+  "venue": "Sporthalle Hamburg"
  },
  {
   "starts_at": "2027-12-11T00:00:00+01:00",
@@ -7468,6 +7456,18 @@
   "title": "JULIAN SOMMER - Endlich wieder Sommer Tour 2028",
   "url": "https://www.concert-news.de/konzertkalender/#2028-03-04-julian-sommer-endlich-wieder-sommer-tour-2028-grosse-freiheit-36",
   "venue": "Grosse Freiheit 36"
+ },
+ {
+  "starts_at": "2028-03-18T00:00:00+01:00",
+  "title": "Herman van Veen",
+  "url": "https://www.concert-news.de/konzertkalender/#2028-03-18-herman-van-veen-laeiszhalle",
+  "venue": "Laeiszhalle"
+ },
+ {
+  "starts_at": "2028-03-19T00:00:00+01:00",
+  "title": "Herman van Veen",
+  "url": "https://www.concert-news.de/konzertkalender/#2028-03-19-herman-van-veen-laeiszhalle",
+  "venue": "Laeiszhalle"
  },
  {
   "starts_at": "2028-04-12T00:00:00+02:00",
