@@ -17,6 +17,7 @@ from worker.taste import load, seen
 SERVICE = "worker"
 MODEL = os.environ.get("MODEL", "anthropic/claude-haiku-5.5")
 TERMS = 6
+TERM_WORDS = 3  # T45d: a DNA word is a term, not a phrase — longer ones are dropped
 TAG_CHARS = 60
 TEXT_CHARS = 3000
 BATCH = 5
@@ -29,7 +30,8 @@ Text:
 
 {task}
 Antworte nur mit JSON: {{"tag": "kurzer Oberbegriff auf Deutsch, höchstens 40 Zeichen",
- "terms": ["bis zu 6 Wörter oder kurze Wendungen, wörtlich aus dem Text kopiert"]}}
+ "terms": ["bis zu 6 Einzelbegriffe, je höchstens 2 Wörter, wörtlich aus dem Text kopiert"]}}
+Einzelbegriffe: Instrumente, Stile und Regionen einzeln ("Oud", "Darbuka", "arabische"), keine Aufzählungen oder Sätze.
 Nur was {what}. Nicht: Ort, Datum, Preis, Ausstattung, allgemeine Wörter wie Konzert oder Party."""
 
 LIKE = ("Kirill würde hingehen. Was im Text bestätigt die Annahme?", "die Annahme stützt (Stil, Instrumente, Region, Tradition, Format, Künstler)")
@@ -46,7 +48,7 @@ def verified(terms, text):
     out = []
     for term in terms or []:
         term = " ".join(str(term).split())
-        if term and norm(term) in haystack and norm(term) not in [norm(t) for t in out]:
+        if term and len(term.split()) <= TERM_WORDS and norm(term) in haystack and norm(term) not in [norm(t) for t in out]:
             out.append(term)
     return out[:TERMS]
 

@@ -19,11 +19,13 @@ class VerifiedTest(unittest.TestCase):
     def test_only_words_from_the_text(self):
         text = "Mit Oud, Riq, Nay und Darbuka spielen sie arabische und türkische Lieder."
         self.assertEqual(
-            verified(["oud", "Darbuka", "Saz", "arabische und  türkische Lieder", "OUD", ""], text),
-            ["oud", "Darbuka", "arabische und türkische Lieder"],
+            verified(["oud", "Darbuka", "Saz", "türkische  Lieder", "OUD", ""], text),
+            ["oud", "Darbuka", "türkische Lieder"],
         )
         self.assertEqual(len(verified([f"w{i}" for i in range(10)], " ".join(f"w{i}" for i in range(10)))), 6)
         self.assertEqual(verified(None, text), [])
+        # T45d: terms, not phrases
+        self.assertEqual(verified(["Oud, Riq, Nay und Darbuka", "Nay"], text), ["Nay"])
 
 
 class ExtractTest(unittest.TestCase):
@@ -34,12 +36,12 @@ class ExtractTest(unittest.TestCase):
         def ask(prompt):
             prompts.append(prompt)
             return {"tag": "Live · arabisch/türkisch traditionell", "terms": ["Oud", "Riq", "Nay", "Darbuka",
-                                                                             "arabischer und türkischer Musik", "Kora"]}, 0.0002
+                                                                             "türkischer Musik", "Kora"]}, 0.0002
 
         tag, terms, cost = extract(1, None, "pure_regional", "Soundpresse Jamsession", "Gängeviertel",
                                    "DIY, Konzert\n" + SOUNDPRESSE, load(), ask)
         self.assertEqual(tag, "Live · arabisch/türkisch traditionell")
-        self.assertEqual(terms, ["Oud", "Riq", "Nay", "Darbuka", "arabischer und türkischer Musik"])  # Kora: not in the text
+        self.assertEqual(terms, ["Oud", "Riq", "Nay", "Darbuka", "türkischer Musik"])  # Kora: not in the text
         self.assertAlmostEqual(cost, 0.0002)
         self.assertIn("traditional or folk music from a specific region", prompts[0])  # the assumption that fired
         self.assertIn("bestätigt die Annahme", prompts[0])
