@@ -122,5 +122,40 @@ class TwoAggregatorsTest(unittest.TestCase):
         self.assertEqual(urls, ["https://www.hafenklang.com/programm?cpnr=1"])
 
 
+    def test_t38_votes_and_push_survive_the_venue_row(self):
+        """SPEC 2 part 5 T38: Kirill voted on the oh schon hell row, it was pushed; then Hafenklang's own row came."""
+        from collector.main import save
+        from collector.venues import at
+
+        kind = lambda k: self.conn.execute("SELECT id FROM sources WHERE kind = %s", (k,)).fetchone()[0]
+        base = {"title": "Fahnenflucht - 25 Jahre Beissreflex", "text": "", "venue": "Hafenklang", "starts_at": at("2026-11-06")}
+        save(self.conn, kind("ohschonhell"), None, dict(base, url="https://osh/1"), True)
+        self.conn.execute(
+            "INSERT INTO materials (source_id, url, title, starts_at, venue) VALUES (%s, 'https://cn/1', %s, %s, 'Hafenklang')",
+            (kind("concertnews_json"), base["title"], base["starts_at"]),
+        )
+        osh, cn = [r[0] for r in self.conn.execute("SELECT id FROM materials ORDER BY id")]
+        f1 = self.conn.execute(
+            "INSERT INTO findings (material_id, summary, model, prompt_version, jev, taste_pushed_at, sent_at)"
+            " VALUES (%s, 'Punk', 'm', 'v', '{\"never_metal\": 0.1}', now(), now()) RETURNING id", (osh,)
+        ).fetchone()[0]
+        f2 = self.conn.execute(
+            "INSERT INTO findings (material_id, summary, model, prompt_version) VALUES (%s, 'Punk', 'm', 'v') RETURNING id", (cn,)
+        ).fetchone()[0]
+        self.conn.execute("INSERT INTO votes (finding_id, chat_id, channel, vote) VALUES (%s, 1, 'push', 1)", (f1,))
+        self.conn.execute("INSERT INTO votes (finding_id, chat_id, channel, vote) VALUES (%s, 1, 'radar', -1)", (f2,))
+        venue_url = "https://www.hafenklang.com/programm?cpnr=1"
+        save(self.conn, kind("hafenklang"), None, dict(base, url=venue_url, text="Deutschpunk-Jubiläum"), False)
+
+        rows = self.conn.execute(
+            "SELECT f.id, m.url, m.status, f.jev, f.taste_pushed_at IS NOT NULL, f.sent_at IS NOT NULL"
+            " FROM findings f JOIN materials m ON m.id = f.material_id"
+        ).fetchall()
+        self.assertEqual(rows, [(f1, venue_url, "done", None, True, True)])  # jev asked again with the venue's text
+        votes = self.conn.execute("SELECT finding_id, channel, vote FROM votes ORDER BY channel").fetchall()
+        self.assertEqual(votes, [(f1, "push", 1), (f1, "radar", -1)])
+        self.assertEqual([r[0] for r in self.conn.execute("SELECT url FROM materials")], [venue_url])
+
+
 if __name__ == "__main__":
     unittest.main()

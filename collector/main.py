@@ -52,6 +52,43 @@ def full_text(conn, kind, event, get=None):
     return dict(event, text=text) if text and len(text) > len(event["text"]) else event
 
 
+def carry_over(conn, old_materials, material_id):
+    """SPEC 2 part 5 T38: the venue's row replaces aggregator rows of the same event without losing what Kirill
+    saw: the finding moves to the venue's row (votes, 'pushed', 'sent' stay; no second push), Jev asks again
+    with the venue's text. Several old findings (two aggregators) are merged into one."""
+    old = conn.execute(
+        """SELECT f.id FROM findings f WHERE f.material_id = ANY(%s)
+           ORDER BY f.taste_pushed_at IS NULL, f.sent_at IS NULL,
+                    NOT EXISTS (SELECT 1 FROM votes v WHERE v.finding_id = f.id), f.id""",
+        (old_materials,),
+    ).fetchall()
+    own = conn.execute("SELECT id FROM findings WHERE material_id = %s", (material_id,)).fetchone()
+    old_ids = [fid for (fid,) in old]
+    keep = own[0] if own else (old_ids.pop(0) if old_ids else None)
+    if keep and not own:
+        conn.execute(
+            """UPDATE findings SET material_id = %s, jev = NULL, jev_at = NULL, taste_artist = NULL,
+                                   enriched_at = NULL, extra = NULL WHERE id = %s""",
+            (material_id, keep),
+        )
+        conn.execute("UPDATE materials SET status = 'done' WHERE id = %s", (material_id,))  # no second summary
+    for other in old_ids:
+        conn.execute(
+            """INSERT INTO votes (finding_id, chat_id, channel, vote, voted_at)
+               SELECT %s, chat_id, channel, vote, voted_at FROM votes WHERE finding_id = %s
+               ON CONFLICT (finding_id, chat_id, channel) DO NOTHING""",
+            (keep, other),
+        )
+        conn.execute(
+            """UPDATE findings k SET taste_pushed_at = coalesce(k.taste_pushed_at, o.taste_pushed_at),
+                                     sent_at = coalesce(k.sent_at, o.sent_at)
+               FROM findings o WHERE k.id = %s AND o.id = %s""",
+            (keep, other),
+        )
+        conn.execute("DELETE FROM findings WHERE id = %s", (other,))
+    conn.execute("DELETE FROM materials WHERE id = ANY(%s)", (old_materials,))
+
+
 def save(conn, source_id, run_id, event, from_aggregator=False):
     event = dict(event, venue=canonical_venue(event["venue"]))
     candidates = conn.execute(
@@ -62,13 +99,12 @@ def save(conn, source_id, run_id, event, from_aggregator=False):
         (list(AGGREGATORS), source_id, event["url"], event["starts_at"].date()),
     ).fetchall()
     duplicates = find_duplicates(event, candidates)
+    replaced = []
     if duplicates:
         if from_aggregator or any(not from_agg for *_, from_agg in duplicates):
             return False  # the event is already there (a venue's own row, or another aggregator first)
-        # the venue site wins over aggregators: replace every aggregator row of this event
-        for duplicate_id, *_ in duplicates:
-            conn.execute("DELETE FROM findings WHERE material_id = %s", (duplicate_id,))
-            conn.execute("DELETE FROM materials WHERE id = %s", (duplicate_id,))
+        # the venue site wins over aggregators: every aggregator row of this event is replaced (after the insert)
+        replaced = [duplicate_id for duplicate_id, *_ in duplicates]
     artists = event.get("artists") or []
     links = event.get("links") or None
     row = conn.execute(
@@ -88,6 +124,9 @@ def save(conn, source_id, run_id, event, from_aggregator=False):
             links,
         ),
     ).fetchone()
+    if replaced:
+        target = row[0] if row else conn.execute("SELECT id FROM materials WHERE url = %s", (event["url"],)).fetchone()[0]
+        carry_over(conn, replaced, target)
     if row is None and artists:
         # SPEC 2 v5 T23: events collected before the artists column get them on the next run
         conn.execute("UPDATE materials SET artists = %s WHERE url = %s AND artists IS NULL", (artists, event["url"]))
