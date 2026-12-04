@@ -8,8 +8,9 @@ from pathlib import Path
 
 from unittest import mock
 
+from collector.venues import music_links, parse_ohschonhell
 from tests.helpers import page
-from worker.enrich import is_deep, page_text, suspect
+from worker.enrich import bandcamp, is_deep, page_text, read_page, read_whole, soundcloud, suspect
 from worker.jev import event_state
 from worker.taste import load
 
@@ -87,6 +88,72 @@ class PageTextTest(unittest.TestCase):
         self.assertNotIn("description", event_state("K", "T", None, "", "", None, ""))
 
 
+TERATOMA = "https://teratomadeathmetal.bandcamp.com"
+PAGES = {  # saved 04.12.2026
+    "https://soundcloud.com/rvds": "soundcloud_rvds.html",
+    TERATOMA: "bandcamp_teratoma.html",
+    TERATOMA + "/album/live-voracity": "bandcamp_teratoma_album.html",
+    "https://www.hafenklang.com/programm?cpnr=70063": "event_hafenklang.html",
+}
+
+
+def get(url):
+    if url not in PAGES:
+        raise OSError(f"HTTP 404 {url}")
+    return page(PAGES[url])
+
+
+@mock.patch("worker.enrich.time.sleep")
+@mock.patch("worker.enrich.db.log")
+class ActsTest(unittest.TestCase):
+    """T36: the acts' SoundCloud / Bandcamp — the genres the venue does not name."""
+
+    def test_links_from_players_hrefs_and_plain_text(self, _log, _sleep):
+        lineup = (
+            'instagram.com/x<br /><iframe src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/rvds'
+            '&amp;color=ff5500"></iframe> https://api.soundcloud.com/tracks/123 www.blumes.bandcamp.com/album/a '
+            'https://f4.bcbits.com/img/1.jpg https://bandcamp.com/discover/berlin soundcloud.com/RVDS'
+        )
+        self.assertEqual(music_links(lineup), ["https://soundcloud.com/rvds", "https://blumes.bandcamp.com"])
+        self.assertEqual(music_links(None), [])
+
+    def test_oh_schon_hell_keeps_the_links_of_its_lineup(self, _log, _sleep):
+        events = parse_ohschonhell(page("ohschonhell.json"))
+        moony = [e for e in events if e["title"].startswith("Moony Delights")][0]
+        self.assertEqual(moony["links"], ["https://soundcloud.com/rvds"])
+        self.assertGreaterEqual(sum(bool(e["links"]) for e in events), 20)
+
+    def test_event_pages_link_the_acts_not_the_venue(self, _log, _sleep):
+        self.assertEqual(
+            read_page(page("event_hafenklang.html"))[1],
+            [TERATOMA, "https://cutthroat666.bandcamp.com", "https://cancervoid.bandcamp.com"],
+        )
+        self.assertEqual(read_page(page("event_knust.html"))[1][0], "https://nichtseattle.bandcamp.com")
+        self.assertEqual(read_page(page("event_markthalle.html"))[1], [])
+
+    def test_soundcloud_profile(self, _log, _sleep):
+        line = soundcloud(page("soundcloud_rvds.html"))
+        self.assertTrue(line.startswith("SoundCloud RVDS*: Electro/Ambient ×8, Techno, Ambient · "), line)
+        self.assertIn("resident DJ at the Golden Pudel Club", line)
+        self.assertIsNone(soundcloud("<html>Not found</html>"))
+
+    def test_bandcamp_bio_and_the_first_albums_tags(self, _log, sleep):
+        line = bandcamp(page("bandcamp_teratoma.html"), TERATOMA, get)
+        self.assertEqual(line, "Bandcamp Teratoma: berlin, death metal, metal, gothenburg, live album, underground, Berlin"
+                               " · Immigrant Death Metal Squad")
+        self.assertEqual(sleep.call_count, 1)
+        self.assertIsNone(bandcamp("<html></html>", TERATOMA, get))
+
+    def test_the_acts_first_then_the_page_at_most_three_dead_ones_skipped(self, log, sleep):
+        extra = read_whole("https://www.hafenklang.com/programm?cpnr=70063", get, ["https://soundcloud.com/rvds"])
+        lines = extra.split("\n")
+        self.assertTrue(lines[0].startswith("SoundCloud RVDS*"))
+        self.assertTrue(lines[1].startswith("Bandcamp Teratoma: berlin, death metal"))
+        self.assertTrue(lines[2].startswith("Teratoma + Cutthroat"))  # cutthroat666: 404, skipped, no third act
+        self.assertIn("не пришёл", log.call_args_list[0].args[1])
+        self.assertEqual(read_whole("https://gone", get), "")
+
+
 @unittest.skipUnless(os.environ.get("TEST_DATABASE_URL"), "TEST_DATABASE_URL not set")
 class EnrichDbTest(unittest.TestCase):
     def setUp(self):
@@ -118,7 +185,7 @@ class EnrichDbTest(unittest.TestCase):
     def titles(self, **kw):
         from worker.enrich import suspects
 
-        return [url.rsplit("/", 1)[1] for _fid, url, _venue, _text in suspects(self.conn, TASTE, self.now, **kw)]
+        return [url.rsplit("/", 1)[1] for _fid, url, _venue, _links in suspects(self.conn, TASTE, self.now, **kw)]
 
     def test_who_is_read_whole(self):
         self.add("close", dict(CALM, harsh_noise=0.3))
@@ -134,6 +201,26 @@ class EnrichDbTest(unittest.TestCase):
         self.assertEqual(sorted(self.titles()), ["close", "knust", "short"])
         self.assertEqual(len(self.titles(limit=2)), 2)
 
+    @mock.patch("worker.enrich.time.sleep")
+    def test_links_saved_by_the_collector_reach_the_second_step(self, _sleep):
+        from collector.main import save
+        from worker.enrich import enrich
+
+        event = {"url": "https://ohschonhell.de/e/1", "title": "Moony Delights w/ RVDS", "text": "Live",
+                 "starts_at": self.now + timedelta(days=1), "venue": "Golden Pudel Club"}
+        save(self.conn, self.source, None, dict(event))  # collected before T36: no links
+        save(self.conn, self.source, None, dict(event, links=["https://soundcloud.com/rvds"]))
+        self.assertEqual(self.conn.execute("SELECT links FROM materials").fetchone()[0], ["https://soundcloud.com/rvds"])
+        mid = self.conn.execute("SELECT id FROM materials").fetchone()[0]
+        self.conn.execute(
+            "INSERT INTO findings (material_id, summary, model, prompt_version, jev) VALUES (%s, '', 'm', 'v', %s)",
+            (mid, json.dumps(dict(CALM, harsh_noise=0.0))),
+        )
+        with mock.patch("worker.enrich.db.log"):
+            enrich(self.conn, get, TASTE, self.now)
+        extra = self.conn.execute("SELECT extra FROM findings").fetchone()[0]
+        self.assertTrue(extra.startswith("SoundCloud RVDS*: Electro/Ambient ×8"), extra)
+
     def test_the_page_is_stored_once_and_a_dead_page_loses_nothing(self):
         from worker.enrich import enrich
 
@@ -143,12 +230,14 @@ class EnrichDbTest(unittest.TestCase):
         def get(url):
             if url.endswith("dead"):
                 raise OSError("HTTP 404")
+            if "bandcamp" in url:
+                raise OSError("HTTP 403")
             return page("event_knust.html")
 
-        with mock.patch("worker.enrich.db.log") as log:
+        with mock.patch("worker.enrich.db.log") as log, mock.patch("worker.enrich.time.sleep"):
             self.assertEqual(enrich(self.conn, get, TASTE, self.now), 2)
             self.assertEqual(enrich(self.conn, get, TASTE, self.now), 0)  # once per event
-        self.assertIn("не пришла", log.call_args.args[1])
+        self.assertTrue(any("страница https://e/dead не пришла" in c.args[1] for c in log.call_args_list))
         rows = dict(self.conn.execute("SELECT id, extra FROM findings WHERE enriched_at IS NOT NULL").fetchall())
         self.assertIn("Folk- wie Indierock", rows[self.ids["knust"]])
         self.assertIsNone(rows[self.ids["dead"]])

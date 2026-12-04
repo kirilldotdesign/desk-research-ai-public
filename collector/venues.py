@@ -27,6 +27,32 @@ def clean(fragment):
     return " ".join(htmllib.unescape(text).split())
 
 
+# ---------- SPEC 2 part 4 T36: links to the acts' SoundCloud / Bandcamp (the genres live there) ----------
+
+SOUNDCLOUD = re.compile(r"soundcloud\.com/([A-Za-z0-9_-]+)")
+BANDCAMP = re.compile(r"([a-z0-9-]+)\.bandcamp\.com", re.IGNORECASE)
+NOT_ARTISTS = {
+    "player", "tracks", "playlists", "users", "discover", "search", "pages", "you", "stream", "upload", "mobile",
+    "charts", "www", "daily", "blog", "f4", "s4", "bandcamp", "help", "get",
+}
+
+
+def music_links(fragment):
+    """['https://soundcloud.com/rvds', 'https://teratoma.bandcamp.com', ...] in page order, each once.
+    Players hide the address as https%3A//soundcloud.com/name — that counts too."""
+    text = htmllib.unescape(fragment or "").replace("%2F", "/").replace("%2f", "/")
+    found = []
+    for match in re.finditer(f"{SOUNDCLOUD.pattern}|{BANDCAMP.pattern}", text, re.IGNORECASE):
+        cloud, camp = match.group(1), match.group(2)
+        name = (cloud or camp).lower()
+        if name in NOT_ARTISTS:
+            continue
+        link = f"https://soundcloud.com/{name}" if cloud else f"https://{name}.bandcamp.com"
+        if link not in found:
+            found.append(link)
+    return found
+
+
 # ---------- SPEC 2 v5 T23: the acts of an event, so the series name is not taken for an artist ----------
 
 NOT_ACTS = re.compile(
@@ -231,6 +257,7 @@ def parse_ohschonhell(page):
                 "url": OHSCHONHELL + e["event_post"],
                 "title": name,
                 "text": clean((e.get("lineup") or "").replace("<br />", " "))[:1500],
+                "links": music_links(e.get("lineup")),  # SPEC 2 part 4 T36: clean() drops the players
                 "starts_at": starts_at,
                 "venue": clean(e["location_name"]),
                 "artists": split_acts(re.sub(r"\s(&|b2b|B2B|x)\s", ", ", guests.group(1))) if guests else [],
