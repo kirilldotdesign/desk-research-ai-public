@@ -1,7 +1,8 @@
 """Bot: Telegram bot and a Mini App with the findings.
 
 - remembers everyone who pressed Start (table subscribers);
-- after each collection is sorted by the worker, sends one summary to subscribers and marks findings.sent_at;
+- after each collection is sorted by the worker, sends one summary with the taste matches only
+  (SPEC 2 v6 T29; a day without matches: silence) and marks findings.sent_at;
 - answers /start and /status;
 - pushes "Neu nach deinem Geschmack" with 👍 / 👎 and stores the votes (SPEC 2 v6, bot/push.py);
 - serves the Mini App page on PORT, the bot opens it inside Telegram.
@@ -21,6 +22,7 @@ from pathlib import Path
 import db
 from bot import push
 from bot.events import BERLIN, digest_days, digest_title, event_line, today_in_hamburg, window
+from worker.taste import wants_push
 
 SERVICE = "bot"
 HERE = Path(__file__).resolve().parent
@@ -112,17 +114,18 @@ def finding_lines(rows):
     ]
 
 
-def digest_text(days, rows):
-    """SPEC decision 9: one message with the events of the given days, cut to fit Telegram."""
+def digest_text(days, rows, others=0):
+    """SPEC 2 v6 T29: the taste matches of the given days + 'ещё N в ленте', cut to fit Telegram.
+    others = events of those days that are not matches."""
     title = f"<b>{html.escape(digest_title(days))}</b>"
-    if not rows:
-        return title + "\n\nНичего не нашёл. Вся афиша на 14 дней — в ленте."
     lines, text = finding_lines(rows), title + "\n"
     for shown, line in enumerate(lines):
-        rest = len(lines) - shown
         if len(text) + len(line) + 60 > MAX_MESSAGE:
-            return text + f"\n… и ещё {rest} в ленте."
+            others += len(lines) - shown
+            break
         text += "\n" + line
+    if others:
+        text += f"\n\n… и ещё {others} в ленте."
     return text
 
 
@@ -177,13 +180,24 @@ def send_new(conn, now=None, started_at=None):
     if not collected_today or busy or not subscribers:
         return
     days = digest_days(today)
-    rows = conn.execute(
-        EVENT_ROWS + " WHERE (m.starts_at AT TIME ZONE 'Europe/Berlin')::date = ANY(%s)"
+    events = conn.execute(
+        "SELECT m.starts_at, coalesce(m.venue, f.entity), m.title, f.summary, m.url, f.jev, f.taste_artist"
+        " FROM findings f JOIN materials m ON m.id = f.material_id"
+        " WHERE (m.starts_at AT TIME ZONE 'Europe/Berlin')::date = ANY(%s)"
         " AND m.starts_at >= now() - interval '6 hours' ORDER BY m.starts_at, m.venue",
         (days,),
     ).fetchall()
-    text = digest_text(days, rows)
+    thresholds = push.taste_thresholds()
+    rows = [event[:5] for event in events if wants_push(event[5], event[6], thresholds)]
     run_id = db.start_run(conn, SERVICE)
+    if not rows:  # SPEC 2 v6 T29: a day without matches — the bot stays silent
+        conn.execute("UPDATE findings SET sent_at = now() WHERE sent_at IS NULL")
+        db.finish_run(
+            conn, SERVICE, run_id, 0,
+            f"сводка за {today:%Y-%m-%d}: совпадений нет, молчу ({len(events)} событий в ленте)",
+        )
+        return
+    text = digest_text(days, rows, len(events) - len(rows))
     delivered = 0
     for chat_id in subscribers:
         try:
@@ -196,7 +210,8 @@ def send_new(conn, now=None, started_at=None):
     conn.execute("UPDATE findings SET sent_at = now() WHERE sent_at IS NULL")
     db.finish_run(
         conn, SERVICE, run_id, len(rows),
-        f"сводка за {today:%Y-%m-%d}: {len(rows)} событий, получили {delivered} из {len(subscribers)}",
+        f"сводка за {today:%Y-%m-%d}: {len(rows)} совпадений из {len(events)} событий,"
+        f" получили {delivered} из {len(subscribers)}",
     )
 
 
@@ -241,8 +256,8 @@ def handle(conn, message):
             EVENT_ROWS + " WHERE m.starts_at >= now() ORDER BY m.starts_at LIMIT %s", (LATEST,)
         ).fetchall()
         text = (
-            "Готово, вы подписаны. Каждое утро пришлю афишу клубов Гамбурга: в будни — что сегодня,"
-            " в пятницу — все выходные, в субботу и воскресенье — этот день."
+            "Готово, вы подписаны. Каждое утро пришлю, что из афиши клубов Гамбурга по вкусу: в будни — на сегодня,"
+            " в пятницу — на все выходные, в субботу и воскресенье — на этот день. Нет совпадений — молчу."
         )
         if latest:
             text += "\n\nБлижайшее:\n" + "\n".join(finding_lines(latest))
