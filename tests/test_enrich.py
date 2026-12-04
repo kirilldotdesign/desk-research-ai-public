@@ -6,7 +6,11 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from worker.enrich import is_deep, suspect
+from unittest import mock
+
+from tests.helpers import page
+from worker.enrich import is_deep, page_text, suspect
+from worker.jev import event_state
 from worker.taste import load
 
 TASTE = {
@@ -46,6 +50,41 @@ class SuspectTest(unittest.TestCase):
         for name in ("MS Stubnitz", "Knust", "Hafenklang", "Markthalle", "SENDER", "Lilli Escher", "Frau Hedi"):
             self.assertIn(name, venues)
         self.assertTrue(is_deep("Golden Pudel Club", venues))
+
+
+class PageTextTest(unittest.TestCase):
+    """T35: the event's own page, saved 04.12.2026; the list line had 17–65 characters."""
+
+    def test_the_description_from_four_venue_pages(self):
+        cases = {
+            "event_stubnitz.html": "progressive rock | psychedelic rock",
+            "event_knust.html": "Ihre Musik ist ebenso Folk- wie Indierock",
+            "event_hafenklang.html": "old-school death metal outfit Teratoma",
+            "event_markthalle.html": "Sharaktah ist zurück!",
+        }
+        for name, phrase in cases.items():
+            text = page_text(page(name))
+            self.assertIn(phrase, text, name)
+            self.assertGreater(len(text), 1000, name)
+            self.assertLessEqual(len(text), 1500, name)
+            self.assertNotIn("function(", text, name)
+
+    def test_scripts_menus_and_cookie_banners_are_left_out(self):
+        html = (
+            "<html><body class='cookie-consent-pending'><nav><a>Programm und Tickets und Gutscheine und mehr</a></nav>"
+            "<div class='cookie-banner'><p>Wir verwenden Cookies, um dir das beste Erlebnis zu bieten</p></div>"
+            "<script>var x = 'a very long script line that is not text at all';</script>"
+            "<p>kurz</p><p>Harsh noise wall from Osaka, three hours without a break.</p></span></b>"
+            "<p>Harsh noise wall from Osaka, three hours without a break.</p></body></html>"
+        )
+        self.assertEqual(page_text(html), "Harsh noise wall from Osaka, three hours without a break.")
+        self.assertEqual(page_text(""), "")
+
+    def test_jev_gets_the_page_after_the_list_line(self):
+        state = event_state("Knust", "Nichtseattle", None, "Konzert", "Live", "Liedermacherin", "Folk- wie Indierock")
+        self.assertEqual(state["description"], "Liedermacherin\n\nFolk- wie Indierock")
+        self.assertEqual(event_state("K", "T", None, "", "", "x" * 2000)["description"], "x" * 1500)
+        self.assertNotIn("description", event_state("K", "T", None, "", "", None, ""))
 
 
 @unittest.skipUnless(os.environ.get("TEST_DATABASE_URL"), "TEST_DATABASE_URL not set")
@@ -94,6 +133,25 @@ class EnrichDbTest(unittest.TestCase):
         self.add("past", dict(CALM, harsh_noise=0.3), days=-1)
         self.assertEqual(sorted(self.titles()), ["close", "knust", "short"])
         self.assertEqual(len(self.titles(limit=2)), 2)
+
+    def test_the_page_is_stored_once_and_a_dead_page_loses_nothing(self):
+        from worker.enrich import enrich
+
+        self.add("knust", dict(CALM, harsh_noise=0.0), venue="Knust")
+        self.add("dead", dict(CALM, harsh_noise=0.0), text="Live")
+
+        def get(url):
+            if url.endswith("dead"):
+                raise OSError("HTTP 404")
+            return page("event_knust.html")
+
+        with mock.patch("worker.enrich.db.log") as log:
+            self.assertEqual(enrich(self.conn, get, TASTE, self.now), 2)
+            self.assertEqual(enrich(self.conn, get, TASTE, self.now), 0)  # once per event
+        self.assertIn("не пришла", log.call_args.args[1])
+        rows = dict(self.conn.execute("SELECT id, extra FROM findings WHERE enriched_at IS NOT NULL").fetchall())
+        self.assertIn("Folk- wie Indierock", rows[self.ids["knust"]])
+        self.assertIsNone(rows[self.ids["dead"]])
 
 
 if __name__ == "__main__":

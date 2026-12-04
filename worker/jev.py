@@ -45,12 +45,14 @@ def questions(taste):
     return out
 
 
-def event_state(venue, title, artists, event_type, summary, text):
+def event_state(venue, title, artists, event_type, summary, text, extra=None):
+    """extra: what the second step read (SPEC 2 part 4) — added to the description, up to TEXT_CHARS more."""
     state = {"venue": venue or "", "title": title or "", "type": event_type or "", "summary": summary or ""}
     if artists:
         state["artists"] = ", ".join(artists)
-    if text:
-        state["description"] = text[:TEXT_CHARS]
+    description = "\n\n".join(part[:TEXT_CHARS] for part in (text, extra) if part)
+    if description:
+        state["description"] = description
     return state
 
 
@@ -104,17 +106,17 @@ class Jev:
         if clock() < self.paused_until:
             return 0, 0.0
         rows = conn.execute(
-            """SELECT f.id, m.venue, m.title, m.artists, f.event_type, f.summary, m.text
+            """SELECT f.id, m.venue, m.title, m.artists, f.event_type, f.summary, m.text, f.extra
                FROM findings f JOIN materials m ON m.id = f.material_id
                WHERE f.jev IS NULL AND m.starts_at >= now() ORDER BY m.starts_at LIMIT %s""",
             (BATCH,),
         ).fetchall()
         asked, cost = 0, 0.0
-        for finding_id, venue, title, artists, event_type, summary, text in rows:
+        for finding_id, venue, title, artists, event_type, summary, text, extra in rows:
             if clock() - self.failed.get(finding_id, float("-inf")) < RETRY_SECONDS:
                 continue
             try:
-                answers, price = ask(key, event_state(venue, title, artists, event_type, summary, text), self.questions)
+                answers, price = ask(key, event_state(venue, title, artists, event_type, summary, text, extra), self.questions)
             except Stop as error:
                 self.paused_until = clock() + PAUSE_SECONDS
                 db.log(SERVICE, f"Jev остановлен на час: {error}")

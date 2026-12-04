@@ -141,3 +141,5 @@ CREATE TABLE IF NOT EXISTS votes (
 
 -- SPEC 2 part 4 T34: the second step (event page, SoundCloud / Bandcamp) was done for this event (NULL = not yet)
 ALTER TABLE findings ADD COLUMN IF NOT EXISTS enriched_at TIMESTAMPTZ;
+-- SPEC 2 part 4 T35: what the second step found (event page, later SoundCloud / Bandcamp), shown to Jev
+ALTER TABLE findings ADD COLUMN IF NOT EXISTS extra TEXT;
