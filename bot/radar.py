@@ -4,7 +4,7 @@ not pushed but came closest to a threshold, shown card by card in one message:
 (channel "radar") and turns the same message to the next card; after the last one: "Radar durch".
 
 Closeness = max over the yes questions of (Jev's probability / that question's threshold).
-An event with never >= its threshold ("not for you for sure") and anything already pushed stay out.
+An event with never >= RADAR_NEVER ("probably not for you", SPEC 2 part 3 T30) and anything already pushed stay out.
 A 👍 here means "this should have been pushed": the only way to see what the push misses.
 
 No state is kept: a press recomputes the list as of the moment the radar message was sent
@@ -24,6 +24,7 @@ SERVICE = "bot"
 SIZE = 10
 DAYS = 7
 WEEKDAY, HOUR = 0, 10  # Monday 10:00 Hamburg (SPEC 2 v6, open question 3)
+RADAR_NEVER = 0.40  # SPEC 2 part 3 T30: stricter than the push threshold — a near miss must not smell of the stop list
 LABELS = {
     "harsh_noise": "Harsh Noise",
     "synth_industrial": "Synth-Punk / Electro-Industrial",
@@ -60,7 +61,7 @@ def pick(conn, thresholds, now=None):
     scored = [
         (closeness(jev, thresholds), starts_at, (fid, starts_at, venue, title, summary, url, jev))
         for fid, jev, artist, starts_at, venue, title, summary, url in rows
-        if jev.get("never", 1.0) < thresholds["never"] and not wants_push(jev, artist, thresholds)
+        if jev.get("never", 1.0) < RADAR_NEVER and not wants_push(jev, artist, thresholds)
     ]
     scored.sort(key=lambda item: (-item[0], item[1]))
     return [row for _, _, row in scored[:SIZE]]

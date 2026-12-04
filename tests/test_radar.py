@@ -94,13 +94,15 @@ class RadarDbTest(unittest.TestCase):
         self.add("closest", {"never": 0.1, "synth_industrial": 0.66})  # 0.94
         self.add("middle", {"never": 0.1, "harsh_noise": 0.4})  # 0.8
         self.add("never", {"never": 0.7, "harsh_noise": 0.45})  # stop list
+        self.add("probably never", {"never": 0.45, "harsh_noise": 0.45})  # T30: below 0.65 but >= 0.40
+        self.add("unsure", {"never": 0.35, "harsh_noise": 0.2})  # T30: below 0.40 stays (0.4)
         self.add("pushed", {"never": 0.1, "harsh_noise": 0.45}, pushed=True)
         self.add("would push", {"never": 0.1, "harsh_noise": 0.6})  # a match, not a near miss
         self.add("dada artist", {"never": 0.1, "harsh_noise": 0.45}, artist=True)
         self.add("not asked", None)
         self.add("next week+", {"never": 0.1, "harsh_noise": 0.45}, starts=self.now + timedelta(days=8))
         self.add("past", {"never": 0.1, "harsh_noise": 0.45}, starts=self.now - timedelta(hours=1))
-        self.assertEqual(self.titles(), ["closest", "middle", "far"])
+        self.assertEqual(self.titles(), ["closest", "middle", "unsure", "far"])
 
     def test_at_most_ten(self):
         for n in range(15):
