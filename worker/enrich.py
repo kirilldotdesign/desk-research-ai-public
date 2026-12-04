@@ -26,6 +26,7 @@ NEAR = 0.5
 SHORT = 300
 PAGE_CHARS = 1500  # T35: like the description Jev already gets
 BLOCK_CHARS = 40  # shorter blocks are menus, buttons, dates
+OTHER_DAY_CHARS = 200  # T43: other events are short lines; a long description may name a release date
 PAGE_MIN = 150  # T35b: less is a title line (oh schon hell pages): nothing new, Jev is not asked again
 MONTHS = ["januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november",
           "dezember"]
@@ -88,7 +89,8 @@ class _Text(HTMLParser):
         self.kind = re.match(r"\D*", anchor or "").group()
 
     def _reading(self):
-        return not self.hidden and self.inside is not None
+        """Visible and within the anchor element (-1: the anchor is over — T43: no text, no links after it)."""
+        return not self.hidden and self.inside is not None and self.inside != -1
 
     def _flush(self):
         text = " ".join(" ".join(self.current).split())
@@ -130,7 +132,7 @@ class _Text(HTMLParser):
                 break
 
     def handle_data(self, data):
-        if self._reading() and self.inside != -1:
+        if self._reading():
             self.current.append(data)
 
 
@@ -142,7 +144,7 @@ def shouting(block):
 
 def other_day(block, day):
     """T35b: the block names a date, and not the event's — another event of the same page (Uebel, Edelfettwerk)."""
-    if day is None:
+    if day is None or len(block) >= OTHER_DAY_CHARS:
         return False
     dates = set()
     for d, m, name in DATES.findall(block):

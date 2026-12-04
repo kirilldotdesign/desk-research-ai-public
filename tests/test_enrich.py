@@ -113,6 +113,22 @@ class PageTextTest(unittest.TestCase):
         self.assertNotIn("Basswerk", text)
         self.assertNotIn("ZN SOUNDS", text)
 
+    def test_t43_a_long_description_with_a_release_date_stays(self):
+        album = ("Das neue Album erschien am 17. November: Oud und Darbuka, arabische Lieder, dazu Field Recordings "
+                 "aus Kairo und Istanbul. Live spielen sie die Stücke als Duo, ohne Elektronik, ganz nah am Publikum im kleinen Saal.")
+        self.assertGreaterEqual(len(album), 200)
+        self.assertEqual(page_text(f"<p>{album}</p>", day=date(2026, 12, 4)), album)
+
+    def test_t43_no_links_of_the_next_event_after_the_anchor(self):
+        html = (
+            "<div id='event_1'><p>" + "Live: arabische und türkische Lieder mit Oud und Darbuka im Wohnzimmer. " * 3
+            + "</p></div><div id='event_2'><p>Techno all night long with resident DJs and guests</p>"
+            "<a href='https://soundcloud.com/technodj'>SoundCloud</a></div>"
+        )
+        text, links = read_page(html, anchor="event_1")
+        self.assertIn("Oud und Darbuka", text)
+        self.assertEqual(links, [])
+
     def test_jev_gets_the_page_after_the_list_line(self):
         state = event_state("Knust", "Nichtseattle", None, "Konzert", "Live", "Liedermacherin", "Folk- wie Indierock")
         self.assertEqual(state["description"], "Liedermacherin\n\nFolk- wie Indierock")
