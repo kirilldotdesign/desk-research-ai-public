@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .DS_Store
 .venv/
+
+# Claude Code: personal settings (push permission, Kirill 04.12)
+.claude/settings.local.json

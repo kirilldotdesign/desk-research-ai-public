@@ -29,4 +29,4 @@ Git Source = этот форк, ветка `master`. Схема блоков и 
 ## Деплой
 
 `git push` в `master` → в Coolify Redeploy → Scheduled Tasks → `collector` → Execute Now.
-Push делается только по просьбе Kirill.
+Push в `master` Claude делает сам после зелёных тестов и коммита (Kirill, 04.12.2026; разрешение в `.claude/settings.local.json`).
