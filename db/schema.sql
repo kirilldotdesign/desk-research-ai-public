@@ -177,3 +177,8 @@ CREATE TABLE IF NOT EXISTS taste_dna (
     confirmed_at  TIMESTAMPTZ,
     PRIMARY KEY (finding_id, chat_id, channel)
 );
+-- SPEC 2 part 6 T47: DNA words Kirill switched off in /taste (normalised: lower case, single spaces)
+CREATE TABLE IF NOT EXISTS taste_muted (
+    term      TEXT PRIMARY KEY,
+    muted_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);

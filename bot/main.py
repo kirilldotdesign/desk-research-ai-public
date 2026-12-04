@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import db
-from bot import dna, push, radar
+from bot import dna, push, radar, taste_view
 from bot.events import BERLIN, digest_days, digest_title, event_line, today_in_hamburg, window
 from worker.taste import wants_push
 
@@ -38,6 +38,7 @@ COMMANDS = [
     {"command": "start", "description": "подписаться на находки"},
     {"command": "status", "description": "что было в последних прогонах"},
     {"command": "radar", "description": "что чуть не прошло по вкусу (7 дней)"},
+    {"command": "taste", "description": "Geschmacks-DNA: was ich aus deinen 👍 / 👎 gelernt habe"},
 ]
 
 
@@ -264,15 +265,18 @@ def handle(conn, message):
         say(chat["id"], status_text(conn))
     elif command == "/radar":
         radar.send_radar(conn, say_with_buttons, [chat["id"]])
+    elif command == "/taste":  # SPEC 2 part 6 T47
+        text, keyboard = taste_view.view(conn)
+        say_with_buttons(chat["id"], text, keyboard)
     else:
-        say(chat["id"], "Я понимаю /start, /status и /radar. Афиша в ленте:")
+        say(chat["id"], "Я понимаю /start, /status, /radar и /taste. Афиша в ленте:")
 
 
 def handle_callback(conn, query):
     """A 👍 / 👎 button: store the vote, mark the pressed button, a short confirmation."""
     data, message = query.get("data"), query.get("message") or {}
     chat_id = (message.get("chat") or {}).get("id") or query["from"]["id"]
-    confirmed = dna.press(conn, chat_id, data)  # SPEC 2 part 6 T46: [passt] [nur teilweise] [nein]
+    confirmed = dna.press(conn, chat_id, data) or taste_view.press(conn, data)  # T46 DNA, T47 ✕ in /taste
     if confirmed:
         toast, text, keyboard = confirmed
         api("answerCallbackQuery", {"callback_query_id": query["id"], "text": toast})
