@@ -71,15 +71,14 @@ class PushTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        # the answers of 29.11 have the old single stop question "never" (threshold 0.65);
-        # T33 replaces them with answers to the five stop questions and the thresholds from taste.yaml
-        cls.th = {q: t for q, t in load()["thresholds"].items() if not is_stop(q)} | {"never": 0.65}
+        # SPEC 2 part 3 T33: Jev's answers of 04.12 to the five stop questions, thresholds from taste.yaml
+        cls.th = load()["thresholds"]
         data = Path(__file__).resolve().parent / "fixtures" / "jev-calibration-answers.json"
         cls.events = json.loads(data.read_text(encoding="utf-8"))["events"]
 
     def test_all_three_go_events_are_pushed(self):
         go = {k: e for k, e in self.events.items() if e["label"] == "go"}
-        self.assertEqual(set(go), {"6228", "6860", "9289"})  # Banda Entopica, Evanora, Permanently Shadowed
+        self.assertEqual(set(go), {"6228", "6860", "12797"})  # Banda Entopica, Evanora, Permanently Shadowed
         self.assertTrue(all(wants_push(e["jev"], False, self.th) for e in go.values()))
 
     def test_no_events_stay_quiet(self):
@@ -87,6 +86,11 @@ class PushTest(unittest.TestCase):
         self.assertGreater(len(no), 60)
         false_pushes = sum(wants_push(e["jev"], False, self.th) for e in no)
         self.assertLessEqual(false_pushes / len(no), 0.05)  # KPI: ≤ 5 %
+
+    def test_stop_thresholds_keep_a_margin_for_banda_entopica(self):
+        """Banda Entopica gets 0.45 on never_quiet: a stop threshold at or below that loses a 'go'."""
+        banda = self.events["6228"]["jev"]
+        self.assertTrue(all(t > banda[q] + 0.1 for q, t in self.th.items() if is_stop(q)))
 
     def test_dada_dance_artist_always_and_unasked_never(self):
         self.assertTrue(wants_push({"never": 0.99}, True, self.th))

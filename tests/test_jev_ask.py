@@ -9,9 +9,9 @@ from tools.jev_ask import ask_all, labelled_ids
 
 
 class LabelledIdsTest(unittest.TestCase):
-    def test_the_67_labelled_events(self):
+    def test_the_labelled_events(self):
         ids = labelled_ids()
-        self.assertEqual(len(ids), 67)
+        self.assertEqual(len(ids), 64)  # 04.12: 63 of 67 still in the base + Permanently Shadowed under its new id
         self.assertIn(6228, ids)  # Banda Entopica, "go"
 
 

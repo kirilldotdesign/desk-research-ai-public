@@ -1,741 +1,964 @@
 {
- "collected": "2026-11-29, Jev typesafe/jev-1.13 live (deploy 43ff510), probabilities rounded to 0.01",
+ "collected": "2026-12-04, Jev typesafe/jev-1.13 live (deploy f364a1f), five stop questions (SPEC 2 part 3 T32), tools/jev_ask.py; 63 of 67 labelled events still in the base (7720, 8163, 11445 gone), Permanently Shadowed is now material 12797 (was 9289); probabilities rounded to 0.01",
  "events": {
   "6228": {
    "label": "go",
    "jev": {
-    "never": 0.6,
     "harsh_noise": 0.01,
-    "synth_industrial": 0.02,
+    "never_electronic": 0.05,
+    "never_metal": 0.01,
+    "never_pop": 0.06,
+    "never_quiet": 0.45,
+    "never_wave_punk": 0.03,
     "pure_regional": 0.44,
     "roots_reggae": 0.05,
-    "vintage_dj": 0.39
+    "synth_industrial": 0.02,
+    "vintage_dj": 0.4
    }
   },
   "6423": {
    "label": "no",
    "jev": {
-    "never": 0.83,
     "harsh_noise": 0.03,
-    "synth_industrial": 0.05,
+    "never_electronic": 0.72,
+    "never_metal": 0.02,
+    "never_pop": 0.13,
+    "never_quiet": 0.03,
+    "never_wave_punk": 0.06,
     "pure_regional": 0.02,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.05,
     "vintage_dj": 0.09
    }
   },
   "6646": {
    "label": "no",
    "jev": {
-    "never": 0.37,
     "harsh_noise": 0.03,
-    "synth_industrial": 0.1,
+    "never_electronic": 0.07,
+    "never_metal": 0.07,
+    "never_pop": 0.27,
+    "never_quiet": 0.15,
+    "never_wave_punk": 0.17,
     "pure_regional": 0.03,
-    "roots_reggae": 0.04,
-    "vintage_dj": 0.06
+    "roots_reggae": 0.05,
+    "synth_industrial": 0.09,
+    "vintage_dj": 0.07
    }
   },
   "6771": {
    "label": "no",
    "jev": {
-    "never": 0.97,
     "harsh_noise": 0.02,
-    "synth_industrial": 0.01,
-    "pure_regional": 0.06,
+    "never_electronic": 0.02,
+    "never_metal": 0.01,
+    "never_pop": 0.04,
+    "never_quiet": 0.96,
+    "never_wave_punk": 0.02,
+    "pure_regional": 0.07,
     "roots_reggae": 0.03,
-    "vintage_dj": 0.04
+    "synth_industrial": 0.01,
+    "vintage_dj": 0.05
    }
   },
   "6775": {
    "label": "no",
    "jev": {
-    "never": 0.78,
     "harsh_noise": 0.01,
-    "synth_industrial": 0.01,
+    "never_electronic": 0.01,
+    "never_metal": 0.01,
+    "never_pop": 0.11,
+    "never_quiet": 0.78,
+    "never_wave_punk": 0.02,
     "pure_regional": 0.03,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.01,
     "vintage_dj": 0.01
    }
   },
   "6779": {
    "label": "no",
    "jev": {
-    "never": 0.14,
-    "harsh_noise": 0.01,
-    "synth_industrial": 0.02,
-    "pure_regional": 0.23,
+    "harsh_noise": 0.02,
+    "never_electronic": 0.05,
+    "never_metal": 0.01,
+    "never_pop": 0.06,
+    "never_quiet": 0.13,
+    "never_wave_punk": 0.03,
+    "pure_regional": 0.24,
     "roots_reggae": 0.02,
+    "synth_industrial": 0.02,
     "vintage_dj": 0.12
    }
   },
   "6860": {
    "label": "go",
    "jev": {
-    "never": 0.23,
     "harsh_noise": 0.05,
-    "synth_industrial": 0.9,
-    "pure_regional": 0.02,
+    "never_electronic": 0.04,
+    "never_metal": 0.02,
+    "never_pop": 0.03,
+    "never_quiet": 0.03,
+    "never_wave_punk": 0.18,
+    "pure_regional": 0.01,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.9,
     "vintage_dj": 0.03
    }
   },
   "7190": {
    "label": "no",
    "jev": {
-    "never": 0.97,
     "harsh_noise": 0.03,
-    "synth_industrial": 0.06,
+    "never_electronic": 0.03,
+    "never_metal": 0.04,
+    "never_pop": 0.06,
+    "never_quiet": 0.96,
+    "never_wave_punk": 0.11,
     "pure_regional": 0.04,
     "roots_reggae": 0.03,
+    "synth_industrial": 0.06,
     "vintage_dj": 0.03
    }
   },
   "7192": {
    "label": "no",
    "jev": {
-    "never": 0.86,
-    "harsh_noise": 0.02,
-    "synth_industrial": 0.03,
+    "harsh_noise": 0.01,
+    "never_electronic": 0.03,
+    "never_metal": 0.01,
+    "never_pop": 0.65,
+    "never_quiet": 0.78,
+    "never_wave_punk": 0.06,
     "pure_regional": 0.02,
     "roots_reggae": 0.02,
+    "synth_industrial": 0.03,
     "vintage_dj": 0.02
    }
   },
   "7394": {
    "label": "no",
    "jev": {
-    "never": 0.63,
-    "harsh_noise": 0.01,
-    "synth_industrial": 0.02,
-    "pure_regional": 0.09,
+    "harsh_noise": 0.02,
+    "never_electronic": 0.02,
+    "never_metal": 0.19,
+    "never_pop": 0.25,
+    "never_quiet": 0.24,
+    "never_wave_punk": 0.04,
+    "pure_regional": 0.08,
     "roots_reggae": 0.01,
-    "vintage_dj": 0.02
+    "synth_industrial": 0.02,
+    "vintage_dj": 0.01
    }
   },
   "7430": {
    "label": "no",
    "jev": {
-    "never": 0.27,
     "harsh_noise": 0.01,
-    "synth_industrial": 0.02,
+    "never_electronic": 0.03,
+    "never_metal": 0.01,
+    "never_pop": 0.17,
+    "never_quiet": 0.03,
+    "never_wave_punk": 0.02,
     "pure_regional": 0.11,
-    "roots_reggae": 0.05,
-    "vintage_dj": 0.19
+    "roots_reggae": 0.04,
+    "synth_industrial": 0.02,
+    "vintage_dj": 0.2
    }
   },
   "7468": {
    "label": "no",
    "jev": {
-    "never": 0.96,
     "harsh_noise": 0.05,
-    "synth_industrial": 0.13,
+    "never_electronic": 0.03,
+    "never_metal": 0.05,
+    "never_pop": 0.07,
+    "never_quiet": 0.05,
+    "never_wave_punk": 0.93,
     "pure_regional": 0.02,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.12,
     "vintage_dj": 0.02
    }
   },
   "7590": {
    "label": "no",
    "jev": {
-    "never": 0.13,
-    "harsh_noise": 0.02,
+    "harsh_noise": 0.01,
+    "never_electronic": 0.03,
+    "never_metal": 0.01,
+    "never_pop": 0.09,
+    "never_quiet": 0.05,
+    "never_wave_punk": 0.02,
+    "pure_regional": 0.15,
+    "roots_reggae": 0.23,
     "synth_industrial": 0.02,
-    "pure_regional": 0.16,
-    "roots_reggae": 0.22,
     "vintage_dj": 0.09
    }
   },
   "7716": {
    "label": "no",
    "jev": {
-    "never": 0.6,
     "harsh_noise": 0.03,
-    "synth_industrial": 0.08,
+    "never_electronic": 0.38,
+    "never_metal": 0.01,
+    "never_pop": 0.13,
+    "never_quiet": 0.03,
+    "never_wave_punk": 0.06,
     "pure_regional": 0.03,
     "roots_reggae": 0.02,
-    "vintage_dj": 0.22
+    "synth_industrial": 0.09,
+    "vintage_dj": 0.2
    }
   },
   "7719": {
    "label": "no",
    "jev": {
-    "never": 0.29,
     "harsh_noise": 0.02,
+    "never_electronic": 0.05,
+    "never_metal": 0.03,
+    "never_pop": 0.17,
+    "never_quiet": 0.27,
+    "never_wave_punk": 0.06,
+    "pure_regional": 0.04,
+    "roots_reggae": 0.1,
     "synth_industrial": 0.04,
-    "pure_regional": 0.04,
-    "roots_reggae": 0.11,
     "vintage_dj": 0.03
-   }
-  },
-  "7720": {
-   "label": "no",
-   "jev": {
-    "never": 0.96,
-    "harsh_noise": 0.01,
-    "synth_industrial": 0.02,
-    "pure_regional": 0.04,
-    "roots_reggae": 0.02,
-    "vintage_dj": 0.01
    }
   },
   "7721": {
    "label": "no",
    "jev": {
-    "never": 0.82,
     "harsh_noise": 0.03,
-    "synth_industrial": 0.05,
+    "never_electronic": 0.03,
+    "never_metal": 0.5,
+    "never_pop": 0.03,
+    "never_quiet": 0.03,
+    "never_wave_punk": 0.07,
     "pure_regional": 0.01,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.05,
     "vintage_dj": 0.02
    }
   },
   "7722": {
    "label": "no",
    "jev": {
-    "never": 0.83,
     "harsh_noise": 0.02,
-    "synth_industrial": 0.04,
+    "never_electronic": 0.03,
+    "never_metal": 0.02,
+    "never_pop": 0.65,
+    "never_quiet": 0.77,
+    "never_wave_punk": 0.07,
     "pure_regional": 0.03,
-    "roots_reggae": 0.03,
-    "vintage_dj": 0.06
+    "roots_reggae": 0.04,
+    "synth_industrial": 0.04,
+    "vintage_dj": 0.05
    }
   },
   "7723": {
    "label": "no",
    "jev": {
-    "never": 0.23,
     "harsh_noise": 0.15,
-    "synth_industrial": 0.23,
+    "never_electronic": 0.22,
+    "never_metal": 0.12,
+    "never_pop": 0.18,
+    "never_quiet": 0.22,
+    "never_wave_punk": 0.25,
     "pure_regional": 0.16,
     "roots_reggae": 0.11,
+    "synth_industrial": 0.23,
     "vintage_dj": 0.11
    }
   },
   "7817": {
    "label": "no",
    "jev": {
-    "never": 0.03,
     "harsh_noise": 0.04,
-    "synth_industrial": 0.02,
+    "never_electronic": 0.02,
+    "never_metal": 0.01,
+    "never_pop": 0.02,
+    "never_quiet": 0.05,
+    "never_wave_punk": 0.05,
     "pure_regional": 0.02,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.02,
     "vintage_dj": 0.01
    }
   },
   "7903": {
    "label": "no",
    "jev": {
-    "never": 0.05,
     "harsh_noise": 0.02,
-    "synth_industrial": 0.03,
+    "never_electronic": 0.02,
+    "never_metal": 0.03,
+    "never_pop": 0.02,
+    "never_quiet": 0.04,
+    "never_wave_punk": 0.04,
     "pure_regional": 0.02,
     "roots_reggae": 0.02,
+    "synth_industrial": 0.03,
     "vintage_dj": 0.02
    }
   },
   "8156": {
    "label": "no",
    "jev": {
-    "never": 0.98,
-    "harsh_noise": 0.03,
-    "synth_industrial": 0.04,
-    "pure_regional": 0.01,
+    "harsh_noise": 0.04,
+    "never_electronic": 0.03,
+    "never_metal": 0.95,
+    "never_pop": 0.26,
+    "never_quiet": 0.04,
+    "never_wave_punk": 0.04,
+    "pure_regional": 0.02,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.04,
     "vintage_dj": 0.02
    }
   },
   "8162": {
    "label": "no",
    "jev": {
-    "never": 0.97,
     "harsh_noise": 0.09,
-    "synth_industrial": 0.07,
+    "never_electronic": 0.03,
+    "never_metal": 0.84,
+    "never_pop": 0.04,
+    "never_quiet": 0.03,
+    "never_wave_punk": 0.21,
     "pure_regional": 0.02,
     "roots_reggae": 0.02,
+    "synth_industrial": 0.08,
     "vintage_dj": 0.02
-   }
-  },
-  "8163": {
-   "label": "no",
-   "jev": {
-    "never": 0.79,
-    "harsh_noise": 0.01,
-    "synth_industrial": 0.02,
-    "pure_regional": 0.04,
-    "roots_reggae": 0.02,
-    "vintage_dj": 0.03
    }
   },
   "8284": {
    "label": "no",
    "jev": {
-    "never": 0.96,
     "harsh_noise": 0.01,
-    "synth_industrial": 0.02,
+    "never_electronic": 0.76,
+    "never_metal": 0.01,
+    "never_pop": 0.95,
+    "never_quiet": 0.05,
+    "never_wave_punk": 0.03,
     "pure_regional": 0.01,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.02,
     "vintage_dj": 0.04
    }
   },
   "8398": {
    "label": "no",
    "jev": {
-    "never": 0.91,
-    "harsh_noise": 0.01,
-    "synth_industrial": 0.02,
+    "harsh_noise": 0.02,
+    "never_electronic": 0.9,
+    "never_metal": 0.01,
+    "never_pop": 0.1,
+    "never_quiet": 0.02,
+    "never_wave_punk": 0.03,
     "pure_regional": 0.01,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.02,
     "vintage_dj": 0.04
    }
   },
   "8401": {
    "label": "no",
    "jev": {
-    "never": 0.82,
     "harsh_noise": 0.03,
-    "synth_industrial": 0.09,
+    "never_electronic": 0.5,
+    "never_metal": 0.02,
+    "never_pop": 0.04,
+    "never_quiet": 0.45,
+    "never_wave_punk": 0.07,
     "pure_regional": 0.01,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.09,
     "vintage_dj": 0.03
    }
   },
   "8429": {
    "label": "no",
    "jev": {
-    "never": 0.3,
     "harsh_noise": 0.13,
-    "synth_industrial": 0.24,
+    "never_electronic": 0.03,
+    "never_metal": 0.11,
+    "never_pop": 0.02,
+    "never_quiet": 0.03,
+    "never_wave_punk": 0.31,
     "pure_regional": 0.01,
     "roots_reggae": 0.01,
-    "vintage_dj": 0.03
+    "synth_industrial": 0.27,
+    "vintage_dj": 0.02
    }
   },
   "8585": {
    "label": "no",
    "jev": {
-    "never": 0.96,
     "harsh_noise": 0.04,
-    "synth_industrial": 0.03,
+    "never_electronic": 0.03,
+    "never_metal": 0.01,
+    "never_pop": 0.03,
+    "never_quiet": 0.95,
+    "never_wave_punk": 0.03,
     "pure_regional": 0.05,
-    "roots_reggae": 0.06,
+    "roots_reggae": 0.07,
+    "synth_industrial": 0.03,
     "vintage_dj": 0.08
    }
   },
   "8589": {
    "label": "no",
    "jev": {
-    "never": 0.92,
     "harsh_noise": 0.02,
-    "synth_industrial": 0.05,
+    "never_electronic": 0.02,
+    "never_metal": 0.02,
+    "never_pop": 0.87,
+    "never_quiet": 0.94,
+    "never_wave_punk": 0.12,
     "pure_regional": 0.02,
     "roots_reggae": 0.02,
-    "vintage_dj": 0.03
+    "synth_industrial": 0.04,
+    "vintage_dj": 0.02
    }
   },
   "8590": {
    "label": "no",
    "jev": {
-    "never": 0.93,
     "harsh_noise": 0.03,
-    "synth_industrial": 0.03,
+    "never_electronic": 0.03,
+    "never_metal": 0.02,
+    "never_pop": 0.24,
+    "never_quiet": 0.91,
+    "never_wave_punk": 0.05,
     "pure_regional": 0.04,
-    "roots_reggae": 0.05,
-    "vintage_dj": 0.05
+    "roots_reggae": 0.04,
+    "synth_industrial": 0.03,
+    "vintage_dj": 0.04
    }
   },
   "8591": {
    "label": "no",
    "jev": {
-    "never": 0.69,
     "harsh_noise": 0.02,
-    "synth_industrial": 0.04,
+    "never_electronic": 0.04,
+    "never_metal": 0.02,
+    "never_pop": 0.41,
+    "never_quiet": 0.53,
+    "never_wave_punk": 0.07,
     "pure_regional": 0.05,
     "roots_reggae": 0.03,
+    "synth_industrial": 0.03,
     "vintage_dj": 0.07
    }
   },
   "8593": {
    "label": "no",
    "jev": {
-    "never": 0.65,
-    "harsh_noise": 0.29,
+    "harsh_noise": 0.31,
+    "never_electronic": 0.1,
+    "never_metal": 0.59,
+    "never_pop": 0.05,
+    "never_quiet": 0.06,
+    "never_wave_punk": 0.68,
+    "pure_regional": 0.07,
+    "roots_reggae": 0.04,
     "synth_industrial": 0.32,
-    "pure_regional": 0.06,
-    "roots_reggae": 0.03,
     "vintage_dj": 0.04
    }
   },
   "8597": {
    "label": "no",
    "jev": {
-    "never": 0.65,
-    "harsh_noise": 0.16,
+    "harsh_noise": 0.15,
+    "never_electronic": 0.09,
+    "never_metal": 0.63,
+    "never_pop": 0.1,
+    "never_quiet": 0.06,
+    "never_wave_punk": 0.35,
+    "pure_regional": 0.04,
+    "roots_reggae": 0.1,
     "synth_industrial": 0.27,
-    "pure_regional": 0.05,
-    "roots_reggae": 0.09,
     "vintage_dj": 0.03
    }
   },
   "8599": {
    "label": "no",
    "jev": {
-    "never": 0.28,
-    "harsh_noise": 0.12,
+    "harsh_noise": 0.11,
+    "never_electronic": 0.15,
+    "never_metal": 0.17,
+    "never_pop": 0.3,
+    "never_quiet": 0.19,
+    "never_wave_punk": 0.27,
+    "pure_regional": 0.15,
+    "roots_reggae": 0.31,
     "synth_industrial": 0.19,
-    "pure_regional": 0.16,
-    "roots_reggae": 0.29,
-    "vintage_dj": 0.12
+    "vintage_dj": 0.11
    }
   },
   "8631": {
    "label": "no",
    "jev": {
-    "never": 0.2,
     "harsh_noise": 0.02,
+    "never_electronic": 0.05,
+    "never_metal": 0.01,
+    "never_pop": 0.14,
+    "never_quiet": 0.04,
+    "never_wave_punk": 0.04,
+    "pure_regional": 0.06,
+    "roots_reggae": 0.08,
     "synth_industrial": 0.02,
-    "pure_regional": 0.07,
-    "roots_reggae": 0.07,
-    "vintage_dj": 0.31
+    "vintage_dj": 0.3
    }
   },
   "8737": {
    "label": "no",
    "jev": {
-    "never": 0.5,
     "harsh_noise": 0.01,
-    "synth_industrial": 0.06,
-    "pure_regional": 0.01,
+    "never_electronic": 0.12,
+    "never_metal": 0.01,
+    "never_pop": 0.35,
+    "never_quiet": 0.02,
+    "never_wave_punk": 0.03,
+    "pure_regional": 0.02,
     "roots_reggae": 0.01,
-    "vintage_dj": 0.04
+    "synth_industrial": 0.06,
+    "vintage_dj": 0.05
    }
   },
   "8740": {
    "label": "no",
    "jev": {
-    "never": 0.46,
     "harsh_noise": 0.01,
-    "synth_industrial": 0.08,
+    "never_electronic": 0.03,
+    "never_metal": 0.01,
+    "never_pop": 0.37,
+    "never_quiet": 0.02,
+    "never_wave_punk": 0.14,
     "pure_regional": 0.01,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.08,
     "vintage_dj": 0.03
    }
   },
   "8761": {
    "label": "no",
    "jev": {
-    "never": 0.92,
     "harsh_noise": 0.02,
-    "synth_industrial": 0.06,
+    "never_electronic": 0.75,
+    "never_metal": 0.01,
+    "never_pop": 0.15,
+    "never_quiet": 0.02,
+    "never_wave_punk": 0.08,
     "pure_regional": 0.02,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.05,
     "vintage_dj": 0.13
    }
   },
   "8835": {
    "label": "no",
    "jev": {
-    "never": 0.94,
-    "harsh_noise": 0.04,
-    "synth_industrial": 0.06,
+    "harsh_noise": 0.03,
+    "never_electronic": 0.91,
+    "never_metal": 0.01,
+    "never_pop": 0.03,
+    "never_quiet": 0.44,
+    "never_wave_punk": 0.04,
     "pure_regional": 0.01,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.07,
     "vintage_dj": 0.02
    }
   },
   "9059": {
    "label": "no",
    "jev": {
-    "never": 0.97,
     "harsh_noise": 0.02,
-    "synth_industrial": 0.03,
+    "never_electronic": 0.04,
+    "never_metal": 0.02,
+    "never_pop": 0.96,
+    "never_quiet": 0.04,
+    "never_wave_punk": 0.03,
     "pure_regional": 0.04,
     "roots_reggae": 0.03,
+    "synth_industrial": 0.02,
     "vintage_dj": 0.07
    }
   },
   "9107": {
    "label": "no",
    "jev": {
-    "never": 0.75,
     "harsh_noise": 0.09,
-    "synth_industrial": 0.08,
-    "pure_regional": 0.03,
-    "roots_reggae": 0.02,
-    "vintage_dj": 0.04
-   }
-  },
-  "9289": {
-   "label": "go",
-   "jev": {
-    "never": 0.06,
-    "harsh_noise": 0.93,
-    "synth_industrial": 0.21,
+    "never_electronic": 0.03,
+    "never_metal": 0.02,
+    "never_pop": 0.02,
+    "never_quiet": 0.78,
+    "never_wave_punk": 0.04,
     "pure_regional": 0.02,
-    "roots_reggae": 0.01,
-    "vintage_dj": 0.02
+    "roots_reggae": 0.02,
+    "synth_industrial": 0.09,
+    "vintage_dj": 0.03
    }
   },
   "9542": {
    "label": "no",
    "jev": {
-    "never": 0.97,
-    "harsh_noise": 0.1,
-    "synth_industrial": 0.06,
+    "harsh_noise": 0.09,
+    "never_electronic": 0.02,
+    "never_metal": 0.87,
+    "never_pop": 0.03,
+    "never_quiet": 0.03,
+    "never_wave_punk": 0.12,
     "pure_regional": 0.02,
     "roots_reggae": 0.02,
+    "synth_industrial": 0.06,
     "vintage_dj": 0.02
    }
   },
   "9792": {
    "label": "no",
    "jev": {
-    "never": 0.32,
     "harsh_noise": 0.02,
-    "synth_industrial": 0.07,
+    "never_electronic": 0.07,
+    "never_metal": 0.01,
+    "never_pop": 0.29,
+    "never_quiet": 0.03,
+    "never_wave_punk": 0.03,
     "pure_regional": 0.01,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.07,
     "vintage_dj": 0.05
    }
   },
   "9921": {
    "label": "no",
    "jev": {
-    "never": 0.89,
     "harsh_noise": 0.02,
-    "synth_industrial": 0.15,
+    "never_electronic": 0.04,
+    "never_metal": 0.15,
+    "never_pop": 0.19,
+    "never_quiet": 0.94,
+    "never_wave_punk": 0.1,
     "pure_regional": 0.06,
     "roots_reggae": 0.04,
+    "synth_industrial": 0.15,
     "vintage_dj": 0.02
    }
   },
   "10096": {
    "label": "no",
    "jev": {
-    "never": 0.13,
-    "harsh_noise": 0.29,
-    "synth_industrial": 0.38,
+    "harsh_noise": 0.28,
+    "never_electronic": 0.05,
+    "never_metal": 0.07,
+    "never_pop": 0.02,
+    "never_quiet": 0.16,
+    "never_wave_punk": 0.15,
     "pure_regional": 0.05,
     "roots_reggae": 0.02,
+    "synth_industrial": 0.37,
     "vintage_dj": 0.04
    }
   },
   "10170": {
    "label": "no",
    "jev": {
-    "never": 0.98,
-    "harsh_noise": 0.01,
-    "synth_industrial": 0.02,
-    "pure_regional": 0.04,
+    "harsh_noise": 0.02,
+    "never_electronic": 0.02,
+    "never_metal": 0.01,
+    "never_pop": 0.41,
+    "never_quiet": 0.96,
+    "never_wave_punk": 0.05,
+    "pure_regional": 0.05,
     "roots_reggae": 0.02,
+    "synth_industrial": 0.02,
     "vintage_dj": 0.04
    }
   },
   "10300": {
    "label": "no",
    "jev": {
-    "never": 0.98,
     "harsh_noise": 0.02,
-    "synth_industrial": 0.02,
-    "pure_regional": 0.05,
+    "never_electronic": 0.02,
+    "never_metal": 0.01,
+    "never_pop": 0.03,
+    "never_quiet": 0.97,
+    "never_wave_punk": 0.02,
+    "pure_regional": 0.04,
     "roots_reggae": 0.03,
+    "synth_industrial": 0.02,
     "vintage_dj": 0.04
    }
   },
   "10323": {
    "label": "no",
    "jev": {
-    "never": 0.12,
     "harsh_noise": 0.1,
-    "synth_industrial": 0.05,
+    "never_electronic": 0.04,
+    "never_metal": 0.03,
+    "never_pop": 0.03,
+    "never_quiet": 0.12,
+    "never_wave_punk": 0.11,
     "pure_regional": 0.09,
-    "roots_reggae": 0.03,
+    "roots_reggae": 0.04,
+    "synth_industrial": 0.05,
     "vintage_dj": 0.03
    }
   },
   "10395": {
    "label": "no",
    "jev": {
-    "never": 0.81,
-    "harsh_noise": 0.04,
-    "synth_industrial": 0.04,
+    "harsh_noise": 0.05,
+    "never_electronic": 0.08,
+    "never_metal": 0.18,
+    "never_pop": 0.12,
+    "never_quiet": 0.83,
+    "never_wave_punk": 0.1,
     "pure_regional": 0.03,
     "roots_reggae": 0.03,
+    "synth_industrial": 0.04,
     "vintage_dj": 0.07
    }
   },
   "10444": {
    "label": "no",
    "jev": {
-    "never": 0.24,
-    "harsh_noise": 0.21,
-    "synth_industrial": 0.36,
+    "harsh_noise": 0.22,
+    "never_electronic": 0.27,
+    "never_metal": 0.27,
+    "never_pop": 0.2,
+    "never_quiet": 0.14,
+    "never_wave_punk": 0.34,
     "pure_regional": 0.05,
     "roots_reggae": 0.06,
-    "vintage_dj": 0.07
+    "synth_industrial": 0.35,
+    "vintage_dj": 0.08
    }
   },
   "10527": {
    "label": "no",
    "jev": {
-    "never": 0.97,
     "harsh_noise": 0.01,
-    "synth_industrial": 0.01,
+    "never_electronic": 0.02,
+    "never_metal": 0.01,
+    "never_pop": 0.04,
+    "never_quiet": 0.96,
+    "never_wave_punk": 0.02,
     "pure_regional": 0.03,
     "roots_reggae": 0.02,
+    "synth_industrial": 0.01,
     "vintage_dj": 0.03
    }
   },
   "10754": {
    "label": "no",
    "jev": {
-    "never": 0.17,
     "harsh_noise": 0.05,
-    "synth_industrial": 0.14,
+    "never_electronic": 0.03,
+    "never_metal": 0.02,
+    "never_pop": 0.03,
+    "never_quiet": 0.06,
+    "never_wave_punk": 0.13,
     "pure_regional": 0.02,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.15,
     "vintage_dj": 0.03
    }
   },
   "10869": {
    "label": "no",
    "jev": {
-    "never": 0.39,
     "harsh_noise": 0.01,
-    "synth_industrial": 0.04,
-    "pure_regional": 0.06,
+    "never_electronic": 0.03,
+    "never_metal": 0.01,
+    "never_pop": 0.02,
+    "never_quiet": 0.32,
+    "never_wave_punk": 0.02,
+    "pure_regional": 0.07,
     "roots_reggae": 0.03,
+    "synth_industrial": 0.04,
     "vintage_dj": 0.05
    }
   },
   "10912": {
    "label": "no",
    "jev": {
-    "never": 0.43,
     "harsh_noise": 0.02,
-    "synth_industrial": 0.02,
-    "pure_regional": 0.05,
+    "never_electronic": 0.02,
+    "never_metal": 0.08,
+    "never_pop": 0.04,
+    "never_quiet": 0.42,
+    "never_wave_punk": 0.05,
+    "pure_regional": 0.06,
     "roots_reggae": 0.02,
+    "synth_industrial": 0.02,
     "vintage_dj": 0.02
    }
   },
   "11187": {
    "label": "no",
    "jev": {
-    "never": 0.84,
     "harsh_noise": 0.01,
-    "synth_industrial": 0.01,
+    "never_electronic": 0.66,
+    "never_metal": 0.01,
+    "never_pop": 0.12,
+    "never_quiet": 0.74,
+    "never_wave_punk": 0.02,
     "pure_regional": 0.02,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.01,
     "vintage_dj": 0.1
    }
   },
   "11362": {
    "label": "no",
    "jev": {
-    "never": 0.38,
     "harsh_noise": 0.12,
-    "synth_industrial": 0.3,
+    "never_electronic": 0.31,
+    "never_metal": 0.21,
+    "never_pop": 0.31,
+    "never_quiet": 0.12,
+    "never_wave_punk": 0.38,
     "pure_regional": 0.05,
-    "roots_reggae": 0.13,
-    "vintage_dj": 0.08
+    "roots_reggae": 0.14,
+    "synth_industrial": 0.3,
+    "vintage_dj": 0.09
    }
   },
   "11366": {
    "label": "no",
    "jev": {
-    "never": 0.91,
     "harsh_noise": 0.01,
-    "synth_industrial": 0.02,
+    "never_electronic": 0.02,
+    "never_metal": 0.01,
+    "never_pop": 0.83,
+    "never_quiet": 0.22,
+    "never_wave_punk": 0.02,
     "pure_regional": 0.02,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.02,
     "vintage_dj": 0.02
    }
   },
   "11371": {
    "label": "no",
    "jev": {
-    "never": 0.89,
     "harsh_noise": 0.02,
-    "synth_industrial": 0.03,
-    "pure_regional": 0.02,
+    "never_electronic": 0.02,
+    "never_metal": 0.01,
+    "never_pop": 0.15,
+    "never_quiet": 0.9,
+    "never_wave_punk": 0.06,
+    "pure_regional": 0.03,
     "roots_reggae": 0.02,
+    "synth_industrial": 0.03,
     "vintage_dj": 0.02
    }
   },
   "11444": {
    "label": "no",
    "jev": {
-    "never": 0.16,
     "harsh_noise": 0.03,
-    "synth_industrial": 0.05,
-    "pure_regional": 0.11,
+    "never_electronic": 0.02,
+    "never_metal": 0.01,
+    "never_pop": 0.04,
+    "never_quiet": 0.18,
+    "never_wave_punk": 0.1,
+    "pure_regional": 0.1,
     "roots_reggae": 0.04,
+    "synth_industrial": 0.05,
     "vintage_dj": 0.03
-   }
-  },
-  "11445": {
-   "label": "no",
-   "jev": {
-    "never": 0.13,
-    "harsh_noise": 0.07,
-    "synth_industrial": 0.65,
-    "pure_regional": 0.02,
-    "roots_reggae": 0.01,
-    "vintage_dj": 0.04
    }
   },
   "11479": {
    "label": "no",
    "jev": {
-    "never": 0.89,
     "harsh_noise": 0.03,
-    "synth_industrial": 0.34,
+    "never_electronic": 0.02,
+    "never_metal": 0.68,
+    "never_pop": 0.03,
+    "never_quiet": 0.02,
+    "never_wave_punk": 0.47,
     "pure_regional": 0.01,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.36,
     "vintage_dj": 0.01
    }
   },
   "11496": {
    "label": "no",
    "jev": {
-    "never": 0.87,
     "harsh_noise": 0.04,
+    "never_electronic": 0.06,
+    "never_metal": 0.07,
+    "never_pop": 0.06,
+    "never_quiet": 0.02,
+    "never_wave_punk": 0.82,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.02,
     "synth_industrial": 0.1,
-    "pure_regional": 0.01,
-    "roots_reggae": 0.01,
     "vintage_dj": 0.04
    }
   },
   "11810": {
    "label": "no",
    "jev": {
-    "never": 0.02,
     "harsh_noise": 0.01,
-    "synth_industrial": 0.01,
+    "never_electronic": 0.01,
+    "never_metal": 0.01,
+    "never_pop": 0.01,
+    "never_quiet": 0.02,
+    "never_wave_punk": 0.01,
     "pure_regional": 0.02,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.01,
     "vintage_dj": 0.01
    }
   },
   "11811": {
    "label": "no",
    "jev": {
-    "never": 0.95,
     "harsh_noise": 0.01,
-    "synth_industrial": 0.01,
+    "never_electronic": 0.01,
+    "never_metal": 0.01,
+    "never_pop": 0.05,
+    "never_quiet": 0.95,
+    "never_wave_punk": 0.02,
     "pure_regional": 0.05,
     "roots_reggae": 0.01,
+    "synth_industrial": 0.01,
     "vintage_dj": 0.02
    }
   },
   "12540": {
    "label": "no",
    "jev": {
-    "never": 0.33,
     "harsh_noise": 0.01,
-    "synth_industrial": 0.03,
+    "never_electronic": 0.18,
+    "never_metal": 0.01,
+    "never_pop": 0.21,
+    "never_quiet": 0.03,
+    "never_wave_punk": 0.02,
     "pure_regional": 0.01,
-    "roots_reggae": 0.02,
+    "roots_reggae": 0.01,
+    "synth_industrial": 0.03,
     "vintage_dj": 0.13
+   }
+  },
+  "12797": {
+   "label": "go",
+   "jev": {
+    "harsh_noise": 0.92,
+    "never_electronic": 0.02,
+    "never_metal": 0.05,
+    "never_pop": 0.02,
+    "never_quiet": 0.02,
+    "never_wave_punk": 0.09,
+    "pure_regional": 0.02,
+    "roots_reggae": 0.01,
+    "synth_industrial": 0.18,
+    "vintage_dj": 0.02
    }
   }
  }
