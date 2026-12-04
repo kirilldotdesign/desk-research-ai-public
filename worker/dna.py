@@ -102,16 +102,29 @@ def whole_text(conn, fid, text, extra, url, links, starts_at, read=None):
     return "\n".join(part for part in (text, extra) if part)
 
 
-def process(conn, ask=ask_haiku, taste=None, read=None):
+def assumption(conn, fid, title, venue, text, taste, key, decide=None):
+    """T45b: a vote from before T39 has no snapshot. Jev's stored answer may come from the list line only, so
+    Jev is asked once with the whole text; its answer is kept for the event and names the assumption."""
+    from worker import changes
+    from worker.jev import decide as jev_decide, event_state, questions
+
+    answers, _price = (decide or jev_decide)(key, event_state(venue, title, None, "", "", text),
+                                             questions(changes.effective(conn, taste)))
+    conn.execute("UPDATE findings SET jev = %s::jsonb, jev_at = now() WHERE id = %s", (json.dumps(answers), fid))
+    return (seen(answers, changes.effective(conn, taste)["thresholds"]) or {}).get("question")
+
+
+def process(conn, ask=ask_haiku, taste=None, read=None, decide=None):
     """Extract the DNA of new votes. Returns how many were stored. No key -> nothing."""
-    if not os.environ.get("OPENROUTER_API_KEY"):
+    key = os.environ.get("OPENROUTER_API_KEY")
+    if not key:
         return 0
     taste = taste or load()
     stored, cost = 0, 0.0
-    for fid, chat_id, channel, vote, reason, question, title, venue, text, extra, jev, url, links, starts_at in pending(conn):
-        question = question or (seen(jev, taste["thresholds"]) or {}).get("question")  # T45b: votes before T39
+    for fid, chat_id, channel, vote, reason, question, title, venue, text, extra, _jev, url, links, starts_at in pending(conn):
         text = whole_text(conn, fid, text, extra, url, links, starts_at, read)
         try:
+            question = question or assumption(conn, fid, title, venue, text, taste, key, decide)
             tag, terms, price = extract(vote, reason, question, title, venue, text, taste, ask)
         except Exception as error:  # noqa: BLE001 — stays pending, asked again next round
             db.log(SERVICE, f"ДНК: голос {fid}/{channel} без ответа: {error}")

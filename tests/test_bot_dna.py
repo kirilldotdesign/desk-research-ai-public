@@ -91,6 +91,12 @@ class ConfirmTest(unittest.TestCase):
         self.press(f"d-{self.fid}:p")
         self.assertEqual(self.state()[0], "rejected")
 
+    def test_a_withdrawn_or_answered_dna_ignores_its_buttons(self):
+        self.conn.execute("UPDATE taste_dna SET status = 'empty'")
+        calls = self.press(f"d+{self.fid}:p")
+        self.assertEqual(calls["answerCallbackQuery"]["text"], "schon erledigt")
+        self.assertEqual(self.state()[0], "empty")
+
     def test_all_words_removed_is_rejected(self):
         for _ in range(3):
             self.press(f"dx0.{self.fid}:p")

@@ -87,14 +87,16 @@ def press(conn, chat_id, data):
     action, word, fid, channel = parsed
     key = (fid, chat_id, channel)
     row = conn.execute(
-        """SELECT d.vote, d.tag, d.terms, m.title FROM taste_dna d
+        """SELECT d.vote, d.tag, d.terms, m.title, d.status FROM taste_dna d
            JOIN findings f ON f.id = d.finding_id JOIN materials m ON m.id = f.material_id
            WHERE d.finding_id = %s AND d.chat_id = %s AND d.channel = %s""",
         key,
     ).fetchone()
     if not row:
         return "", None, None
-    vote, tag, terms, title = row
+    vote, tag, terms, title, status = row
+    if status != "proposed":  # already answered, or withdrawn: the buttons do nothing any more
+        return "schon erledigt", text(vote, tag, terms, title) + "\n\n<i>schon erledigt</i>", []
     if action == "x" and word is not None and word < len(terms):
         terms = terms[:word] + terms[word + 1:]
         conn.execute("UPDATE taste_dna SET terms = %s WHERE finding_id = %s AND chat_id = %s AND channel = %s",

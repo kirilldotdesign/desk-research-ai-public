@@ -127,8 +127,16 @@ class ProcessTest(unittest.TestCase):
             prompts.append(prompt)
             return {"tag": "Live · arabisch/türkisch", "terms": ["Oud", "Darbuka"]}, 0.0
 
-        process(self.conn, ask=ask, read=read)
+        states = []
+
+        def decide(key, state, qs):  # Jev with the whole page: the regional question leads
+            states.append(state)
+            return {"pure_regional": 0.62, "synth_industrial": 0.2, "never_pop": 0.1}, 0.00003
+
+        process(self.conn, ask=ask, read=read, decide=decide)
         self.assertEqual(reads, ["https://x/liked"])
+        self.assertTrue(all("Oud, Riq, Nay und Darbuka" in s["description"] for s in states))
+        self.assertEqual(len(states), 1)  # only the vote without a snapshot
         liked = [p for p in prompts if "Event: liked" in p][0]
         self.assertIn("traditional or folk music from a specific region", liked)  # the closest question
         self.assertIn("Oud, Riq, Nay und Darbuka", liked)  # the page, read now
