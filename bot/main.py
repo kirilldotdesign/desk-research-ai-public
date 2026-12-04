@@ -5,6 +5,7 @@
   (SPEC 2 v6 T29; a day without matches: silence) and marks findings.sent_at;
 - answers /start and /status;
 - pushes "Neu nach deinem Geschmack" with 👍 / 👎 and stores the votes (SPEC 2 v6, bot/push.py);
+- Monday 10:00 and on /radar: the radar, events just below the threshold (SPEC 2 v6 T27, bot/radar.py);
 - serves the Mini App page on PORT, the bot opens it inside Telegram.
 """
 
@@ -20,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import db
-from bot import push
+from bot import push, radar
 from bot.events import BERLIN, digest_days, digest_title, event_line, today_in_hamburg, window
 from worker.taste import wants_push
 
@@ -36,6 +37,7 @@ STARTED_AT = datetime.now(timezone.utc)
 COMMANDS = [
     {"command": "start", "description": "подписаться на находки"},
     {"command": "status", "description": "что было в последних прогонах"},
+    {"command": "radar", "description": "что чуть не прошло по вкусу (7 дней)"},
 ]
 
 
@@ -266,8 +268,10 @@ def handle(conn, message):
         db.log(SERVICE, f"новый подписчик {name or chat['id']}")
     elif command == "/status":
         say(chat["id"], status_text(conn))
+    elif command == "/radar":
+        radar.send_radar(conn, say_with_buttons, [chat["id"]])
     else:
-        say(chat["id"], "Я понимаю /start и /status. Афиша в ленте:")
+        say(chat["id"], "Я понимаю /start, /status и /radar. Афиша в ленте:")
 
 
 def handle_callback(conn, query):
@@ -330,6 +334,11 @@ def send_forever():
                 push.push_new(conn, say_with_buttons)
         except Exception as error:
             db.log(SERVICE, f"пуш по вкусу не прошёл: {error}")
+        try:
+            with db.connect() as conn:
+                radar.send_weekly(conn, say_with_buttons)
+        except Exception as error:
+            db.log(SERVICE, f"радар не прошёл: {error}")
         time.sleep(SEND_EVERY_SECONDS)
 
 
