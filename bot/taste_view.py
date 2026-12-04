@@ -39,13 +39,26 @@ def thresholds_lines(conn):
     return ["", "<b>Schwellen</b>"] + lines if lines else []
 
 
-def view(conn):
+def texts_part(conn, chat_id):
+    """SPEC 2 part 7 T54: Kirill's last "why" texts, each with a delete button."""
+    from bot import why
+
+    rows = why.recent(conn, chat_id) if chat_id else []
+    if not rows:
+        return [], []
+    lines = ["", "<b>Deine letzten Warums</b>"]
+    lines += [f"• {html.escape(title[:30])}: „{html.escape(text[:120])}“" for _id, title, text in rows]
+    return lines, [[{"text": f"🗑 {title[:24]}", "callback_data": f"kd{text_id}"}] for text_id, title, _t in rows]
+
+
+def view(conn, chat_id=None):
     """(text, keyboard) of /taste."""
     words = list(learn.words(conn).items())
+    why_lines, why_buttons = texts_part(conn, chat_id)
     if not words:
         text = ("<b>Deine Geschmacks-DNA</b>\n\nNoch leer. Drück 👍 oder 👎 unter einem Event und bestätige, "
                 "was ich mir merken soll.")
-        return "\n".join([text] + thresholds_lines(conn)), []
+        return "\n".join([text] + thresholds_lines(conn) + why_lines), why_buttons
     lines = ["<b>Deine Geschmacks-DNA</b>", ""]
     for _n, w in words[:SHOWN]:
         counts = (f"👍{w['likes']}" if w["likes"] else "") + (f" 👎{w['dislikes']}" if w["dislikes"] else "")
@@ -54,17 +67,17 @@ def view(conn):
                      + (f" · {html.escape(where)}" if where else ""))
     lines += ["", "neu = Event wird ganz gelesen und zeigt das Wort · aktiv (2 👍) = weiter oben im Radar · "
               "stark (3 👍) = Vorschlag für Jevs Frage. ✕ schaltet ein Wort aus oder wieder an."]
-    lines += thresholds_lines(conn)
+    lines += thresholds_lines(conn) + why_lines
     buttons = [{"text": ("↺ " if w["muted"] else "✕ ") + w["word"][:20], "callback_data": f"tm{learn.key(n)}"}
                for n, w in words[:SHOWN]]
-    keyboard = [buttons[i:i + 3] for i in range(0, len(buttons), 3)]
+    keyboard = [buttons[i:i + 3] for i in range(0, len(buttons), 3)] + why_buttons
     return "\n".join(lines), keyboard
 
 
-def press(conn, data):
+def press(conn, data, chat_id=None):
     """'tm<key>' -> (toast, text, keyboard) after switching the word; None for a foreign button."""
     if not data or not data.startswith("tm") or len(data) != 10:
         return None
     word = learn.toggle(conn, data[2:])
-    text, keyboard = view(conn)
+    text, keyboard = view(conn, chat_id)
     return (f"{word}: umgeschaltet" if word else ""), text, keyboard

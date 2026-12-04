@@ -148,5 +148,65 @@ class WhyDbTest(unittest.TestCase):
         self.assertIn("бюджет", log.call_args.args[1])
 
 
+    def read_text(self, text, aspects_):
+        from worker.why import process
+
+        self.conn.execute("INSERT INTO vote_texts (finding_id, chat_id, channel, text) VALUES (%s, 1, 'push', %s)",
+                          (self.fid, text))
+        with mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}), mock.patch("worker.why.db.log"):
+            process(self.conn, ask=lambda p: ({"aspects": aspects_}, 0.0001))
+        return self.conn.execute("SELECT max(id) FROM vote_texts").fetchone()[0]
+
+    def callback(self, data):
+        from bot import main as bot
+
+        with mock.patch.object(bot, "api") as api:
+            bot.handle_callback(self.conn, {"id": "q", "from": {"id": 1}, "data": data,
+                                            "message": {"message_id": 8, "chat": {"id": 1}}})
+        return {c.args[0]: c.args[1] for c in api.call_args_list}
+
+    def test_t54_gemerkt_then_korrigieren(self):
+        from bot.why import notify
+        from worker.learn import liked
+
+        text_id = self.read_text("Oud super, Jam nicht, zu weit weg", [
+            {"term": "Oud", "kind": "instrument", "polarity": "+"},
+            {"term": "Jam", "kind": "format", "polarity": "-"},
+            {"term": "zu weit weg", "kind": "practical", "polarity": "-"}])
+        sent = []
+        self.assertEqual(notify(self.conn, lambda c, t, k: sent.append((t, k))), 1)
+        self.assertEqual(notify(self.conn, lambda *a: self.fail("again")), 0)
+        text, keyboard = sent[0]
+        self.assertIn("👍 Oud", text)
+        self.assertIn("👎 Jam", text)
+        self.assertIn("nur notiert: zu weit weg (praktisch)", text)
+        calls = self.callback(keyboard[0][0]["callback_data"])  # korrigieren
+        rows = calls["editMessageText"]["reply_markup"]["inline_keyboard"]
+        oud = [r[0] for r in rows if r[0]["text"] == "✕ Oud +"][0]
+        calls = self.callback(oud["callback_data"])  # Oud was a misreading: off
+        self.assertNotIn("👍 Oud", calls["editMessageText"]["text"])
+        self.assertEqual(set(liked(self.conn)), set())
+        calls = self.callback(f"kf{text_id}")
+        self.assertNotIn("reply_markup", calls["editMessageText"])
+
+    def test_t54_nothing_musical_and_texts_in_taste_with_delete(self):
+        from bot.taste_view import view
+        from bot.why import notify
+
+        text_id = self.read_text("war zu spät für mich", [{"term": "zu spät", "kind": "practical", "polarity": "-"}])
+        sent = []
+        notify(self.conn, lambda c, t, k: sent.append(t))
+        self.assertIn("nur notiert: zu spät (praktisch)", sent[0])
+        text, keyboard = view(self.conn, 1)
+        self.assertIn("„war zu spät für mich“", text)
+        delete = keyboard[-1][0]
+        self.assertEqual(delete["callback_data"], f"kd{text_id}")
+        calls = self.callback(delete["callback_data"])
+        self.assertEqual(calls["answerCallbackQuery"]["text"], "gelöscht")
+        self.assertNotIn("war zu spät", calls["editMessageText"]["text"])
+        self.assertEqual(self.conn.execute("SELECT count(*) FROM taste_aspects").fetchone()[0], 0)
+        self.assertEqual(self.callback(f"kd{text_id}")["answerCallbackQuery"]["text"], "schon gelöscht")
+
+
 if __name__ == "__main__":
     unittest.main()

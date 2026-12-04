@@ -271,8 +271,8 @@ def handle(conn, message):
         say(chat["id"], status_text(conn))
     elif command == "/radar":
         radar.send_radar(conn, say_with_buttons, [chat["id"]])
-    elif command == "/taste":  # SPEC 2 part 6 T47
-        text, keyboard = taste_view.view(conn)
+    elif command == "/taste":  # SPEC 2 part 6 T47, part 7 T54
+        text, keyboard = taste_view.view(conn, chat["id"])
         say_with_buttons(chat["id"], text, keyboard)
     else:
         say(chat["id"], "Я понимаю /start, /status, /radar и /taste. Афиша в ленте:")
@@ -298,7 +298,13 @@ def handle_callback(conn, query):
             api("editMessageText", {"chat_id": chat_id, "message_id": message["message_id"], "parse_mode": "HTML",
                                     "text": html.escape(message.get("text") or "Vorschlag") + f"\n\n{note}"})
         return
-    confirmed = dna.press(conn, chat_id, data) or taste_view.press(conn, data)  # T46 DNA, T47 ✕ in /taste
+    confirmed = (
+        dna.press(conn, chat_id, data)  # T46 DNA
+        or why.press(conn, chat_id, data)  # T54 korrigieren / delete a why
+        or taste_view.press(conn, data, chat_id)  # T47 ✕ in /taste
+    )
+    if confirmed and confirmed[1] is None and data.startswith("kd"):  # a why deleted from /taste: show /taste again
+        confirmed = (confirmed[0], *taste_view.view(conn, chat_id))
     if confirmed:
         toast, text, keyboard = confirmed
         api("answerCallbackQuery", {"callback_query_id": query["id"], "text": toast})
@@ -400,6 +406,7 @@ def send_forever():
             with db.connect() as conn:
                 proposals.send_new(conn, say_with_buttons)  # SPEC 2 part 6 T50 / T51
                 proposals.notify(conn, say_with_buttons)
+                why.notify(conn, say_with_buttons)  # SPEC 2 part 7 T54
         except Exception as error:
             db.log(SERVICE, f"предложения не прошли: {error}")
         time.sleep(SEND_EVERY_SECONDS)
