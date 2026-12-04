@@ -1,4 +1,4 @@
-"""SPEC 2 v6 T27: radar — the 10 closest non-pushed events of the next 7 days, one message — no network."""
+"""SPEC 2 v6 T27 / T27b: radar — the 10 closest non-pushed events of the next 7 days, card by card — no network."""
 
 import json
 import os
@@ -8,24 +8,48 @@ from pathlib import Path
 from unittest import mock
 
 from bot.events import BERLIN
-from bot.push import parse_vote
-from bot.radar import closeness, radar_message
+from bot.radar import DONE_TEXT, EMPTY_TEXT, card, closeness, parse_press, reason
 
 TH = {"never": 0.65, "harsh_noise": 0.5, "synth_industrial": 0.7}
 
 
-class ClosenessTest(unittest.TestCase):
-    def test_max_of_probability_over_threshold(self):
-        self.assertAlmostEqual(closeness({"harsh_noise": 0.25, "synth_industrial": 0.63}, TH), 0.9)
+class CardTest(unittest.TestCase):
+    def setUp(self):
+        starts = datetime(2026, 12, 5, 19, 0, tzinfo=BERLIN)
+        jev = {"never": 0.1, "harsh_noise": 0.41, "synth_industrial": 0.3}
+        self.rows = [
+            (7, starts, "SENDER", "HOKETUS 2", "Experimenteller Sound", "https://s/7", jev),
+            (8, starts, "Molotow", "KOMFORTRAUSCHEN", "", "https://m/8", jev),
+        ]
+
+    def test_closeness_and_reason_take_the_closest_question(self):
+        jev = {"harsh_noise": 0.25, "synth_industrial": 0.63}
+        self.assertAlmostEqual(closeness(jev, TH), 0.9)
+        self.assertEqual(reason(jev, TH), ("synth_industrial", 0.63, 0.7))
         self.assertEqual(closeness({"never": 0.9}, TH), 0.0)
 
-    def test_message_has_one_vote_row_per_line_on_channel_radar(self):
-        starts = datetime(2026, 12, 7, 20, 0, tzinfo=BERLIN)
-        text, keyboard = radar_message([(7, starts, "Stubnitz", "Noise", "", "https://s/7")])
-        self.assertIn("1. <a", text)
-        self.assertEqual([b["text"] for b in keyboard[0]], ["1 👍", "1 👎"])
-        self.assertEqual(parse_vote(keyboard[0][0]["callback_data"]), ("radar", 1, 7))
-        self.assertEqual(radar_message([])[1], [])
+    def test_card_shows_one_event_with_its_reason_and_three_buttons(self):
+        text, keyboard = card(self.rows, 0, TH)
+        self.assertIn("Radar 1/2", text)
+        self.assertIn("Sa 05.12 19:00 · SENDER", text)
+        self.assertIn("HOKETUS 2", text)
+        self.assertNotIn("KOMFORTRAUSCHEN", text)
+        self.assertIn("nah an: Harsh Noise (0.41 von 0.50)", text)
+        self.assertEqual([b["text"] for b in keyboard[0]], ["👍", "👎", "weiter ›"])
+        self.assertEqual(len(keyboard), 1)
+
+    def test_after_the_last_card_and_empty(self):
+        self.assertEqual(card(self.rows, 2, TH), (DONE_TEXT, []))
+        self.assertEqual(card([], 0, TH), (EMPTY_TEXT, []))
+
+    def test_buttons_parse_back(self):
+        _text, keyboard = card(self.rows, 1, TH)
+        up, down, skip = (b["callback_data"] for b in keyboard[0])
+        self.assertEqual(parse_press(up), (1, 1, 8))
+        self.assertEqual(parse_press(down), (-1, 1, 8))
+        self.assertEqual(parse_press(skip), (0, 1, None))
+        for data in (None, "", "r", "r+", "r+1", "r+a:1", "r>x", "vp+1", "rx1"):
+            self.assertIsNone(parse_press(data), data)
 
 
 @unittest.skipUnless(os.environ.get("TEST_DATABASE_URL"), "TEST_DATABASE_URL not set")
@@ -40,6 +64,7 @@ class RadarDbTest(unittest.TestCase):
         self.source = self.conn.execute("SELECT id FROM sources LIMIT 1").fetchone()[0]
         self.now = datetime.now(BERLIN)
         self.soon = self.now + timedelta(days=2)
+        self.ids = {}
         self.log = mock.patch("bot.radar.db.log")
         self.log.start()
 
@@ -53,11 +78,11 @@ class RadarDbTest(unittest.TestCase):
             " VALUES (%s, %s, %s, %s, 'Knust', 'done') RETURNING id",
             (self.source, f"https://k/{title}", title, starts or self.soon),
         ).fetchone()[0]
-        self.conn.execute(
+        self.ids[title] = self.conn.execute(
             "INSERT INTO findings (material_id, summary, model, prompt_version, jev, taste_artist, taste_pushed_at)"
-            " VALUES (%s, '', 'm', 'v', %s::jsonb, %s, CASE WHEN %s THEN now() END)",
+            " VALUES (%s, '', 'm', 'v', %s::jsonb, %s, CASE WHEN %s THEN now() END) RETURNING id",
             (mid, None if jev is None else json.dumps(jev), artist, pushed),
-        )
+        ).fetchone()[0]
 
     def titles(self):
         from bot.radar import pick
@@ -97,16 +122,59 @@ class RadarDbTest(unittest.TestCase):
         self.assertFalse(send_weekly(self.conn, send, TH, monday + timedelta(hours=2)))
         self.assertEqual(len(sent), 1)
 
-    def test_radar_command_answers_only_that_chat(self):
+    def press_through_bot(self, data, message_id=5):
+        from bot import main as bot
+
+        query = {
+            "id": "q",
+            "from": {"id": 1},
+            "data": data,
+            "message": {"message_id": message_id, "chat": {"id": 1}, "date": int(self.now.timestamp())},
+        }
+        with mock.patch("bot.push.taste_thresholds", return_value=TH), mock.patch.object(bot, "api") as api:
+            bot.handle_callback(self.conn, query)
+        return {c.args[0]: c.args[1] for c in api.call_args_list}
+
+    def test_radar_command_sends_card_one_to_that_chat_only(self):
         from bot import main as bot
 
         self.add("closest", {"never": 0.1, "synth_industrial": 0.66})
+        self.add("middle", {"never": 0.1, "harsh_noise": 0.4})
         with mock.patch("bot.push.taste_thresholds", return_value=TH), mock.patch.object(bot, "api") as api:
             bot.handle(self.conn, {"chat": {"id": 5, "type": "private"}, "text": "/radar"})
         payload = api.call_args.args[1]
         self.assertEqual(payload["chat_id"], 5)
+        self.assertIn("Radar 1/2", payload["text"])
         self.assertIn("closest", payload["text"])
-        self.assertEqual(payload["reply_markup"]["inline_keyboard"][0][0]["text"], "1 👍")
+        self.assertNotIn("middle", payload["text"])
+
+    def test_vote_is_stored_and_the_same_message_turns_to_the_next_card(self):
+        self.add("closest", {"never": 0.1, "synth_industrial": 0.66})
+        self.add("middle", {"never": 0.1, "harsh_noise": 0.4})
+        fid = self.ids["closest"]
+        calls = self.press_through_bot(f"r+0:{fid}")
+        self.assertEqual(calls["answerCallbackQuery"]["text"], "👍 gemerkt")
+        edit = calls["editMessageText"]
+        self.assertEqual(edit["message_id"], 5)
+        self.assertIn("Radar 2/2", edit["text"])
+        self.assertIn("middle", edit["text"])
+        votes = self.conn.execute("SELECT finding_id, channel, vote FROM votes").fetchall()
+        self.assertEqual(votes, [(fid, "radar", 1)])
+
+    def test_skip_stores_nothing_and_the_end_has_no_buttons(self):
+        self.add("closest", {"never": 0.1, "synth_industrial": 0.66})
+        calls = self.press_through_bot("r>0")
+        self.assertEqual(calls["answerCallbackQuery"]["text"], "")
+        self.assertEqual(calls["editMessageText"]["text"], DONE_TEXT)
+        self.assertNotIn("reply_markup", calls["editMessageText"])
+        self.assertEqual(self.conn.execute("SELECT count(*) FROM votes").fetchone()[0], 0)
+
+    def test_push_buttons_still_work(self):
+        self.add("closest", {"never": 0.1, "synth_industrial": 0.66})
+        fid = self.ids["closest"]
+        calls = self.press_through_bot(f"vp+{fid}")
+        self.assertIn("editMessageReplyMarkup", calls)
+        self.assertEqual(self.conn.execute("SELECT channel FROM votes").fetchone()[0], "push")
 
 
 if __name__ == "__main__":

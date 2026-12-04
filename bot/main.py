@@ -91,16 +91,10 @@ def say(chat_id, text, button=True):
 
 
 def say_with_buttons(chat_id, text, keyboard):
-    api(
-        "sendMessage",
-        {
-            "chat_id": chat_id,
-            "text": text,
-            "parse_mode": "HTML",
-            "disable_web_page_preview": True,
-            "reply_markup": {"inline_keyboard": keyboard},
-        },
-    )
+    payload = {"chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True}
+    if keyboard:
+        payload["reply_markup"] = {"inline_keyboard": keyboard}
+    api("sendMessage", payload)
 
 
 EVENT_ROWS = (
@@ -278,6 +272,22 @@ def handle_callback(conn, query):
     """A 👍 / 👎 button: store the vote, mark the pressed button, a short confirmation."""
     data, message = query.get("data"), query.get("message") or {}
     chat_id = (message.get("chat") or {}).get("id") or query["from"]["id"]
+    turned = radar.press(conn, chat_id, data, radar.sent_at(message))
+    if turned:  # SPEC 2 v6 T27b: radar card — vote, then the same message shows the next card
+        vote, text, keyboard = turned
+        api("answerCallbackQuery", {"callback_query_id": query["id"], "text": {1: "👍", -1: "👎"}.get(vote, "") + (push.DONE if vote else "")})
+        if message.get("message_id"):
+            payload = {
+                "chat_id": chat_id,
+                "message_id": message["message_id"],
+                "text": text,
+                "parse_mode": "HTML",
+                "disable_web_page_preview": True,
+            }
+            if keyboard:
+                payload["reply_markup"] = {"inline_keyboard": keyboard}
+            api("editMessageText", payload)
+        return
     vote = push.record_vote(conn, chat_id, data)
     api("answerCallbackQuery", {"callback_query_id": query["id"], "text": ("👍" if vote[1] > 0 else "👎") + push.DONE if vote else ""})
     if vote and message.get("message_id"):
