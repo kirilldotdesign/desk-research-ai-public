@@ -59,6 +59,21 @@ def seen(jev, thresholds):
     return {"jev": jev, "question": question, "p": jev.get(question, 0.0), "t": t}
 
 
+EVIDENCE_CHARS = 150  # SPEC 2 part 8 T55: description beyond the title that Jev had
+KNOWN_MARGIN = 0.15  # a yes answer this far above its threshold: Jev knows the act (COMBICHRIST 0.89 / 0.70)
+PROFILE = re.compile(r"(?:SoundCloud|Bandcamp) ")
+
+
+def evidence(jev, taste_artist, thresholds, title, text, extra):
+    """SPEC 2 part 8 T55: did Jev have more than a title? VinylTaxi (title only, vintage_dj 0.52 / 0.50): no."""
+    if taste_artist:
+        return True
+    own = len((text or "").replace(title or "", "").strip()) + len(extra or "")
+    if own >= EVIDENCE_CHARS or PROFILE.search(extra or ""):
+        return True
+    return any((jev or {}).get(q, 0.0) - t >= KNOWN_MARGIN for q, t in thresholds.items() if not is_stop(q))
+
+
 def wants_push(jev, taste_artist, thresholds):
     """SPEC 2 v5: an act from DADA DANCE always; otherwise one yes question at or above its
     threshold and every stop question below its own. Not asked yet -> no push."""

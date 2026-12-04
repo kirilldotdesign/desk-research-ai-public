@@ -108,7 +108,10 @@ class RadarDbTest(unittest.TestCase):
         self.add("not asked", None)
         self.add("next week+", {"never": 0.1, "harsh_noise": 0.45}, starts=self.now + timedelta(days=8))
         self.add("past", {"never": 0.1, "harsh_noise": 0.45}, starts=self.now - timedelta(hours=1))
-        self.assertEqual(self.titles(), ["closest", "middle", "unsure", "far"])
+        # T55: "would push" has only its title -> no push, the radar shows it (first: above the threshold)
+        self.assertEqual(self.titles(), ["would push", "closest", "middle", "unsure", "far"])
+        self.conn.execute("UPDATE materials SET text = %s WHERE title = 'would push'", ("Harsh noise wall. " * 10,))
+        self.assertEqual(self.titles(), ["closest", "middle", "unsure", "far"])  # with evidence it is a push
 
     def test_any_stop_group_at_040_keeps_the_event_out(self):
         """SPEC 2 part 3 T32: five stop questions; KOMFORTRAUSCHEN-like (electronic 0.6) is out."""
@@ -228,6 +231,15 @@ class RadarDbTest(unittest.TestCase):
         calls = self.press_through_bot(reasons[0]["callback_data"])
         self.assertIn("Radar 2/2", calls["editMessageText"]["text"])
         self.assertEqual(self.conn.execute("SELECT vote, reason FROM votes").fetchone(), (-1, "musik"))
+
+
+    def test_t55_a_title_only_match_is_a_radar_card_marked_wenig_info(self):
+        from bot.radar import card, pick
+
+        self.add("VinylTaxi", {"never": 0.1, "harsh_noise": 0.52})
+        rows = pick(self.conn, TH, self.now)
+        self.assertEqual([r[3] for r in rows], ["VinylTaxi"])
+        self.assertIn("wenig Info — Jev rät: Harsh Noise (0.52 von 0.50)", card(rows, 0, TH)[0])
 
 
 if __name__ == "__main__":

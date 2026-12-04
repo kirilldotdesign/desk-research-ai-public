@@ -14,7 +14,7 @@ import db
 from bot.events import event_line
 from bot import why
 from worker import learn
-from worker.taste import load, seen, wants_push
+from worker.taste import evidence, load, seen, wants_push
 
 SERVICE = "bot"
 TITLE = "Neu nach deinem Geschmack"
@@ -126,7 +126,7 @@ def candidates(conn, thresholds):
     for the second step."""
     rows = conn.execute(
         """SELECT f.id, f.jev, f.taste_artist, m.starts_at, coalesce(m.venue, f.entity), m.title, f.summary, m.url,
-                  m.text, f.enriched_at
+                  m.text, f.enriched_at, f.extra
            FROM findings f JOIN materials m ON m.id = f.material_id
            WHERE f.jev IS NOT NULL AND f.taste_pushed_at IS NULL AND m.starts_at >= now()
            ORDER BY m.starts_at"""
@@ -137,6 +137,7 @@ def candidates(conn, thresholds):
         for row in rows
         if wants_push(row[1], row[2], thresholds)
         and not waits_for_second_step(row[1], row[8], row[4], row[9], thresholds, dna_words, row[5])
+        and evidence(row[1], row[2], thresholds, row[5], row[8], row[10])  # T55: no evidence -> radar
     ]
 
 

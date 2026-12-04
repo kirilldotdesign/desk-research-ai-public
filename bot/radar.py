@@ -22,7 +22,7 @@ import db
 from bot import push, why
 from bot.events import BERLIN, when
 from worker import learn
-from worker.taste import is_stop, stop_max, wants_push
+from worker.taste import evidence, is_stop, stop_max, wants_push
 
 SERVICE = "bot"
 SIZE = 10
@@ -58,7 +58,7 @@ def pick(conn, thresholds, now=None):
     now = now or datetime.now(BERLIN)
     rows = conn.execute(
         """SELECT f.id, f.jev, f.taste_artist, m.starts_at, coalesce(m.venue, f.entity), m.title, f.summary, m.url,
-                  concat_ws(E'\n', m.title, m.text, f.extra)
+                  concat_ws(E'\n', m.title, m.text, f.extra), m.text, f.extra
            FROM findings f JOIN materials m ON m.id = f.material_id
            WHERE f.jev IS NOT NULL AND f.taste_pushed_at IS NULL
              AND m.starts_at >= %s AND m.starts_at < %s""",
@@ -68,8 +68,10 @@ def pick(conn, thresholds, now=None):
     scored = [
         (closeness(jev, thresholds) + (BOOST if strong and learn.matches(text, strong, limit=1) else 0.0),
          starts_at, (fid, starts_at, venue, title, summary, url, jev))
-        for fid, jev, artist, starts_at, venue, title, summary, url, text in rows
-        if stop_max(jev, thresholds) < RADAR_NEVER and not wants_push(jev, artist, thresholds)
+        for fid, jev, artist, starts_at, venue, title, summary, url, text, own, extra in rows
+        if stop_max(jev, thresholds) < RADAR_NEVER
+        # a push goes out with evidence; a match without evidence comes here (SPEC 2 part 8 T55)
+        and not (wants_push(jev, artist, thresholds) and evidence(jev, artist, thresholds, title, own, extra))
     ]
     scored.sort(key=lambda item: (-item[0], item[1]))
     return [row for _, _, row in scored[:SIZE]]
@@ -92,7 +94,11 @@ def card(rows, index, thresholds, radar_id=None, dna=None):
     ]
     if summary and summary.strip().lower() != title.strip().lower():
         lines.append(html.escape(summary))
-    lines += ["", f"nah an: {html.escape(LABELS.get(question, question))} ({p:.2f} von {t:.2f})"]
+    label = html.escape(LABELS.get(question, question))
+    if p >= t:  # above the threshold yet not pushed: no evidence (T55)
+        lines += ["", f"wenig Info — Jev rät: {label} ({p:.2f} von {t:.2f})"]
+    else:
+        lines += ["", f"nah an: {label} ({p:.2f} von {t:.2f})"]
     if dna and dna.get(fid):
         lines.append(f"<i>{html.escape(learn.dna_line(dna[fid]))}</i>")
     at = f"{radar_id}.{index}" if radar_id else f"{index}"

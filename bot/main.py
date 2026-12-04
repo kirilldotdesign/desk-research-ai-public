@@ -23,7 +23,7 @@ from pathlib import Path
 import db
 from bot import dna, proposals, push, radar, taste_view, why
 from bot.events import BERLIN, digest_days, digest_title, event_line, today_in_hamburg, window
-from worker.taste import wants_push
+from worker.taste import evidence, wants_push
 
 SERVICE = "bot"
 HERE = Path(__file__).resolve().parent
@@ -179,14 +179,17 @@ def send_new(conn, now=None, started_at=None):
         return
     days = digest_days(today)
     events = conn.execute(
-        "SELECT m.starts_at, coalesce(m.venue, f.entity), m.title, f.summary, m.url, f.jev, f.taste_artist"
-        " FROM findings f JOIN materials m ON m.id = f.material_id"
+        "SELECT m.starts_at, coalesce(m.venue, f.entity), m.title, f.summary, m.url, f.jev, f.taste_artist,"
+        " m.text, f.extra FROM findings f JOIN materials m ON m.id = f.material_id"
         " WHERE (m.starts_at AT TIME ZONE 'Europe/Berlin')::date = ANY(%s)"
         " AND m.starts_at >= now() - interval '6 hours' ORDER BY m.starts_at, m.venue",
         (days,),
     ).fetchall()
     thresholds = push.current_thresholds(conn)
-    rows = [event[:5] for event in events if wants_push(event[5], event[6], thresholds)]
+    rows = [  # SPEC 2 part 8 T55: a match needs evidence, not only a title
+        event[:5] for event in events
+        if wants_push(event[5], event[6], thresholds) and evidence(event[5], event[6], thresholds, event[2], event[7], event[8])
+    ]
     run_id = db.start_run(conn, SERVICE)
     if not rows:  # SPEC 2 v6 T29: a day without matches — the bot stays silent
         conn.execute("UPDATE findings SET sent_at = now() WHERE sent_at IS NULL")

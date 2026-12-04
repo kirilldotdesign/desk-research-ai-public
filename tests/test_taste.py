@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from tools.build_taste import artist_names
-from worker.taste import is_stop, load, norm_artist, stop_max, wants_push
+from worker.taste import evidence, is_stop, load, norm_artist, stop_max, wants_push
 
 LABELLED_NEVER = [  # «… niemals» from eval/jev-calibration-labels-*.json
     "Weihnachten", "Singer-Songwriter", "Jazz", "Free Jazz", "Soul", "Deutschpop", "Deutschpunk",
@@ -114,6 +114,24 @@ class StopQuestionsTest(unittest.TestCase):
         self.assertFalse(wants_push({"never": 0.1, "harsh_noise": 0.9}, False, self.TH))
         self.assertEqual(stop_max({"never_electronic": 0.2, "never_metal": 0.4}, self.TH), 0.4)
         self.assertEqual(stop_max({"never_electronic": 0.2}, self.TH), 1.0)
+
+
+class EvidenceTest(unittest.TestCase):
+    """SPEC 2 part 8 T55: no evidence, no push."""
+
+    th = {"never_pop": 0.65, "vintage_dj": 0.5, "synth_industrial": 0.7}
+
+    def test_vinyltaxi_title_only_is_a_guess(self):
+        title = "VinylTaxi w/ Klaas Dörte Becker + Johannatan"
+        jev = {"never_pop": 0.21, "vintage_dj": 0.52, "synth_industrial": 0.08}
+        self.assertFalse(evidence(jev, False, self.th, title, title, None))
+        self.assertTrue(evidence(jev, True, self.th, title, title, None))  # a DADA DANCE act
+        self.assertTrue(evidence(jev, False, self.th, title, title, "Bandcamp X: vinyl, soul"))  # a profile
+        self.assertTrue(evidence(jev, False, self.th, title, title, "Rare grooves from 45s. " * 8))  # a page
+
+    def test_combichrist_jev_knows_the_act(self):
+        jev = {"never_pop": 0.1, "vintage_dj": 0.02, "synth_industrial": 0.89}
+        self.assertTrue(evidence(jev, False, self.th, "COMBICHRIST - Support: ALIENARE", "ELECTRONIC,METAL", None))
 
 
 if __name__ == "__main__":

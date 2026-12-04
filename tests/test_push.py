@@ -166,5 +166,16 @@ class PushDbTest(unittest.TestCase):
         self.assertTrue(any("Permanently Shadowed" in t for t in sent))
 
 
+    def test_t55_no_evidence_no_push(self):
+        fid = self.ids["Permanently Shadowed"]  # harsh_noise 0.93 vs 0.5: Jev knows the act -> still a push
+        self.conn.execute("UPDATE findings SET jev = %s WHERE id = %s", (json.dumps({"never": 0.1, "harsh_noise": 0.55}), fid))
+        sent = []
+        push_new(self.conn, lambda c, t, k: sent.append(t), TH)
+        self.assertFalse(any("Permanently Shadowed" in t for t in sent))  # 0.55, title only: a guess
+        self.conn.execute("UPDATE materials SET text = %s WHERE title = 'Permanently Shadowed'", ("Harsh noise wall live. " * 8,))
+        push_new(self.conn, lambda c, t, k: sent.append(t), TH)
+        self.assertTrue(any("Permanently Shadowed" in t for t in sent))
+
+
 if __name__ == "__main__":
     unittest.main()
