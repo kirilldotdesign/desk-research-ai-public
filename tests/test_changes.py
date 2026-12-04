@@ -146,5 +146,44 @@ class ChangesDbTest(unittest.TestCase):
         self.assertEqual(current_thresholds(self.conn)[changes.LEARNED_STOP], 0.65)
 
 
+    def vote(self, vote, jev, days_ago, reason=None):
+        fid = self.finding(f"v{self.n}")
+        self.conn.execute(
+            "INSERT INTO votes (finding_id, chat_id, channel, vote, reason, seen, voted_at)"
+            " VALUES (%s, 1, 'radar', %s, %s, %s, now() - %s * interval '1 day')",
+            (fid, vote, reason, json.dumps({"jev": jev}), days_ago),
+        )
+
+    def test_t51_threshold_proposal_after_four_weeks_once_a_week(self):
+        th = load()["thresholds"]  # pure_regional 0.40
+        near = lambda p: {"pure_regional": p, "harsh_noise": 0.01, "vintage_dj": 0.01, "never_pop": 0.1}  # noqa: E731
+        for p in (0.36, 0.38):
+            self.vote(1, near(p), 10)
+        self.vote(1, near(0.37), 10, reason=None)
+        self.vote(-1, near(0.30), 10, reason="termin")  # Termin/Preis: not about the music
+        self.assertEqual(changes.threshold_proposals(self.conn, th), [])  # votes only 10 days old
+        self.vote(1, {"pure_regional": 0.3, "harsh_noise": 0.2}, 30)  # 4 weeks ago; Regional 0.75 leads Harsh Noise 0.40 -> counts
+        ids = changes.threshold_proposals(self.conn, th)
+        self.assertEqual(len(ids), 1)
+        kind, q, value, reason = self.conn.execute(
+            "SELECT kind, question, value, reason FROM taste_changes WHERE id = %s", (ids[0],)).fetchone()
+        self.assertEqual((kind, q, round(value, 2)), ("threshold", "pure_regional", 0.35))
+        self.assertTrue(reason.startswith("4× 👍 knapp darunter: 0.30, 0.36, 0.37, 0.38"), reason)
+        self.assertEqual(changes.threshold_proposals(self.conn, th), [])  # one a week
+
+    def test_t51_attribution_needs_a_clear_lead(self):
+        th = {"pure_regional": 0.4, "vintage_dj": 0.5, "never_pop": 0.65}
+        self.assertEqual(changes.attribute({"pure_regional": 0.36, "vintage_dj": 0.44}, th), None)  # 0.90 vs 0.88
+        self.assertEqual(changes.attribute({"pure_regional": 0.36, "vintage_dj": 0.2}, th), "pure_regional")
+
+    def test_t51_taste_shows_base_and_current_thresholds(self):
+        from bot.taste_view import view
+
+        self.conn.execute("INSERT INTO taste_changes (kind, question, value, status) VALUES ('threshold', 'pure_regional', 0.35, 'applied')")
+        text, _ = view(self.conn)
+        self.assertIn("Regional, traditionell: 0.40 → 0.35", text)
+        self.assertIn("Harsh Noise: 0.50", text)
+
+
 if __name__ == "__main__":
     unittest.main()

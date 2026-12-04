@@ -11,6 +11,7 @@ taste.yaml stays the base; applied changes are laid over it (effective()).
 
 import copy
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from worker import learn
@@ -20,6 +21,13 @@ LEARNED_STOP = "never_learned"
 STOP_THRESHOLD = 0.65
 STOP_DISLIKES = 2
 MAX_FALSE = 0.05
+# T51: thresholds learn slowly — after 4 weeks of votes, once a week, from 3 votes pointing the same way
+FIRST_AFTER = timedelta(days=28)
+EVERY = timedelta(days=7)
+MIN_VOTES = 3
+LEAD = 0.10  # a vote counts for a question only if it leads the runner-up by this much (answer / threshold)
+STEP = 0.05
+FLOOR, CEILING = 0.20, 0.90
 LABELLED = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "jev-calibration-answers.json"
 
 
@@ -86,6 +94,53 @@ def _insert(conn, kind, question, words, value, reason):
            VALUES (%s, %s, %s, %s, %s, 'proposed') RETURNING id""",
         (kind, question, words, value, reason),
     ).fetchone()[0]
+
+
+def attribute(jev, thresholds):
+    """T51: the yes question a vote is about — only if it clearly leads (answer / threshold, by LEAD)."""
+    ratios = sorted(((jev.get(q, 0.0) / t, q) for q, t in thresholds.items() if not is_stop(q) and t > 0), reverse=True)
+    if not ratios or (len(ratios) > 1 and ratios[0][0] - ratios[1][0] < LEAD):
+        return None
+    return ratios[0][1]
+
+
+def threshold_proposals(conn, current, now=None):
+    """T51: at most one threshold proposal a week. A 👍 below the threshold says "too strict", a 👎 on a push at or
+    above it (music / format, not Termin/Preis) says "too loose". Proposed when MIN_VOTES point one way and at most
+    one the other; the step is STEP; it must pass the check on the labelled events. Returns the new ids."""
+    now = now or datetime.now(timezone.utc)
+    first = conn.execute("SELECT min(voted_at) FROM votes").fetchone()[0]
+    last = conn.execute("SELECT max(created_at) FROM taste_changes WHERE kind = 'threshold'").fetchone()[0]
+    if not first or now - first < FIRST_AFTER or (last and now - last < EVERY):
+        return []
+    votes = conn.execute(
+        "SELECT vote, seen->'jev' FROM votes WHERE seen IS NOT NULL AND coalesce(reason, '') <> 'termin'"
+    ).fetchall()
+    lower, higher = {}, {}
+    for vote, jev in votes:
+        q = attribute(jev or {}, current)
+        if not q:
+            continue
+        p = jev.get(q, 0.0)
+        if vote > 0 and p < current[q]:
+            lower.setdefault(q, []).append(p)
+        elif vote < 0 and p >= current[q]:
+            higher.setdefault(q, []).append(p)
+    labelled = labels()
+    stored = {mid: jev for mid, (_l, jev) in labelled.items()}
+    for q in sorted(set(lower) | set(higher)):
+        down, up = lower.get(q, []), higher.get(q, [])
+        if len(down) >= MIN_VOTES and len(up) <= 1:
+            value, why = max(FLOOR, current[q] - STEP), f"{len(down)}× 👍 knapp darunter: " + ", ".join(f"{p:.2f}" for p in sorted(down))
+        elif len(up) >= MIN_VOTES and len(down) <= 1:
+            value, why = min(CEILING, current[q] + STEP), f"{len(up)}× 👎 auf Pushes bei " + ", ".join(f"{p:.2f}" for p in sorted(up))
+        else:
+            continue
+        value = round(value, 2)
+        if value == current[q] or not check(stored, labelled, dict(current, **{q: value}))["passed"]:
+            continue
+        return [_insert(conn, "threshold", q, [], value, why)]  # one a week
+    return []
 
 
 def labels(path=LABELLED):

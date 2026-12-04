@@ -26,12 +26,26 @@ def status(w):
     return "neu"
 
 
+def thresholds_lines(conn):
+    """T51: the yes questions' thresholds, base (taste.yaml) → current where a change was applied."""
+    from bot import push
+
+    base, current = push.taste_thresholds(), push.current_thresholds(conn)
+    lines = []
+    for q, label in LABELS.items():
+        if q in current:
+            moved = f"{base[q]:.2f} → {current[q]:.2f}" if q in base and abs(base[q] - current[q]) > 1e-9 else f"{current[q]:.2f}"
+            lines.append(f"{html.escape(label)}: {moved}")
+    return ["", "<b>Schwellen</b>"] + lines if lines else []
+
+
 def view(conn):
     """(text, keyboard) of /taste."""
     words = list(learn.words(conn).items())
     if not words:
-        return ("<b>Deine Geschmacks-DNA</b>\n\nNoch leer. Drück 👍 oder 👎 unter einem Event und bestätige, "
-                "was ich mir merken soll."), []
+        text = ("<b>Deine Geschmacks-DNA</b>\n\nNoch leer. Drück 👍 oder 👎 unter einem Event und bestätige, "
+                "was ich mir merken soll.")
+        return "\n".join([text] + thresholds_lines(conn)), []
     lines = ["<b>Deine Geschmacks-DNA</b>", ""]
     for _n, w in words[:SHOWN]:
         counts = (f"👍{w['likes']}" if w["likes"] else "") + (f" 👎{w['dislikes']}" if w["dislikes"] else "")
@@ -40,6 +54,7 @@ def view(conn):
                      + (f" · {html.escape(where)}" if where else ""))
     lines += ["", "neu = Event wird ganz gelesen und zeigt das Wort · aktiv (2 👍) = weiter oben im Radar · "
               "stark (3 👍) = Vorschlag für Jevs Frage. ✕ schaltet ein Wort aus oder wieder an."]
+    lines += thresholds_lines(conn)
     buttons = [{"text": ("↺ " if w["muted"] else "✕ ") + w["word"][:20], "callback_data": f"tm{learn.key(n)}"}
                for n, w in words[:SHOWN]]
     keyboard = [buttons[i:i + 3] for i in range(0, len(buttons), 3)]

@@ -37,13 +37,15 @@ def buttons(change_id):
 def send_new(conn, send):
     """Create proposals from the DNA and show every unsent one to the subscribers. Returns how many were shown."""
     base = push.taste_thresholds()
+    current = push.current_thresholds(conn)
     changes.new_proposals(conn, base)
+    changes.threshold_proposals(conn, current)  # T51
     pending = conn.execute(
         "SELECT id, kind, question, words, value, reason FROM taste_changes WHERE status = 'proposed' AND sent_at IS NULL"
     ).fetchall()
     subscribers = [row[0] for row in conn.execute("SELECT chat_id FROM subscribers")]
     for change_id, kind, question, words, value, reason in pending:
-        text = f"<b>Vorschlag</b>\n\n{describe(kind, question, words, value, reason, base.get(question))}\n\n<i>{CHECK}</i>"
+        text = f"<b>Vorschlag</b>\n\n{describe(kind, question, words, value, reason, current.get(question))}\n\n<i>{CHECK}</i>"
         for chat_id in subscribers:
             try:
                 send(chat_id, text, buttons(change_id))
