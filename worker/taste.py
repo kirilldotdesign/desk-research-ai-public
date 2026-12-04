@@ -23,6 +23,7 @@ def load(path=TASTE_FILE):
         "questions": dict(data.get("questions") or {}),
         "artists": list(data.get("artists") or []),
         "thresholds": {k: float(v) for k, v in (data.get("thresholds") or {}).items()},
+        "deep_venues": list(data.get("deep_venues") or []),
     }
 
 
@@ -39,6 +40,11 @@ def stop_max(jev, thresholds):
 def stopped(jev, thresholds):
     """Any stop question at or above its own threshold."""
     return any(jev.get(q, 1.0) >= t for q, t in thresholds.items() if is_stop(q))
+
+
+def near(jev, thresholds):
+    """How close the event came to a push: max over the yes questions of answer / threshold (1.0 = at a threshold)."""
+    return max((jev.get(q, 0.0) / t for q, t in thresholds.items() if not is_stop(q) and t > 0), default=0.0)
 
 
 def wants_push(jev, taste_artist, thresholds):

@@ -138,3 +138,6 @@ CREATE TABLE IF NOT EXISTS votes (
     voted_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (finding_id, chat_id, channel)
 );
+
+-- SPEC 2 part 4 T34: the second step (event page, SoundCloud / Bandcamp) was done for this event (NULL = not yet)
+ALTER TABLE findings ADD COLUMN IF NOT EXISTS enriched_at TIMESTAMPTZ;
