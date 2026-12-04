@@ -28,6 +28,7 @@ SERVICE = "bot"
 SIZE = 10
 DAYS = 7
 WEEKDAY, HOUR = 0, 10  # Monday 10:00 Hamburg (SPEC 2 v6, open question 3)
+BOOST = 0.05  # SPEC 2 part 6 T49: a DNA word with 2+ 👍 lifts the event in the radar (once, not per word)
 RADAR_NEVER = 0.40  # SPEC 2 part 3 T30: stricter than the push threshold — a near miss must not smell of the stop list
 LABELS = {
     "harsh_noise": "Harsh Noise",
@@ -56,15 +57,18 @@ def pick(conn, thresholds, now=None):
     """Rows (finding id, starts_at, venue, title, summary, url, jev), the closest first, at most SIZE."""
     now = now or datetime.now(BERLIN)
     rows = conn.execute(
-        """SELECT f.id, f.jev, f.taste_artist, m.starts_at, coalesce(m.venue, f.entity), m.title, f.summary, m.url
+        """SELECT f.id, f.jev, f.taste_artist, m.starts_at, coalesce(m.venue, f.entity), m.title, f.summary, m.url,
+                  concat_ws(E'\n', m.title, m.text, f.extra)
            FROM findings f JOIN materials m ON m.id = f.material_id
            WHERE f.jev IS NOT NULL AND f.taste_pushed_at IS NULL
              AND m.starts_at >= %s AND m.starts_at < %s""",
         (now, now + timedelta(days=DAYS)),
     ).fetchall()
+    strong = learn.liked(conn, at_least=learn.STAGE_RADAR)
     scored = [
-        (closeness(jev, thresholds), starts_at, (fid, starts_at, venue, title, summary, url, jev))
-        for fid, jev, artist, starts_at, venue, title, summary, url in rows
+        (closeness(jev, thresholds) + (BOOST if strong and learn.matches(text, strong, limit=1) else 0.0),
+         starts_at, (fid, starts_at, venue, title, summary, url, jev))
+        for fid, jev, artist, starts_at, venue, title, summary, url, text in rows
         if stop_max(jev, thresholds) < RADAR_NEVER and not wants_push(jev, artist, thresholds)
     ]
     scored.sort(key=lambda item: (-item[0], item[1]))

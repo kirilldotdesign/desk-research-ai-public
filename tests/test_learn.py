@@ -139,5 +139,19 @@ class LearnDbTest(unittest.TestCase):
         self.assertIn("passt zu deiner DNA: Oud", card(rows, 0, th, dna={far: ["Oud"]})[0])
 
 
+    def test_t49_two_likes_lift_an_event_in_the_radar(self):
+        from bot.radar import pick
+
+        th = {"never_electronic": 0.65, "harsh_noise": 0.5, "pure_regional": 0.4}
+        calm = {"never_electronic": 0.1}
+        a = self.event("Krautrock", "Orgel und lange Jams", dict(calm, harsh_noise=0.40))  # 0.80
+        b = self.event("Oud Abend", "Oud und Gesang", dict(calm, pure_regional=0.31))  # 0.775
+        now = datetime.now(timezone.utc)
+        self.dna("Soundpresse", 1, ["Oud"])
+        self.assertEqual([r[0] for r in pick(self.conn, th, now)], [a, b])  # one 👍: no lift yet
+        self.dna("Rebetiko", 1, ["Oud"])
+        self.assertEqual([r[0] for r in pick(self.conn, th, now)], [b, a])  # 0.825 > 0.80
+
+
 if __name__ == "__main__":
     unittest.main()
