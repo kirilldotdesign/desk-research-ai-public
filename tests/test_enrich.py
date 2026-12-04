@@ -238,9 +238,31 @@ class EnrichDbTest(unittest.TestCase):
             self.assertEqual(enrich(self.conn, get, TASTE, self.now), 2)
             self.assertEqual(enrich(self.conn, get, TASTE, self.now), 0)  # once per event
         self.assertTrue(any("страница https://e/dead не пришла" in c.args[1] for c in log.call_args_list))
-        rows = dict(self.conn.execute("SELECT id, extra FROM findings WHERE enriched_at IS NOT NULL").fetchall())
-        self.assertIn("Folk- wie Indierock", rows[self.ids["knust"]])
-        self.assertIsNone(rows[self.ids["dead"]])
+        rows = {fid: (extra, jev) for fid, extra, jev in self.conn.execute(
+            "SELECT id, extra, jev FROM findings WHERE enriched_at IS NOT NULL")}
+        self.assertIn("Folk- wie Indierock", rows[self.ids["knust"]][0])
+        self.assertIsNone(rows[self.ids["knust"]][1])  # T37: Jev asks again
+        self.assertEqual(rows[self.ids["dead"]], (None, dict(CALM, harsh_noise=0.0)))  # nothing new: answer kept
+
+    def test_jev_asks_again_with_the_page_in_the_description(self):
+        from worker.enrich import enrich
+        from worker.jev import Jev
+
+        self.add("knust", dict(CALM, harsh_noise=0.0), venue="Knust")
+        with mock.patch("worker.enrich.db.log"), mock.patch("worker.enrich.time.sleep"):
+            enrich(self.conn, lambda url: page("event_knust.html") if "e/knust" in url else "", TASTE, self.now)
+        seen = []
+
+        def ask(key, state, qs):
+            seen.append(state["description"])
+            return dict(CALM, harsh_noise=0.1, never_quiet=0.7), 0.00003
+
+        taste = dict(load(), artists=[])
+        with mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}), mock.patch("worker.jev.db.log"):
+            self.assertEqual(Jev(taste).process(self.conn, ask=ask)[0], 1)
+        self.assertTrue(seen[0].startswith(LONG + "\n\n"), seen[0][:420])
+        self.assertIn("Ihre Musik ist ebenso Folk- wie Indierock", seen[0])
+        self.assertEqual(self.conn.execute("SELECT jev->>'never_quiet' FROM findings").fetchone()[0], "0.7")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 """Worker: takes new materials from the database, asks the model, writes findings.
-Then asks Jev about the taste of every upcoming event (SPEC 2 v5, worker/jev.py).
+Then asks Jev about the taste of every upcoming event (SPEC 2 v5, worker/jev.py), and reads the
+events that may be for Kirill whole — event page, SoundCloud / Bandcamp — for Jev to ask again (SPEC 2 part 4).
 
-The worker is the only place in the system where a model is called.
+The worker is the only place in the system where a model is called (the second step calls none).
 """
 
 import json
@@ -10,6 +11,7 @@ import time
 import urllib.request
 
 import db
+from worker.enrich import enrich
 from worker.jev import Jev
 
 SERVICE = "worker"
@@ -140,6 +142,7 @@ def main():
                 last_retry = time.monotonic()
             process_new(conn)
             jev.process(conn)
+            enrich(conn)  # SPEC 2 part 4: suspects read whole, Jev asks again in the next cycle
         except Exception as error:
             db.log(SERVICE, f"упал: {error}")
             conn = db.connect()

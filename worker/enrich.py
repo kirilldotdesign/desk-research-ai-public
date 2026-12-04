@@ -198,13 +198,24 @@ def read_whole(url, get, links=()):
 
 
 def enrich(conn, get=None, taste=None, now=None, limit=BATCH):
-    """Read a few suspects whole, store what was found (findings.extra). Returns how many were read."""
+    """Read a few suspects whole, store what was found (findings.extra) and let Jev ask again.
+    Returns how many were read."""
     from collector.main import fetch
 
     rows = suspects(conn, taste, now, limit)
+    found = 0
     for finding_id, url, _venue, links in rows:
         extra = read_whole(url, get or fetch, links)
-        conn.execute(
-            "UPDATE findings SET extra = %s, enriched_at = now() WHERE id = %s", (extra or None, finding_id)
-        )
+        if extra:
+            # T37: Jev is asked again with what was found; push and radar wait for the new answer
+            conn.execute(
+                """UPDATE findings SET extra = %s, enriched_at = now(), jev = NULL, jev_at = NULL, taste_artist = NULL
+                   WHERE id = %s""",
+                (extra, finding_id),
+            )
+            found += 1
+        else:  # nothing more to read: the old answer stays, not asked again
+            conn.execute("UPDATE findings SET enriched_at = now() WHERE id = %s", (finding_id,))
+    if rows:
+        db.log(SERVICE, f"вторая ступень: прочитано {len(rows)} событий, нашлось что-то у {found}")
     return len(rows)
