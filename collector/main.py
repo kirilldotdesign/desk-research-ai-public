@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 import db
 from collector.dedup import AGGREGATORS, canonical_venue, find_duplicates
-from collector.venues import BERLIN, HIDDEN, PARSERS
+from collector.venues import BERLIN, DETAILS, HIDDEN, PARSERS
 
 SERVICE = "collector"
 WINDOW_DAYS = 14  # SPEC decision 2
@@ -28,6 +28,28 @@ def upcoming(events, now=None):
         for e in events
         if first <= e["starts_at"] < last and not HIDDEN.search(e["title"])
     ]
+
+
+def cut(text):
+    return (text or "").rstrip().endswith("...")
+
+
+def full_text(conn, kind, event, get=None):
+    """SPEC 2 part 3 T31: a text cut with '...' is replaced by the one on the event's own page.
+    Asked once per event: a row that already has the whole text is not fetched again.
+    The page does not come -> the cut text stays, the event is not lost."""
+    detail = DETAILS.get(kind)
+    if not detail or not cut(event["text"]):
+        return event
+    stored = conn.execute("SELECT text FROM materials WHERE url = %s", (event["url"],)).fetchone()
+    if stored and stored[0] and not cut(stored[0]):
+        return dict(event, text=stored[0])
+    try:
+        text = detail((get or fetch)(event["url"]))
+    except Exception as error:  # noqa: BLE001
+        db.log(SERVICE, f"полный текст {event['url']} не пришёл: {error}")
+        return event
+    return dict(event, text=text) if text and len(text) > len(event["text"]) else event
 
 
 def save(conn, source_id, run_id, event, from_aggregator=False):
@@ -67,6 +89,18 @@ def save(conn, source_id, run_id, event, from_aggregator=False):
     if row is None and artists:
         # SPEC 2 v5 T23: events collected before the artists column get them on the next run
         conn.execute("UPDATE materials SET artists = %s WHERE url = %s AND artists IS NULL", (artists, event["url"]))
+    if row is None and not cut(event["text"]):
+        # SPEC 2 part 3 T31: a stored cut text gets the whole one, and Jev is asked again about it
+        updated = conn.execute(
+            "UPDATE materials SET text = %s WHERE url = %s AND rtrim(text) LIKE '%%...' AND length(text) < length(%s)"
+            " RETURNING id",
+            (event["text"], event["url"], event["text"]),
+        ).fetchone()
+        if updated:
+            conn.execute(
+                "UPDATE findings SET jev = NULL, jev_at = NULL, taste_artist = NULL WHERE material_id = %s",
+                (updated[0],),
+            )
     return row is not None
 
 
@@ -82,7 +116,7 @@ def main():
         ).fetchall()
         for source_id, name, kind, url in sources:
             try:
-                events = upcoming(PARSERS[kind](fetch(url)))
+                events = [full_text(conn, kind, e) for e in upcoming(PARSERS[kind](fetch(url)))]
             except Exception as error:
                 # one broken source does not stop the run
                 db.log(SERVICE, f"источник «{name}» недоступен: {error}")

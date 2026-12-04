@@ -174,6 +174,12 @@ def parse_molotow(page):
     return events
 
 
+def molotow_detail(page):
+    """SPEC 2 part 3 T31: the event's own page has the same block with the whole text (the list cuts it with '...')."""
+    events = parse_molotow(page)
+    return events[0]["text"] if events else None
+
+
 # ---------- Knust: <div class="kn-event-thumb" data-genre data-date> cards on /programm/ ----------
 
 
@@ -810,4 +816,9 @@ PARSERS = {
     "uebel": parse_uebel,
     "molotow": parse_molotow,
     "knust": parse_knust,
+}
+
+# SPEC 2 part 3 T31: sources whose list cuts the text with "..."; the full text is on the event's own page
+DETAILS = {
+    "molotow": molotow_detail,
 }
