@@ -19,20 +19,35 @@ def norm_artist(name):
 def load(path=TASTE_FILE):
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     return {
-        "never": list(data.get("never") or []),
+        "never": {group: list(styles or []) for group, styles in (data.get("never") or {}).items()},
         "questions": dict(data.get("questions") or {}),
         "artists": list(data.get("artists") or []),
         "thresholds": {k: float(v) for k, v in (data.get("thresholds") or {}).items()},
     }
 
 
+def is_stop(question):
+    """SPEC 2 part 3 T32: the stop list is several questions never_<group> (before: one question 'never')."""
+    return question == "never" or question.startswith("never_")
+
+
+def stop_max(jev, thresholds):
+    """The highest answer to a stop question; a stop question without an answer counts as 1.0 (not asked yet)."""
+    return max((jev.get(q, 1.0) for q in thresholds if is_stop(q)), default=0.0)
+
+
+def stopped(jev, thresholds):
+    """Any stop question at or above its own threshold."""
+    return any(jev.get(q, 1.0) >= t for q, t in thresholds.items() if is_stop(q))
+
+
 def wants_push(jev, taste_artist, thresholds):
     """SPEC 2 v5: an act from DADA DANCE always; otherwise one yes question at or above its
-    threshold and the stop-list question below its own. Not asked yet -> no push."""
+    threshold and every stop question below its own. Not asked yet -> no push."""
     if taste_artist:
         return True
     if not jev:
         return False
-    if jev.get("never", 1.0) >= thresholds["never"]:
+    if stopped(jev, thresholds):
         return False
-    return any(jev.get(q, 0.0) >= t for q, t in thresholds.items() if q != "never")
+    return any(jev.get(q, 0.0) >= t for q, t in thresholds.items() if not is_stop(q))

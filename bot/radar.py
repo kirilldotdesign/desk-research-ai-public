@@ -4,7 +4,8 @@ not pushed but came closest to a threshold, shown card by card in one message:
 (channel "radar") and turns the same message to the next card; after the last one: "Radar durch".
 
 Closeness = max over the yes questions of (Jev's probability / that question's threshold).
-An event with never >= RADAR_NEVER ("probably not for you", SPEC 2 part 3 T30) and anything already pushed stay out.
+An event with any stop question >= RADAR_NEVER ("probably not for you", SPEC 2 part 3 T30/T32) and anything
+already pushed stay out.
 A 👍 here means "this should have been pushed": the only way to see what the push misses.
 
 No state is kept: a press recomputes the list as of the moment the radar message was sent
@@ -18,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 import db
 from bot import push
 from bot.events import BERLIN, when
-from worker.taste import wants_push
+from worker.taste import is_stop, stop_max, wants_push
 
 SERVICE = "bot"
 SIZE = 10
@@ -38,7 +39,7 @@ EMPTY_TEXT = "<b>Radar</b>\n\nDiese Woche nichts knapp daneben."
 
 def reason(jev, thresholds):
     """(question, probability, threshold) of the question that came closest."""
-    questions = [(q, t) for q, t in thresholds.items() if q != "never" and t > 0]
+    questions = [(q, t) for q, t in thresholds.items() if not is_stop(q) and t > 0]
     q, t = max(questions, key=lambda item: jev.get(item[0], 0.0) / item[1])
     return q, jev.get(q, 0.0), t
 
@@ -61,7 +62,7 @@ def pick(conn, thresholds, now=None):
     scored = [
         (closeness(jev, thresholds), starts_at, (fid, starts_at, venue, title, summary, url, jev))
         for fid, jev, artist, starts_at, venue, title, summary, url in rows
-        if jev.get("never", 1.0) < RADAR_NEVER and not wants_push(jev, artist, thresholds)
+        if stop_max(jev, thresholds) < RADAR_NEVER and not wants_push(jev, artist, thresholds)
     ]
     scored.sort(key=lambda item: (-item[0], item[1]))
     return [row for _, _, row in scored[:SIZE]]

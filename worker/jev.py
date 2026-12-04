@@ -1,4 +1,4 @@
-"""SPEC 2 v5 T24: Jev answers six yes/no questions about every upcoming event.
+"""SPEC 2 v5 T24: Jev answers yes/no questions about every upcoming event (5 taste + 5 stop-list, part 3 T32).
 
 Jev (TypeSafe decision model via OpenRouter's Decisions API, as in job-hunter)
 returns a probability per question, no explanation. The answers are stored in
@@ -32,14 +32,13 @@ class Stop(Exception):
 
 
 def questions(taste):
-    """The five yes questions from taste.yaml plus one question for the stop list."""
+    """The five yes questions from taste.yaml plus one narrow question per stop-list group (SPEC 2 part 3 T32)."""
     out = {
-        "never": {
+        group: {
             "type": "noul",
-            "instructions": "Does this event mainly belong to one of these styles or formats: "
-            + "; ".join(taste["never"])
-            + "?",
+            "instructions": "Does this event mainly belong to one of these styles or formats: " + "; ".join(styles) + "?",
         }
+        for group, styles in taste["never"].items()
     }
     for name, text in taste["questions"].items():
         out[name] = {"type": "noul", "instructions": " ".join(text.split())}

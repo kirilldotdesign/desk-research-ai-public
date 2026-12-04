@@ -104,6 +104,16 @@ class RadarDbTest(unittest.TestCase):
         self.add("past", {"never": 0.1, "harsh_noise": 0.45}, starts=self.now - timedelta(hours=1))
         self.assertEqual(self.titles(), ["closest", "middle", "unsure", "far"])
 
+    def test_any_stop_group_at_040_keeps_the_event_out(self):
+        """SPEC 2 part 3 T32: five stop questions; KOMFORTRAUSCHEN-like (electronic 0.6) is out."""
+        from bot.radar import pick
+
+        th = {"never_electronic": 0.65, "never_metal": 0.65, "harsh_noise": 0.5}
+        self.add("techno band", {"never_electronic": 0.6, "never_metal": 0.1, "harsh_noise": 0.48})
+        self.add("clean", {"never_electronic": 0.1, "never_metal": 0.1, "harsh_noise": 0.45})
+        self.add("asked before T32", {"never": 0.1, "harsh_noise": 0.45})
+        self.assertEqual([row[3] for row in pick(self.conn, th, self.now)], ["clean"])
+
     def test_at_most_ten(self):
         for n in range(15):
             self.add(f"e{n:02}", {"never": 0.1, "harsh_noise": 0.01 * (n + 1)})

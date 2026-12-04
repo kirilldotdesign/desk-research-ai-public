@@ -14,21 +14,26 @@ from worker.jev import Jev, Stop, artist_match, decide, event_state, questions
 from worker.taste import load, norm_artist
 
 TASTE = {
-    "never": ["Jazz", "Techno"],
+    "never": {"never_quiet": ["Jazz"], "never_electronic": ["Techno"]},
     "questions": {"harsh_noise": "Is this  harsh noise?", "roots_reggae": "Is this roots reggae?"},
     "artists": ["Gabi Lunca", "Bacao Rhythm & Steel Band"],
 }
 
 
 class QuestionsTest(unittest.TestCase):
-    def test_six_questions_from_the_real_taste_file(self):
+    def test_ten_questions_from_the_real_taste_file(self):
+        """SPEC 2 part 3 T32: five narrow stop-list questions instead of one."""
         qs = questions(load())
         self.assertEqual(
-            set(qs), {"never", "harsh_noise", "synth_industrial", "pure_regional", "roots_reggae", "vintage_dj"}
+            set(qs),
+            {"never_electronic", "never_metal", "never_pop", "never_wave_punk", "never_quiet",
+             "harsh_noise", "synth_industrial", "pure_regional", "roots_reggae", "vintage_dj"},
         )
         self.assertTrue(all(q["type"] == "noul" for q in qs.values()))
-        for style in ("Weihnachten", "Singer-Songwriter", "House", "Black Metal"):
-            self.assertIn(style, qs["never"]["instructions"])
+        self.assertIn("Techno", qs["never_electronic"]["instructions"])
+        self.assertIn("Deathcore", qs["never_metal"]["instructions"])
+        self.assertIn("Weihnachten", qs["never_quiet"]["instructions"])
+        self.assertNotIn("Techno", qs["never_metal"]["instructions"])
 
     def test_whitespace_in_questions_is_folded(self):
         self.assertEqual(questions(TASTE)["harsh_noise"]["instructions"], "Is this harsh noise?")

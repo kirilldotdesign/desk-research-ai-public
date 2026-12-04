@@ -71,7 +71,7 @@ def main():
     taste = load()
     artists = folder_artists()
     TASTE_FILE.write_text(render(artists), encoding="utf-8")
-    print(f"{len(artists)} artists, {len(taste['never'])} never styles, {len(taste['questions'])} questions -> {TASTE_FILE}")
+    print(f"{len(artists)} artists, {sum(map(len, taste['never'].values()))} never styles in {len(taste['never'])} groups, {len(taste['questions'])} questions -> {TASTE_FILE}")
 
 
 if __name__ == "__main__":

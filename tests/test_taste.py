@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from tools.build_taste import artist_names
-from worker.taste import load, norm_artist, wants_push
+from worker.taste import is_stop, load, norm_artist, stop_max, wants_push
 
 LABELLED_NEVER = [  # «… niemals» from eval/jev-calibration-labels-*.json
     "Weihnachten", "Singer-Songwriter", "Jazz", "Free Jazz", "Soul", "Deutschpop", "Deutschpunk",
@@ -21,8 +21,16 @@ class TasteFileTest(unittest.TestCase):
         cls.artists = {norm_artist(a) for a in cls.taste["artists"]}
 
     def test_all_19_labelled_never_styles(self):
-        for style in LABELLED_NEVER:
-            self.assertIn(style, self.taste["never"])
+        styles = [s for group in self.taste["never"].values() for s in group]
+        for style in LABELLED_NEVER + ["Techno", "Schlager", "Reggaeton", "Deathcore", "Metalcore", "Grindcore"]:
+            self.assertIn(style, styles)
+        self.assertEqual(len(styles), len(set(styles)))  # every style in one group only
+        self.assertEqual(len(styles), 31)  # 28 + Deathcore, Metalcore, Grindcore (SPEC 2 part 3 T32)
+
+    def test_five_stop_groups_with_thresholds(self):
+        groups = {"never_electronic", "never_metal", "never_pop", "never_wave_punk", "never_quiet"}
+        self.assertEqual(set(self.taste["never"]), groups)
+        self.assertEqual({q for q in self.taste["thresholds"] if is_stop(q)}, groups)
 
     def test_five_yes_questions(self):
         self.assertEqual(
@@ -63,7 +71,9 @@ class PushTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.th = load()["thresholds"]
+        # the answers of 29.11 have the old single stop question "never" (threshold 0.65);
+        # T33 replaces them with answers to the five stop questions and the thresholds from taste.yaml
+        cls.th = {q: t for q, t in load()["thresholds"].items() if not is_stop(q)} | {"never": 0.65}
         data = Path(__file__).resolve().parent / "fixtures" / "jev-calibration-answers.json"
         cls.events = json.loads(data.read_text(encoding="utf-8"))["events"]
 
@@ -82,6 +92,24 @@ class PushTest(unittest.TestCase):
         self.assertTrue(wants_push({"never": 0.99}, True, self.th))
         self.assertFalse(wants_push(None, False, self.th))
         self.assertFalse(wants_push({"never": 0.7, "harsh_noise": 0.99}, False, self.th))
+
+
+class StopQuestionsTest(unittest.TestCase):
+    """SPEC 2 part 3 T32: any of the five stop questions at or above its threshold stops the push."""
+
+    TH = {"never_electronic": 0.65, "never_metal": 0.65, "harsh_noise": 0.5}
+
+    def test_one_stop_answer_is_enough(self):
+        ok = {"never_electronic": 0.1, "never_metal": 0.1, "harsh_noise": 0.9}
+        self.assertTrue(wants_push(ok, False, self.TH))
+        self.assertFalse(wants_push(dict(ok, never_electronic=0.8), False, self.TH))
+        self.assertFalse(wants_push(dict(ok, never_metal=0.65), False, self.TH))
+
+    def test_old_answers_without_the_new_questions_do_not_push(self):
+        """Asked before T32 (only 'never'): no answer to never_* counts as 1.0 until Jev is asked again."""
+        self.assertFalse(wants_push({"never": 0.1, "harsh_noise": 0.9}, False, self.TH))
+        self.assertEqual(stop_max({"never_electronic": 0.2, "never_metal": 0.4}, self.TH), 0.4)
+        self.assertEqual(stop_max({"never_electronic": 0.2}, self.TH), 1.0)
 
 
 if __name__ == "__main__":

@@ -2,38 +2,47 @@
 # never и questions правятся руками (iA Writer → коммит → деплой).
 # artists пересобирает tools/build_taste.py из папки ~/Music/DADA DANCE — руками не править.
 
-# Стили, которые Kirill не нужны никогда. Событие такого стиля не пушится, даже если подходит под вопрос ниже.
+# Стили, которые Kirill не нужны никогда. Событие такого стиля не пушится и не попадает в радар, даже если
+# подходит под вопрос ниже. SPEC 2 часть 3 T32: пять групп = пять узких вопросов к Jev (один вопрос на 28 стилей
+# в неясных случаях давал 0.4–0.6). Источники: разметка 29.11 («… niemals»), решения v3 (04.11, 05.11),
+# правила разметки 29.11 (Deathcore, Metalcore, Grindcore — нет).
 never:
-  # разметка 29.11 («… niemals»)
-  - Weihnachten
-  - Singer-Songwriter
-  - Jazz
-  - Free Jazz
-  - Soul
-  - Deutschpop
-  - Deutschpunk
-  - Westeuropäischer Folk
-  - Drum & Bass
-  - Metal
-  - Glam Metal
-  - Black Metal
-  - 80s Funk
-  - Latin Hip-Hop
-  - Darkwave
-  - Gothic
-  - Post-Punk
-  - House
-  - UK Garage
-  # решения v3 (04.11 и 05.11)
-  - Reggaeton
-  - Schlager
-  - Top 40 / Charts
-  - Tribute- und Coverbands
-  - R'n'B
-  - Amapiano
-  - Techno
-  - Hip-Hop- / Urban-Clubnacht
-  - Throwback 90er / 00er
+  never_electronic:
+    - Techno
+    - House
+    - Drum & Bass
+    - UK Garage
+    - Amapiano
+  never_metal:
+    - Metal
+    - Glam Metal
+    - Black Metal
+    - Deathcore
+    - Metalcore
+    - Grindcore
+  never_pop:
+    - Deutschpop
+    - Schlager
+    - Top 40 / Charts
+    - R'n'B
+    - Reggaeton
+    - Latin Hip-Hop
+    - Hip-Hop- / Urban-Clubnacht
+    - Throwback 90er / 00er
+    - Tribute- und Coverbands
+    - 80s Funk
+  never_wave_punk:
+    - Darkwave
+    - Gothic
+    - Post-Punk
+    - Deutschpunk
+  never_quiet:
+    - Singer-Songwriter
+    - Jazz
+    - Free Jazz
+    - Soul
+    - Westeuropäischer Folk
+    - Weihnachten
 
 # Вопросы «да» к Jev: событие пушится, если хотя бы один ответ выше порога (пороги — T25).
 # По-английски: так Jev отвечает точнее (как в job-hunter).
@@ -59,7 +68,12 @@ questions:
 # 3 из 3 «пошёл бы» пойманы, 0 из 64 «нет» не пушатся. Положительных всего 3 — пороги грубые,
 # проверка — неделя 👍 / 👎. synth_industrial выше остальных: на нём Jev шумит (0.40–0.65 у чужих вечеров).
 thresholds:
-  never: 0.65  # пушим, только если never НИЖЕ
+  # стоп-вопросы: пушим, только если ответ НИЖЕ порога (до калибровки T33 — 0.65, как был общий never)
+  never_electronic: 0.65
+  never_metal: 0.65
+  never_pop: 0.65
+  never_wave_punk: 0.65
+  never_quiet: 0.65
   harsh_noise: 0.5
   synth_industrial: 0.7
   pure_regional: 0.4
