@@ -249,7 +249,7 @@ COMBICHRIST (новый, synth_industrial).
 ## Часть 4. Вторая ступень: подозрение → весь текст + SoundCloud / Bandcamp (v1, 04.12)
 
 Статус: **утверждена** 04.12. Вопросы 1, 2, 4 — как предложено; вопрос 3 — «ja»: в `deep_venues` ещё SENDER,
-Lilli Escher, Frau Hedi, Golden Pudel Club.
+Lilli Escher, Frau Hedi, Golden Pudel Club; 04.12 после пуша Soundpresse Jamsession — ещё Gängeviertel (Kirill).
 
 ### Зачем
 Jev решает по тексту из списка площадки — часто это «Live-Konzert, Genre nicht angegeben». В радаре 04.12 у 9 из 10

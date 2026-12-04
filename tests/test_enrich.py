@@ -48,9 +48,10 @@ class SuspectTest(unittest.TestCase):
 
     def test_taste_yaml_has_the_eight_deep_venues(self):
         venues = load()["deep_venues"]
-        for name in ("MS Stubnitz", "Knust", "Hafenklang", "Markthalle", "SENDER", "Lilli Escher", "Frau Hedi"):
+        for name in ("MS Stubnitz", "Knust", "Hafenklang", "Markthalle", "SENDER", "Lilli Escher", "Frau Hedi", "Gängeviertel"):
             self.assertIn(name, venues)
         self.assertTrue(is_deep("Golden Pudel Club", venues))
+        self.assertTrue(is_deep("GÄNGEVIERTEL", venues))
 
 
 class PageTextTest(unittest.TestCase):
