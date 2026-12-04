@@ -12,7 +12,7 @@ import re
 import urllib.request
 
 import db
-from worker.taste import load
+from worker.taste import load, seen
 
 SERVICE = "worker"
 MODEL = os.environ.get("MODEL", "anthropic/claude-haiku-5.5")
@@ -78,7 +78,8 @@ def pending(conn, limit=BATCH):
     """Votes that should get a DNA and have none: 👍, or 👎 with reason musik / format."""
     return conn.execute(
         """SELECT v.finding_id, v.chat_id, v.channel, v.vote, v.reason, v.seen->>'question',
-                  m.title, coalesce(m.venue, f.entity), concat_ws(E'\\n', m.text, f.extra)
+                  m.title, coalesce(m.venue, f.entity), m.text, f.extra, coalesce(f.push_jev, f.jev),
+                  m.url, m.links, m.starts_at
            FROM votes v JOIN findings f ON f.id = v.finding_id JOIN materials m ON m.id = f.material_id
            LEFT JOIN taste_dna d ON (d.finding_id, d.chat_id, d.channel) = (v.finding_id, v.chat_id, v.channel)
            WHERE d.finding_id IS NULL AND (v.vote > 0 OR v.reason IN ('musik', 'format'))
@@ -87,13 +88,29 @@ def pending(conn, limit=BATCH):
     ).fetchall()
 
 
-def process(conn, ask=ask_haiku, taste=None):
+def whole_text(conn, fid, text, extra, url, links, starts_at, read=None):
+    """T45b: the DNA needs the whole event. Not read yet (or reset) -> read the page and profiles now, keep it."""
+    if extra or not url:
+        return "\n".join(part for part in (text, extra) if part)
+    from collector.main import fetch
+    from worker.enrich import read_whole
+
+    extra = (read or read_whole)(url, fetch, links or [], starts_at)
+    if extra:
+        conn.execute("UPDATE findings SET extra = %s, enriched_at = coalesce(enriched_at, now()) WHERE id = %s",
+                     (extra, fid))
+    return "\n".join(part for part in (text, extra) if part)
+
+
+def process(conn, ask=ask_haiku, taste=None, read=None):
     """Extract the DNA of new votes. Returns how many were stored. No key -> nothing."""
     if not os.environ.get("OPENROUTER_API_KEY"):
         return 0
     taste = taste or load()
     stored, cost = 0, 0.0
-    for fid, chat_id, channel, vote, reason, question, title, venue, text in pending(conn):
+    for fid, chat_id, channel, vote, reason, question, title, venue, text, extra, jev, url, links, starts_at in pending(conn):
+        question = question or (seen(jev, taste["thresholds"]) or {}).get("question")  # T45b: votes before T39
+        text = whole_text(conn, fid, text, extra, url, links, starts_at, read)
         try:
             tag, terms, price = extract(vote, reason, question, title, venue, text, taste, ask)
         except Exception as error:  # noqa: BLE001 — stays pending, asked again next round

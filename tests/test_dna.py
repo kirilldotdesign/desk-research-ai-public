@@ -109,6 +109,33 @@ class ProcessTest(unittest.TestCase):
         self.assertEqual(process(self.conn, ask=lambda p: ({"tag": "", "terms": ["Saz"]}, 0.0)), 2)
         self.assertEqual({r[0] for r in self.conn.execute("SELECT status FROM taste_dna")}, {"empty"})
 
+    def test_t45b_vote_without_snapshot_and_page_not_read(self):
+        """The 👍 on Soundpresse came before T39 (no snapshot) and its page text had been reset."""
+        from worker.dna import process
+
+        fid = self.ids["liked"]
+        self.conn.execute("UPDATE votes SET seen = NULL WHERE finding_id = %s", (fid,))
+        self.conn.execute("UPDATE findings SET extra = NULL, jev = %s WHERE id = %s",
+                          (json.dumps({"pure_regional": 0.52, "harsh_noise": 0.05, "never_pop": 0.1}), fid))
+        prompts, reads = [], []
+
+        def read(url, get, links, starts_at):
+            reads.append(url)
+            return SOUNDPRESSE
+
+        def ask(prompt):
+            prompts.append(prompt)
+            return {"tag": "Live · arabisch/türkisch", "terms": ["Oud", "Darbuka"]}, 0.0
+
+        process(self.conn, ask=ask, read=read)
+        self.assertEqual(reads, ["https://x/liked"])
+        liked = [p for p in prompts if "Event: liked" in p][0]
+        self.assertIn("traditional or folk music from a specific region", liked)  # the closest question
+        self.assertIn("Oud, Riq, Nay und Darbuka", liked)  # the page, read now
+        row = self.conn.execute("SELECT terms, status FROM taste_dna WHERE finding_id = %s", (fid,)).fetchone()
+        self.assertEqual(row, (["Oud", "Darbuka"], "proposed"))
+        self.assertIn("Darbuka", self.conn.execute("SELECT extra FROM findings WHERE id = %s", (fid,)).fetchone()[0])
+
     def test_no_key_no_calls(self):
         from worker.dna import process
 
