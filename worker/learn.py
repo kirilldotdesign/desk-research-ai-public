@@ -7,6 +7,7 @@ from 2 👍 on different events it lifts the event in the radar; from 3 it may b
 """
 
 import hashlib
+import re
 from collections import Counter, defaultdict
 
 STAGE_RADAR = 2
@@ -65,6 +66,30 @@ def words(conn):
 def liked(conn, at_least=1):
     """Words that act (stage 1 / 2 / 3): ≥ at_least 👍 on different events, no 👎, not switched off."""
     return {n: w for n, w in words(conn).items() if w["likes"] >= at_least and not w["dislikes"] and not w["muted"]}
+
+
+def matches(text, words, limit=4):
+    """T48: the liked words that occur in the text (whole words, case does not matter), as Kirill confirmed them."""
+    haystack = norm(text)
+    found = [w["word"] for n, w in words.items() if re.search(rf"(?<!\w){re.escape(n)}(?!\w)", haystack)]
+    return found[:limit]
+
+
+def event_matches(conn, finding_ids, words=None):
+    """{finding id: [liked words in its list line, page and profiles]} for the given events (only those with a match)."""
+    words = liked(conn) if words is None else words
+    if not words or not finding_ids:
+        return {}
+    rows = conn.execute(
+        """SELECT f.id, concat_ws(E'\n', m.title, m.text, f.extra) FROM findings f
+           JOIN materials m ON m.id = f.material_id WHERE f.id = ANY(%s)""",
+        (list(finding_ids),),
+    ).fetchall()
+    return {fid: found for fid, text in rows if (found := matches(text, words))}
+
+
+def dna_line(found):
+    return f"passt zu deiner DNA: {', '.join(found)}" if found else ""
 
 
 def toggle(conn, word_key):

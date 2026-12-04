@@ -21,6 +21,7 @@ from datetime import datetime, timedelta, timezone
 import db
 from bot import push
 from bot.events import BERLIN, when
+from worker import learn
 from worker.taste import is_stop, stop_max, wants_push
 
 SERVICE = "bot"
@@ -70,8 +71,9 @@ def pick(conn, thresholds, now=None):
     return [row for _, _, row in scored[:SIZE]]
 
 
-def card(rows, index, thresholds, radar_id=None):
-    """(text, keyboard) for card index (0-based); past the last card: the closing text, no buttons."""
+def card(rows, index, thresholds, radar_id=None, dna=None):
+    """(text, keyboard) for card index (0-based); past the last card: the closing text, no buttons.
+    dna: {finding id: [liked DNA words]} — named on the card (SPEC 2 part 6 T48)."""
     if not rows:
         return EMPTY_TEXT, []
     if index >= len(rows):
@@ -87,6 +89,8 @@ def card(rows, index, thresholds, radar_id=None):
     if summary and summary.strip().lower() != title.strip().lower():
         lines.append(html.escape(summary))
     lines += ["", f"nah an: {html.escape(LABELS.get(question, question))} ({p:.2f} von {t:.2f})"]
+    if dna and dna.get(fid):
+        lines.append(f"<i>{html.escape(learn.dna_line(dna[fid]))}</i>")
     at = f"{radar_id}.{index}" if radar_id else f"{index}"
     keyboard = [
         [{"text": push.UP, "callback_data": f"r+{at}:{fid}"}, {"text": push.DOWN, "callback_data": f"r-{at}:{fid}"}],
@@ -95,9 +99,9 @@ def card(rows, index, thresholds, radar_id=None):
     return "\n".join(lines), keyboard
 
 
-def why_not(rows, index, thresholds, radar_id):
+def why_not(rows, index, thresholds, radar_id, dna=None):
     """T44: after 👎 the same card asks why: [Musik] [Format/Jam] [Termin/Preis] / [weiter ›]."""
-    text, _keyboard = card(rows, index, thresholds, radar_id)
+    text, _keyboard = card(rows, index, thresholds, radar_id, dna)
     fid = rows[index][0]
     at = f"{radar_id}.{index}" if radar_id else f"{index}"
     reasons = [{"text": label, "callback_data": f"r{code}{at}:{fid}"} for code, (_r, label) in push.REASONS.items()]
@@ -168,10 +172,11 @@ def press(conn, chat_id, data, sent_at, thresholds=None):
             "UPDATE votes SET reason = %s WHERE finding_id = %s AND chat_id = %s AND channel = 'radar'",
             (reason, fid, chat_id),
         )
+    dna = learn.event_matches(conn, [row[0] for row in rows])
     if vote < 0 and index < len(rows):  # T44: the same card asks why, then goes on
-        text, keyboard = why_not(rows, index, thresholds, radar_id)
+        text, keyboard = why_not(rows, index, thresholds, radar_id, dna)
         return vote, text, keyboard
-    text, keyboard = card(rows, index + 1, thresholds, radar_id)
+    text, keyboard = card(rows, index + 1, thresholds, radar_id, dna)
     return vote, text, keyboard
 
 
@@ -186,7 +191,7 @@ def send_radar(conn, send, chat_ids, thresholds=None, now=None):
     thresholds = thresholds or push.taste_thresholds()
     rows = pick(conn, thresholds, now)
     radar_id = freeze(conn, rows) if rows else None
-    text, keyboard = card(rows, 0, thresholds, radar_id)
+    text, keyboard = card(rows, 0, thresholds, radar_id, learn.event_matches(conn, [row[0] for row in rows]))
     for chat_id in chat_ids:
         try:
             send(chat_id, text, keyboard)

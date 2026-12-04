@@ -92,5 +92,52 @@ class LearnDbTest(unittest.TestCase):
         self.assertIn("Noch leer", api.call_args.args[1]["text"])
 
 
+    def event(self, title, text, jev, venue="Molotow", enriched=False):
+        self.n += 1
+        mid = self.conn.execute(
+            "INSERT INTO materials (source_id, url, title, starts_at, venue, status, text)"
+            " VALUES (%s, %s, %s, %s, %s, 'done', %s) RETURNING id",
+            (self.source, f"https://e/{self.n}", title, datetime.now(timezone.utc) + timedelta(days=2), venue, text),
+        ).fetchone()[0]
+        return self.conn.execute(
+            "INSERT INTO findings (material_id, summary, model, prompt_version, jev, enriched_at)"
+            " VALUES (%s, 'Live', 'm', 'v', %s, CASE WHEN %s THEN now() END) RETURNING id",
+            (mid, __import__("json").dumps(jev), enriched),
+        ).fetchone()[0]
+
+    def test_t48_a_liked_word_makes_a_suspect_and_is_named_on_cards(self):
+        from bot.push import push_new
+        from bot.radar import card, pick
+        from worker.enrich import suspects
+        from worker.learn import event_matches, matches
+        from worker.taste import load
+
+        self.dna("Soundpresse", 1, ["Oud", "Darbuka"])
+        long_text = "x " * 200
+        calm = {"never_electronic": 0.1, "never_pop": 0.1, "harsh_noise": 0.05, "pure_regional": 0.05}
+        far = self.event("Oud Night", long_text, calm)  # far from thresholds, long text: only the DNA word
+        other = self.event("Indie Abend", long_text, calm)
+        self.event("Techno Oud", long_text, dict(calm, never_electronic=0.8))  # stop list wins
+        th = {"never_electronic": 0.65, "never_pop": 0.65, "harsh_noise": 0.5, "pure_regional": 0.4}
+        taste = dict(load(), thresholds=th, deep_venues=[])
+        self.assertEqual([row[0] for row in suspects(self.conn, taste)], [far])
+        self.assertNotIn(other, [row[0] for row in suspects(self.conn, taste)])
+        self.assertEqual(matches("Mit OUD und Darbuka", {"oud": {"word": "Oud"}, "darbuka": {"word": "Darbuka"}}),
+                         ["Oud", "Darbuka"])
+        self.assertEqual(matches("Cloud music", {"oud": {"word": "Oud"}}), [])  # whole words only
+        self.assertEqual(event_matches(self.conn, [far, other]), {far: ["Oud"]})
+        # the push names it
+        self.conn.execute("INSERT INTO subscribers (chat_id, name) VALUES (1, 'k')")
+        self.conn.execute("UPDATE findings SET jev = %s, enriched_at = now() WHERE id = %s",
+                          (__import__("json").dumps(dict(calm, pure_regional=0.6)), far))
+        sent = []
+        with mock.patch("bot.push.db.log"):
+            push_new(self.conn, lambda c, t, k: sent.append(t), th)
+        self.assertTrue(sent[0].endswith("<i>passt zu deiner DNA: Oud</i>"), sent[0])
+        # and a radar card
+        rows = [(far, datetime(2026, 12, 5, 20, tzinfo=timezone.utc), "Molotow", "Oud Night", "", "https://e", calm)]
+        self.assertIn("passt zu deiner DNA: Oud", card(rows, 0, th, dna={far: ["Oud"]})[0])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -12,6 +12,7 @@ from functools import lru_cache
 
 import db
 from bot.events import event_line
+from worker import learn
 from worker.taste import load, seen, wants_push
 
 SERVICE = "bot"
@@ -99,16 +100,17 @@ def marked(keyboard, data):
     return rows
 
 
-def push_text(starts_at, venue, title, summary, url):
+def push_text(starts_at, venue, title, summary, url, dna=""):
     line = html.escape(event_line(starts_at, venue, title, summary))
-    return f"<b>{TITLE}</b>\n\n<a href=\"{html.escape(url)}\">{line}</a>"
+    text = f"<b>{TITLE}</b>\n\n<a href=\"{html.escape(url)}\">{line}</a>"
+    return text + (f"\n\n<i>{html.escape(dna)}</i>" if dna else "")  # SPEC 2 part 6 T48
 
 
-def waits_for_second_step(jev, text, venue, enriched_at, thresholds):
+def waits_for_second_step(jev, text, venue, enriched_at, thresholds, dna_words=None, title=""):
     """SPEC 2 part 5 T41: a suspect not read whole yet is not pushed — the event page may say techno."""
     from worker.enrich import suspect
 
-    return enriched_at is None and suspect(jev, text, venue, dict(taste(), thresholds=thresholds))
+    return enriched_at is None and suspect(jev, text, venue, dict(taste(), thresholds=thresholds), dna_words, title)
 
 
 def candidates(conn, thresholds):
@@ -121,10 +123,12 @@ def candidates(conn, thresholds):
            WHERE f.jev IS NOT NULL AND f.taste_pushed_at IS NULL AND m.starts_at >= now()
            ORDER BY m.starts_at"""
     ).fetchall()
+    dna_words = learn.liked(conn)
     return [
         row[:8]
         for row in rows
-        if wants_push(row[1], row[2], thresholds) and not waits_for_second_step(row[1], row[8], row[4], row[9], thresholds)
+        if wants_push(row[1], row[2], thresholds)
+        and not waits_for_second_step(row[1], row[8], row[4], row[9], thresholds, dna_words, row[5])
     ]
 
 
@@ -135,8 +139,10 @@ def push_new(conn, send, thresholds=None):
     if not subscribers:
         return 0
     pushed = 0
-    for finding_id, _jev, _artist, starts_at, venue, title, summary, url in candidates(conn, thresholds):
-        text = push_text(starts_at, venue, title, summary, url)
+    rows = candidates(conn, thresholds)
+    found = learn.event_matches(conn, [row[0] for row in rows])  # T48: "passt zu deiner DNA: Oud"
+    for finding_id, _jev, _artist, starts_at, venue, title, summary, url in rows:
+        text = push_text(starts_at, venue, title, summary, url, learn.dna_line(found.get(finding_id)))
         for chat_id in subscribers:
             try:
                 send(chat_id, text, [vote_buttons(finding_id)])

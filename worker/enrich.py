@@ -18,6 +18,7 @@ from urllib.parse import urljoin, urlsplit
 
 import db
 from collector.venues import BERLIN, music_links
+from worker import learn
 from worker.taste import load, near, norm_artist, stopped
 
 SERVICE = "worker"
@@ -42,19 +43,26 @@ def is_deep(venue, deep_venues):
     return bool(name) and any(norm_artist(v) and norm_artist(v) in name for v in deep_venues)
 
 
-def suspect(jev, text, venue, taste):
+def suspect(jev, text, venue, taste, dna_words=None, title=""):
+    """dna_words: liked DNA words (SPEC 2 part 6 T48) — an event naming one (title or text) is read whole too."""
     thresholds = taste["thresholds"]
     if not jev or stopped(jev, thresholds):
         return False
-    return near(jev, thresholds) >= NEAR or len((text or "").strip()) < SHORT or is_deep(venue, taste["deep_venues"])
+    return (
+        near(jev, thresholds) >= NEAR
+        or len((text or "").strip()) < SHORT
+        or is_deep(venue, taste["deep_venues"])
+        or bool(dna_words and learn.matches(f"{title or ''}\n{text or ''}", dna_words, limit=1))
+    )
 
 
 def suspects(conn, taste=None, now=None, limit=None):
     """Rows (finding id, url, venue, links from the source, starts_at) to read whole, the soonest first."""
     taste = taste or load()
     now = now or datetime.now(timezone.utc)
+    dna_words = learn.liked(conn)  # T48
     rows = conn.execute(
-        """SELECT f.id, m.url, coalesce(m.venue, f.entity), m.links, m.starts_at, f.jev, m.text
+        """SELECT f.id, m.url, coalesce(m.venue, f.entity), m.links, m.starts_at, f.jev, m.text, m.title
            FROM findings f JOIN materials m ON m.id = f.material_id
            WHERE f.jev IS NOT NULL AND f.enriched_at IS NULL AND f.taste_pushed_at IS NULL
              AND m.starts_at >= %s AND m.starts_at < %s
@@ -63,8 +71,8 @@ def suspects(conn, taste=None, now=None, limit=None):
     ).fetchall()
     out = [
         (fid, url, venue, links or [], starts_at)
-        for fid, url, venue, links, starts_at, jev, text in rows
-        if suspect(jev, text, venue, taste)
+        for fid, url, venue, links, starts_at, jev, text, title in rows
+        if suspect(jev, text, venue, taste, dna_words, title)
     ]
     return out[:limit] if limit else out
 
