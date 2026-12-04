@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from bot.why import button, parse
+from worker.why import aspects
 
 
 class ParseTest(unittest.TestCase):
@@ -16,6 +17,25 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(parse("yp7"), ("push", 7))
         for data in (None, "y", "yx1", "yr", "yra", "vp+1"):
             self.assertIsNone(parse(data))
+
+
+class AspectsTest(unittest.TestCase):
+    def test_his_words_with_a_direction(self):
+        text = "Oud und Gesang super, der offene Jam danach eher nicht, und zu weit weg"
+        answer = {"aspects": [
+            {"term": "Oud", "kind": "instrument", "polarity": "+"},
+            {"term": "Gesang", "kind": "music", "polarity": "+"},
+            {"term": "offene Jam", "kind": "format", "polarity": "-"},
+            {"term": "zu weit weg", "kind": "practical", "polarity": "-"},
+            {"term": "Kora", "kind": "instrument", "polarity": "+"},  # not in any text: invented
+            {"term": "oud", "kind": "instrument", "polarity": "+"},  # twice
+            {"term": "Darbuka", "kind": "instrument", "polarity": "+"},  # in the event text: fine, but 5th
+        ]}
+        got = aspects(answer, text, "Mit Oud, Riq, Nay und Darbuka")
+        self.assertEqual(got, [("Oud", "instrument", 1), ("Gesang", "music", 1), ("offene Jam", "format", -1),
+                               ("zu weit weg", "practical", -1)])
+        self.assertEqual(aspects({"aspects": [{"term": "Oud", "kind": "mood", "polarity": "+"}]}, "Oud", ""), [])
+        self.assertEqual(aspects(None, "x", ""), [])
 
 
 @unittest.skipUnless(os.environ.get("TEST_DATABASE_URL"), "TEST_DATABASE_URL not set")
@@ -91,6 +111,41 @@ class WhyDbTest(unittest.TestCase):
         self.assertIn("Soundpresse Jamsession", sent["text"])
         self.message("Zu viel Jam, zu wenig Oud", reply_to=77)
         self.assertEqual(self.texts(), [(self.fid, "radar", "Zu viel Jam, zu wenig Oud")])
+
+
+    def test_t53_the_text_teaches_and_replaces_the_guessed_dna(self):
+        from worker.learn import liked, words
+        from worker.why import process
+
+        self.conn.execute("INSERT INTO votes (finding_id, chat_id, channel, vote) VALUES (%s, 1, 'push', 1)", (self.fid,))
+        self.conn.execute(
+            "INSERT INTO taste_dna (finding_id, chat_id, channel, vote, tag, terms, status) VALUES (%s, 1, 'push', 1, 't', %s, 'proposed')",
+            (self.fid, ["DIY"]),
+        )
+        self.conn.execute("INSERT INTO vote_texts (finding_id, chat_id, channel, text) VALUES (%s, 1, 'push', %s)",
+                          (self.fid, "Oud super, Jam eher nicht, und zu spät"))
+        ask = lambda p: ({"aspects": [{"term": "Oud", "kind": "instrument", "polarity": "+"},  # noqa: E731
+                                      {"term": "Jam", "kind": "format", "polarity": "-"},
+                                      {"term": "zu spät", "kind": "practical", "polarity": "-"}]}, 0.0002)
+        with mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}), mock.patch("worker.why.db.log"):
+            self.assertEqual(process(self.conn, ask=ask), 1)
+            self.assertEqual(process(self.conn, ask=ask), 0)  # once
+        got = words(self.conn)
+        self.assertEqual((got["oud"]["likes"], got["jam"]["dislikes"]), (1, 1))  # − inside a 👍 counts as −
+        self.assertNotIn("zu spät", got)  # practical: no taste
+        self.assertEqual(set(liked(self.conn)), {"oud"})
+        self.assertEqual(self.conn.execute("SELECT status FROM taste_dna").fetchone()[0], "superseded")
+
+    def test_t53_budget(self):
+        from worker.why import BUDGET, process
+
+        self.conn.execute(
+            "INSERT INTO vote_texts (finding_id, chat_id, channel, text, processed_at, cost) VALUES (%s, 1, 'push', 'x', now(), %s)",
+            (self.fid, BUDGET))
+        self.conn.execute("INSERT INTO vote_texts (finding_id, chat_id, channel, text) VALUES (%s, 1, 'push', 'Oud')", (self.fid,))
+        with mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "k"}), mock.patch("worker.why.db.log") as log:
+            self.assertEqual(process(self.conn, ask=lambda p: self.fail("over budget")), 0)
+        self.assertIn("бюджет", log.call_args.args[1])
 
 
 if __name__ == "__main__":

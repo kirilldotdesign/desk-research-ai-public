@@ -220,3 +220,12 @@ CREATE TABLE IF NOT EXISTS vote_texts (
     cost          REAL,
     notified_at   TIMESTAMPTZ             -- T54: the bot said what it took from it
 );
+-- SPEC 2 part 7 T53: what Kirill's text says — aspects with a direction; music / instrument / region / format teach
+CREATE TABLE IF NOT EXISTS taste_aspects (
+    text_id   INTEGER NOT NULL REFERENCES vote_texts(id) ON DELETE CASCADE,
+    term      TEXT NOT NULL,
+    kind      TEXT NOT NULL,              -- music | instrument | region | format | venue | crowd | practical
+    polarity  SMALLINT NOT NULL,          -- 1 liked, -1 disliked
+    active    BOOLEAN NOT NULL DEFAULT TRUE,  -- T54: Kirill can switch an aspect off (korrigieren)
+    PRIMARY KEY (text_id, term)
+);

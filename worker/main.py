@@ -11,7 +11,7 @@ import time
 import urllib.request
 
 import db
-from worker import changes, dna
+from worker import changes, dna, why
 from worker.enrich import enrich
 from worker.jev import Jev
 
@@ -165,6 +165,7 @@ def cycle(conn, jev, last_retry, clock=time.monotonic):
         jev.process(conn)
         enrich(conn)  # SPEC 2 part 4: suspects read whole, Jev asks again in the next cycle
         dna.process(conn)  # SPEC 2 part 6 T45: the taste DNA of new votes
+        why.process(conn)  # SPEC 2 part 7 T53: Kirill's own words why
         check_changes(conn)  # SPEC 2 part 6 T50 / T51: accepted changes, checked before they count
     except Exception as error:  # noqa: BLE001
         db.log(SERVICE, f"упал: {error}")

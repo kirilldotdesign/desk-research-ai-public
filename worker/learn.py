@@ -34,6 +34,17 @@ def words(conn):
            FROM taste_dna d JOIN findings f ON f.id = d.finding_id JOIN materials m ON m.id = f.material_id
            WHERE d.status = 'confirmed' ORDER BY d.confirmed_at"""
     ).fetchall()
+    # SPEC 2 part 7 T53: Kirill's own words (his "why"), music / instrument / region / format, + and − apart
+    rows += [
+        (fid, polarity, question, kind, [term], title)
+        for fid, polarity, question, kind, term, title in conn.execute(
+            """SELECT t.finding_id, a.polarity, v.seen->>'question', a.kind, a.term, m.title
+               FROM taste_aspects a JOIN vote_texts t ON t.id = a.text_id
+               JOIN findings f ON f.id = t.finding_id JOIN materials m ON m.id = f.material_id
+               LEFT JOIN votes v ON (v.finding_id, v.chat_id, v.channel) = (t.finding_id, t.chat_id, t.channel)
+               WHERE a.active AND a.kind IN ('music', 'instrument', 'region', 'format')"""
+        )
+    ]
     off = muted(conn)
     stats = defaultdict(lambda: {"forms": Counter(), "likes": set(), "dislikes": set(), "questions": Counter(),
                                  "tags": Counter(), "events": []})
