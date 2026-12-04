@@ -1,0 +1,110 @@
+"""SPEC 2 part 6 T45: the taste DNA of a vote. For every 👍 (and every 👎 because of the music or the format)
+one short Haiku call reads the whole event (list line + event page + SoundCloud / Bandcamp) and names
+what supports the assumption — a tag ("Live · arabisch/türkisch traditionell") and up to 6 words from the text
+(Oud, Riq, Nay, Darbuka). A word that is not in the text is dropped: nothing invented.
+Stored in taste_dna as 'proposed'; the bot asks Kirill to confirm it (T46). A 👎 without a reason, or with
+"Termin/Preis", stays a vote about the event only.
+"""
+
+import json
+import os
+import re
+import urllib.request
+
+import db
+from worker.taste import load
+
+SERVICE = "worker"
+MODEL = os.environ.get("MODEL", "anthropic/claude-haiku-5.5")
+TERMS = 6
+TAG_CHARS = 60
+TEXT_CHARS = 3000
+BATCH = 5
+
+PROMPT = """Ein Event in Hamburg und eine Annahme über Kirills Musikgeschmack.
+Annahme: {assumption}
+Event: {title} · {venue}
+Text:
+{text}
+
+{task}
+Antworte nur mit JSON: {{"tag": "kurzer Oberbegriff auf Deutsch, höchstens 40 Zeichen",
+ "terms": ["bis zu 6 Wörter oder kurze Wendungen, wörtlich aus dem Text kopiert"]}}
+Nur was {what}. Nicht: Ort, Datum, Preis, Ausstattung, allgemeine Wörter wie Konzert oder Party."""
+
+LIKE = ("Kirill würde hingehen. Was im Text bestätigt die Annahme?", "die Annahme stützt (Stil, Instrumente, Region, Tradition, Format, Künstler)")
+DISLIKE = ("Kirill würde nicht hingehen, wegen {reason}. Was im Text beschreibt das, was nicht passt?", "die Musik oder das Format beschreibt")
+
+
+def norm(text):
+    return " ".join((text or "").casefold().split())
+
+
+def verified(terms, text):
+    """Only terms that are literally in the text (case and spaces do not matter), each once, at most TERMS."""
+    haystack = norm(text)
+    out = []
+    for term in terms or []:
+        term = " ".join(str(term).split())
+        if term and norm(term) in haystack and norm(term) not in [norm(t) for t in out]:
+            out.append(term)
+    return out[:TERMS]
+
+
+def ask_haiku(prompt):
+    """One chat call -> (answer dict, cost USD)."""
+    body = {"model": MODEL, "messages": [{"role": "user", "content": prompt}], "response_format": {"type": "json_object"}}
+    request = urllib.request.Request(
+        "https://openrouter.ai/api/v1/chat/completions",
+        data=json.dumps(body).encode(),
+        headers={"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}", "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        data = json.loads(response.read())
+    content = data["choices"][0]["message"]["content"].strip().removeprefix("```json").removeprefix("```").removesuffix("```")
+    return json.loads(content), float((data.get("usage") or {}).get("cost") or 0.0)
+
+
+def extract(vote, reason, question, title, venue, text, taste, ask=ask_haiku):
+    """(tag, verified terms, cost) for one vote."""
+    assumption = " ".join(taste["questions"].get(question, question or "").split()) or "unbekannt"
+    task, what = LIKE if vote > 0 else (DISLIKE[0].format(reason={"musik": "der Musik", "format": "des Formats"}[reason]), DISLIKE[1])
+    answer, cost = ask(PROMPT.format(assumption=assumption, title=title, venue=venue or "", text=text[:TEXT_CHARS], task=task, what=what))
+    tag = " ".join(str(answer.get("tag") or "").split())[:TAG_CHARS]
+    return tag, verified(answer.get("terms"), f"{title}\n{text}"), cost
+
+
+def pending(conn, limit=BATCH):
+    """Votes that should get a DNA and have none: 👍, or 👎 with reason musik / format."""
+    return conn.execute(
+        """SELECT v.finding_id, v.chat_id, v.channel, v.vote, v.reason, v.seen->>'question',
+                  m.title, coalesce(m.venue, f.entity), concat_ws(E'\\n', m.text, f.extra)
+           FROM votes v JOIN findings f ON f.id = v.finding_id JOIN materials m ON m.id = f.material_id
+           LEFT JOIN taste_dna d ON (d.finding_id, d.chat_id, d.channel) = (v.finding_id, v.chat_id, v.channel)
+           WHERE d.finding_id IS NULL AND (v.vote > 0 OR v.reason IN ('musik', 'format'))
+           ORDER BY v.voted_at LIMIT %s""",
+        (limit,),
+    ).fetchall()
+
+
+def process(conn, ask=ask_haiku, taste=None):
+    """Extract the DNA of new votes. Returns how many were stored. No key -> nothing."""
+    if not os.environ.get("OPENROUTER_API_KEY"):
+        return 0
+    taste = taste or load()
+    stored, cost = 0, 0.0
+    for fid, chat_id, channel, vote, reason, question, title, venue, text in pending(conn):
+        try:
+            tag, terms, price = extract(vote, reason, question, title, venue, text, taste, ask)
+        except Exception as error:  # noqa: BLE001 — stays pending, asked again next round
+            db.log(SERVICE, f"ДНК: голос {fid}/{channel} без ответа: {error}")
+            continue
+        conn.execute(
+            """INSERT INTO taste_dna (finding_id, chat_id, channel, vote, question, tag, terms, status)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING""",
+            (fid, chat_id, channel, vote, question, tag, terms, "proposed" if terms else "empty"),
+        )
+        stored, cost = stored + 1, cost + price
+    if stored:
+        db.log(SERVICE, f"ДНК: {stored} голосов, ${cost:.4f}")
+    return stored

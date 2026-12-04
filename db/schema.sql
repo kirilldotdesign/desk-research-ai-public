@@ -162,3 +162,18 @@ CREATE TABLE IF NOT EXISTS radar_cards (
 ALTER TABLE materials ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0;
 -- SPEC 2 part 6 T44: why 👎 — musik | format | termin (termin: not used for learning)
 ALTER TABLE votes ADD COLUMN IF NOT EXISTS reason TEXT;
+-- SPEC 2 part 6 T45: the taste DNA of a vote — tag + words from the text that support it; Kirill confirms (T46)
+CREATE TABLE IF NOT EXISTS taste_dna (
+    finding_id    INTEGER NOT NULL REFERENCES findings(id) ON DELETE CASCADE,
+    chat_id       BIGINT NOT NULL,
+    channel       TEXT NOT NULL,
+    vote          SMALLINT NOT NULL,
+    question      TEXT,
+    tag           TEXT,
+    terms         TEXT[] NOT NULL DEFAULT '{}',
+    status        TEXT NOT NULL,          -- proposed | empty | confirmed | rejected
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    asked_at      TIMESTAMPTZ,            -- the bot showed it to Kirill
+    confirmed_at  TIMESTAMPTZ,
+    PRIMARY KEY (finding_id, chat_id, channel)
+);
