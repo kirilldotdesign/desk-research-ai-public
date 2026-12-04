@@ -45,10 +45,12 @@ class CardTest(unittest.TestCase):
     def test_buttons_parse_back(self):
         _text, keyboard = card(self.rows, 1, TH)
         up, down, skip = (b["callback_data"] for b in keyboard[0])
-        self.assertEqual(parse_press(up), (1, 1, 8))
-        self.assertEqual(parse_press(down), (-1, 1, 8))
-        self.assertEqual(parse_press(skip), (0, 1, None))
-        for data in (None, "", "r", "r+", "r+1", "r+a:1", "r>x", "vp+1", "rx1"):
+        self.assertEqual(parse_press(up), (1, 1, 8, None))  # sent before T40: no radar number
+        self.assertEqual(parse_press(down), (-1, 1, 8, None))
+        self.assertEqual(parse_press(skip), (0, 1, None, None))
+        _text, keyboard = card(self.rows, 1, TH, radar_id=42)
+        self.assertEqual([parse_press(b["callback_data"]) for b in keyboard[0]], [(1, 1, 8, 42), (-1, 1, 8, 42), (0, 1, None, 42)])
+        for data in (None, "", "r", "r+", "r+1", "r+a:1", "r>x", "vp+1", "rx1", "r+x.1:8", "r>4.", "r+.1:8"):
             self.assertIsNone(parse_press(data), data)
 
 
@@ -187,6 +189,26 @@ class RadarDbTest(unittest.TestCase):
         calls = self.press_through_bot(f"vp+{fid}")
         self.assertIn("editMessageReplyMarkup", calls)
         self.assertEqual(self.conn.execute("SELECT channel FROM votes").fetchone()[0], "push")
+
+
+    def test_t40_a_sent_radar_is_frozen_no_card_is_skipped(self):
+        """SPEC 2 part 5 T40: after sending, the second step resets Jev of card 1; card 2 must still come next."""
+        from bot import main as bot
+
+        self.add("closest", {"never": 0.1, "synth_industrial": 0.66})
+        self.add("middle", {"never": 0.1, "harsh_noise": 0.4})
+        self.add("far", {"never": 0.1, "harsh_noise": 0.1})
+        with mock.patch("bot.push.taste_thresholds", return_value=TH), mock.patch.object(bot, "api") as api:
+            bot.handle(self.conn, {"chat": {"id": 1, "type": "private"}, "text": "/radar"})
+        first = api.call_args.args[1]["reply_markup"]["inline_keyboard"][0][0]["callback_data"]
+        self.conn.execute("UPDATE findings SET jev = NULL WHERE id = %s", (self.ids["closest"],))  # asked again
+        calls = self.press_through_bot(first)
+        self.assertIn("Radar 2/3", calls["editMessageText"]["text"])
+        self.assertIn("middle", calls["editMessageText"]["text"])
+        seen = self.conn.execute("SELECT seen->>'question', seen->'p' FROM votes").fetchone()
+        self.assertEqual(seen, ("synth_industrial", 0.66))  # the answers on the card, not the reset ones
+        nxt = calls["editMessageText"]["reply_markup"]["inline_keyboard"][0][2]["callback_data"]
+        self.assertIn("far", self.press_through_bot(nxt)["editMessageText"]["text"])
 
 
 if __name__ == "__main__":

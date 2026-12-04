@@ -149,3 +149,12 @@ ALTER TABLE materials ADD COLUMN IF NOT EXISTS links TEXT[];
 ALTER TABLE votes ADD COLUMN IF NOT EXISTS seen JSONB;
 -- SPEC 2 part 5 T39: Jev's answers at the moment of the push (they can change later: second step, merge)
 ALTER TABLE findings ADD COLUMN IF NOT EXISTS push_jev JSONB;
+-- SPEC 2 part 5 T40: a radar is frozen when sent: its cards in order, with Jev's answers as shown
+CREATE SEQUENCE IF NOT EXISTS radar_ids;
+CREATE TABLE IF NOT EXISTS radar_cards (
+    radar_id    INTEGER NOT NULL,
+    position    INTEGER NOT NULL,
+    finding_id  INTEGER REFERENCES findings(id) ON DELETE SET NULL,
+    jev         JSONB,
+    PRIMARY KEY (radar_id, position)
+);

@@ -8,11 +8,13 @@ An event with any stop question >= RADAR_NEVER ("probably not for you", SPEC 2 p
 already pushed stay out.
 A 👍 here means "this should have been pushed": the only way to see what the push misses.
 
-No state is kept: a press recomputes the list as of the moment the radar message was sent
-(Telegram gives that time with every press), so card N stays card N.
+SPEC 2 part 5 T40: the list is frozen when the radar is sent (radar_cards, with Jev's answers as shown);
+the buttons carry the radar's number and walk that list, so no card is skipped when an event is asked again.
+Buttons of radars sent before T40 (no number) recompute the list as of the message's time, as before.
 """
 
 import html
+import json
 import urllib.error
 from datetime import datetime, timedelta, timezone
 
@@ -68,7 +70,7 @@ def pick(conn, thresholds, now=None):
     return [row for _, _, row in scored[:SIZE]]
 
 
-def card(rows, index, thresholds):
+def card(rows, index, thresholds, radar_id=None):
     """(text, keyboard) for card index (0-based); past the last card: the closing text, no buttons."""
     if not rows:
         return EMPTY_TEXT, []
@@ -85,25 +87,57 @@ def card(rows, index, thresholds):
     if summary and summary.strip().lower() != title.strip().lower():
         lines.append(html.escape(summary))
     lines += ["", f"nah an: {html.escape(LABELS.get(question, question))} ({p:.2f} von {t:.2f})"]
+    at = f"{radar_id}.{index}" if radar_id else f"{index}"
     keyboard = [[
-        {"text": "👍", "callback_data": f"r+{index}:{fid}"},
-        {"text": "👎", "callback_data": f"r-{index}:{fid}"},
-        {"text": "weiter ›", "callback_data": f"r>{index}"},
+        {"text": "👍", "callback_data": f"r+{at}:{fid}"},
+        {"text": "👎", "callback_data": f"r-{at}:{fid}"},
+        {"text": "weiter ›", "callback_data": f"r>{at}"},
     ]]
     return "\n".join(lines), keyboard
 
 
+def _position(text):
+    """'7.3' -> (7, 3) (radar 7, card 3); '3' -> (None, 3) (before T40); else None."""
+    radar_id, dot, index = text.rpartition(".")
+    if not index.isdigit() or (dot and not radar_id.isdigit()):
+        return None
+    return (int(radar_id) if dot else None), int(index)
+
+
 def parse_press(data):
-    """'r+3:123' -> (1, 3, 123); 'r-3:123' -> (-1, 3, 123); 'r>3' -> (0, 3, None); else None."""
+    """'r+7.3:123' -> (1, 3, 123, 7); 'r-3:123' -> (-1, 3, 123, None); 'r>7.3' -> (0, 3, None, 7); else None."""
     if not data or len(data) < 3 or data[0] != "r" or data[1] not in "+->":
         return None
     rest = data[2:]
     if data[1] == ">":
-        return (0, int(rest), None) if rest.isdigit() else None
-    index, _, fid = rest.partition(":")
-    if not (index.isdigit() and fid.isdigit()):
+        at = _position(rest)
+        return (0, at[1], None, at[0]) if at else None
+    head, _, fid = rest.partition(":")
+    at = _position(head)
+    if not (at and fid.isdigit()):
         return None
-    return (1 if data[1] == "+" else -1, int(index), int(fid))
+    return (1 if data[1] == "+" else -1, at[1], int(fid), at[0])
+
+
+def freeze(conn, rows):
+    """T40: store the cards of a radar being sent; returns its number."""
+    radar_id = conn.execute("SELECT nextval('radar_ids')").fetchone()[0]
+    for position, (fid, *_rest, jev) in enumerate(rows):
+        conn.execute(
+            "INSERT INTO radar_cards (radar_id, position, finding_id, jev) VALUES (%s, %s, %s, %s::jsonb)",
+            (radar_id, position, fid, json.dumps(jev)),
+        )
+    return radar_id
+
+
+def frozen(conn, radar_id):
+    """The cards of a sent radar, in order, with the answers as shown. A card whose event is gone is left out."""
+    return conn.execute(
+        """SELECT c.finding_id, m.starts_at, coalesce(m.venue, f.entity), m.title, f.summary, m.url, c.jev
+           FROM radar_cards c JOIN findings f ON f.id = c.finding_id JOIN materials m ON m.id = f.material_id
+           WHERE c.radar_id = %s ORDER BY c.position""",
+        (radar_id,),
+    ).fetchall()
 
 
 def press(conn, chat_id, data, sent_at, thresholds=None):
@@ -111,11 +145,13 @@ def press(conn, chat_id, data, sent_at, thresholds=None):
     parsed = parse_press(data)
     if not parsed:
         return None
-    vote, index, fid = parsed
+    vote, index, fid, radar_id = parsed
     thresholds = thresholds or push.taste_thresholds()
+    rows = frozen(conn, radar_id) if radar_id else pick(conn, thresholds, sent_at)
     if vote:
-        push.store_vote(conn, fid, chat_id, "radar", vote, thresholds=thresholds)
-    text, keyboard = card(pick(conn, thresholds, sent_at), index + 1, thresholds)
+        shown = next((jev for row_fid, *_rest, jev in rows if row_fid == fid), None)
+        push.store_vote(conn, fid, chat_id, "radar", vote, shown=shown, thresholds=thresholds)
+    text, keyboard = card(rows, index + 1, thresholds, radar_id)
     return vote, text, keyboard
 
 
@@ -129,7 +165,8 @@ def send_radar(conn, send, chat_ids, thresholds=None, now=None):
     """Send card 1 to the given chats. send(chat_id, text, keyboard). Returns how many events the radar has."""
     thresholds = thresholds or push.taste_thresholds()
     rows = pick(conn, thresholds, now)
-    text, keyboard = card(rows, 0, thresholds)
+    radar_id = freeze(conn, rows) if rows else None
+    text, keyboard = card(rows, 0, thresholds, radar_id)
     for chat_id in chat_ids:
         try:
             send(chat_id, text, keyboard)
