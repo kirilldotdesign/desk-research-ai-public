@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import db
-from bot import dna, proposals, push, radar, taste_view
+from bot import dna, proposals, push, radar, taste_view, why
 from bot.events import BERLIN, digest_days, digest_title, event_line, today_in_hamburg, window
 from worker.taste import wants_push
 
@@ -92,10 +92,11 @@ def say(chat_id, text, button=True):
 
 
 def say_with_buttons(chat_id, text, keyboard):
+    """Returns Telegram's message (its message_id: a reply to it is Kirill's "why", SPEC 2 part 7 T52)."""
     payload = {"chat_id": chat_id, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True}
     if keyboard:
         payload["reply_markup"] = {"inline_keyboard": keyboard}
-    api("sendMessage", payload)
+    return api("sendMessage", payload)
 
 
 EVENT_ROWS = (
@@ -241,6 +242,11 @@ def handle(conn, message):
     chat = message["chat"]
     if chat.get("type") != "private":
         return
+    titled = why.receive(conn, chat["id"], message)  # SPEC 2 part 7 T52: a reply to a push / DNA / "Warum?"
+    if titled:
+        say(chat["id"], f"Danke, ich lese dein Warum zu „{html.escape(titled)}“ und sage dir gleich, was ich mir merke.",
+            button=False)
+        return
     words = (message.get("text") or "").split()
     command = words[0].split("@")[0] if words else ""
     if command == "/start":
@@ -276,6 +282,14 @@ def handle_callback(conn, query):
     """A 👍 / 👎 button: store the vote, mark the pressed button, a short confirmation."""
     data, message = query.get("data"), query.get("message") or {}
     chat_id = (message.get("chat") or {}).get("id") or query["from"]["id"]
+    asked = why.parse(data)  # SPEC 2 part 7 T52: [💬 letzte Stimme begründen] -> a "Warum?" message to reply to
+    if asked:
+        channel, finding_id = asked
+        api("answerCallbackQuery", {"callback_query_id": query["id"], "text": ""})
+        sent = api("sendMessage", {"chat_id": chat_id, "text": why.ask_text(conn, finding_id), "parse_mode": "HTML",
+                                   "reply_markup": {"force_reply": True, "input_field_placeholder": "Warum?"}})
+        why.remember(conn, chat_id, sent, finding_id, channel, "why")
+        return
     decided = proposals.press(conn, data)  # SPEC 2 part 6 T50 / T51: [übernehmen] [nein]
     if decided:
         toast, note = decided

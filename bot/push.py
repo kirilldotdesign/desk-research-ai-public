@@ -12,6 +12,7 @@ from functools import lru_cache
 
 import db
 from bot.events import event_line
+from bot import why
 from worker import learn
 from worker.taste import load, seen, wants_push
 
@@ -152,7 +153,8 @@ def push_new(conn, send, thresholds=None):
         text = push_text(starts_at, venue, title, summary, url, learn.dna_line(found.get(finding_id)))
         for chat_id in subscribers:
             try:
-                send(chat_id, text, [vote_buttons(finding_id)])
+                sent = send(chat_id, text, [vote_buttons(finding_id)])
+                why.remember(conn, chat_id, sent, finding_id, "push", "push")  # T52: a reply is the why
             except urllib.error.HTTPError as error:
                 db.log(SERVICE, f"пуш по вкусу, чат {chat_id}: не доставлено, ответ {error.code}")
         conn.execute("UPDATE findings SET taste_pushed_at = now(), push_jev = jev WHERE id = %s", (finding_id,))

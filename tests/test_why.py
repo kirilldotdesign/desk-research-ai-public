@@ -1,0 +1,97 @@
+"""SPEC 2 part 7: Kirill's "why" — captured as a reply (T52) — no network."""
+
+import json
+import os
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest import mock
+
+from bot.why import button, parse
+
+
+class ParseTest(unittest.TestCase):
+    def test_button(self):
+        self.assertEqual(parse(button(12, "radar")["callback_data"]), ("radar", 12))
+        self.assertEqual(parse("yp7"), ("push", 7))
+        for data in (None, "y", "yx1", "yr", "yra", "vp+1"):
+            self.assertIsNone(parse(data))
+
+
+@unittest.skipUnless(os.environ.get("TEST_DATABASE_URL"), "TEST_DATABASE_URL not set")
+class WhyDbTest(unittest.TestCase):
+    def setUp(self):
+        import psycopg
+
+        self.conn = psycopg.connect(os.environ["TEST_DATABASE_URL"], autocommit=True)
+        self.conn.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
+        self.conn.execute((Path(__file__).resolve().parents[1] / "db" / "schema.sql").read_text())
+        self.conn.execute("INSERT INTO subscribers (chat_id, name) VALUES (1, 'k')")
+        source = self.conn.execute("SELECT id FROM sources LIMIT 1").fetchone()[0]
+        mid = self.conn.execute(
+            "INSERT INTO materials (source_id, url, title, starts_at, venue, status, text)"
+            " VALUES (%s, 'https://x', 'Soundpresse Jamsession', %s, 'Gängeviertel', 'done', 'DIY') RETURNING id",
+            (source, datetime.now(timezone.utc) + timedelta(days=1)),
+        ).fetchone()[0]
+        self.fid = self.conn.execute(
+            "INSERT INTO findings (material_id, summary, model, prompt_version, jev, enriched_at)"
+            " VALUES (%s, 'Live', 'm', 'v', %s, now()) RETURNING id",
+            (mid, json.dumps({"never": 0.1, "harsh_noise": 0.9})),
+        ).fetchone()[0]
+        self.log = mock.patch("bot.push.db.log")
+        self.log.start()
+
+    def tearDown(self):
+        self.log.stop()
+        self.conn.close()
+
+    def message(self, text, reply_to=None):
+        from bot import main as bot
+
+        msg = {"chat": {"id": 1, "type": "private"}, "text": text, "message_id": 100}
+        if reply_to:
+            msg["reply_to_message"] = {"message_id": reply_to}
+        with mock.patch.object(bot, "api") as api:
+            bot.handle(self.conn, msg)
+        return api.call_args.args[1]["text"]
+
+    def texts(self):
+        return self.conn.execute("SELECT finding_id, channel, text FROM vote_texts").fetchall()
+
+    def test_a_reply_to_the_push_is_the_why(self):
+        from bot.push import push_new
+
+        push_new(self.conn, lambda c, t, k: {"message_id": 55}, {"never": 0.65, "harsh_noise": 0.5})
+        answer = self.message("Oud und Gesang super, der Jam danach eher nicht", reply_to=55)
+        self.assertIn("Danke, ich lese dein Warum zu „Soundpresse Jamsession“", answer)
+        self.assertEqual(self.texts(), [(self.fid, "push", "Oud und Gesang super, der Jam danach eher nicht")])
+
+    def test_other_replies_and_plain_text_are_not_a_why(self):
+        self.assertIn("Я понимаю", self.message("hallo", reply_to=999))
+        self.assertIn("Я понимаю", self.message("hallo"))
+        self.assertEqual(self.texts(), [])
+
+    def test_radar_offers_why_after_a_vote_then_a_reply_field(self):
+        from bot import main as bot
+
+        with mock.patch("bot.push.taste_thresholds", return_value={"never": 0.65, "harsh_noise": 0.95}), \
+                mock.patch.object(bot, "api") as api:
+            bot.handle(self.conn, {"chat": {"id": 1, "type": "private"}, "text": "/radar"})
+            first = api.call_args.args[1]["reply_markup"]["inline_keyboard"][0][0]["callback_data"]
+            bot.handle_callback(self.conn, {"id": "q", "from": {"id": 1}, "data": first,
+                                            "message": {"message_id": 7, "chat": {"id": 1}}})
+            keyboard = [c.args[1] for c in api.call_args_list if c.args[0] == "editMessageText"][0]["reply_markup"]
+            ask = keyboard["inline_keyboard"][-1][0]
+            self.assertEqual(ask["text"], "💬 letzte Stimme begründen")
+            api.return_value = {"message_id": 77}
+            bot.handle_callback(self.conn, {"id": "q2", "from": {"id": 1}, "data": ask["callback_data"],
+                                            "message": {"message_id": 7, "chat": {"id": 1}}})
+            sent = [c.args[1] for c in api.call_args_list if c.args[0] == "sendMessage"][-1]
+        self.assertTrue(sent["reply_markup"]["force_reply"])
+        self.assertIn("Soundpresse Jamsession", sent["text"])
+        self.message("Zu viel Jam, zu wenig Oud", reply_to=77)
+        self.assertEqual(self.texts(), [(self.fid, "radar", "Zu viel Jam, zu wenig Oud")])
+
+
+if __name__ == "__main__":
+    unittest.main()

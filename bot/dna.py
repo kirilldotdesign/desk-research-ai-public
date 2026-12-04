@@ -14,8 +14,10 @@ import html
 import urllib.error
 
 import db
+from bot import why
 
 SERVICE = "bot"
+REPLY_HINT = "\n\n<i>💬 Warum? Antworte einfach auf diese Nachricht.</i>"
 CHANNELS = {"p": "push", "r": "radar"}
 LETTERS = {v: k for k, v in CHANNELS.items()}
 
@@ -69,7 +71,8 @@ def ask_new(conn, send):
     ).fetchall()
     for fid, chat_id, channel, vote, tag, terms, title in rows:
         try:
-            send(chat_id, text(vote, tag, terms, title), ask_buttons(fid, channel))
+            sent = send(chat_id, text(vote, tag, terms, title) + REPLY_HINT, ask_buttons(fid, channel))
+            why.remember(conn, chat_id, sent, fid, channel, "dna")  # SPEC 2 part 7 T52
         except urllib.error.HTTPError as error:
             db.log(SERVICE, f"ДНК, чат {chat_id}: не доставлено, ответ {error.code}")
         conn.execute(

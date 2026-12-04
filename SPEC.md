@@ -202,9 +202,9 @@ pure_regional 0.74 по странице), T45d (термины, а не фра�
 
 ---
 
-## Часть 7. Почему: текст Kirill к каждому голосу (черновик v1, 04.12)
+## Часть 7. Почему: текст Kirill к каждому голосу (v1, 04.12)
 
-Статус: **черновик**, ждёт «утверждаю». Kirill 04.12: «zu jedem Vorschlag ein Text … ich will, dass du das auch
+Статус: **утверждена** 04.12 (Kirill: «mach»). Kirill 04.12: «zu jedem Vorschlag ein Text … ich will, dass du das auch
 lernst». Claude и Codex согласны: практично и дёшево. Решение Kirill: текст хранится (виден и удаляем в `/taste`).
 
 ### Как это работает

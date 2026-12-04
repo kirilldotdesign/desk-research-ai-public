@@ -198,3 +198,25 @@ CREATE TABLE IF NOT EXISTS taste_changes (
     applied_at   TIMESTAMPTZ,
     notified_at  TIMESTAMPTZ
 );
+-- SPEC 2 part 7 T52: which sent message belongs to which event (a reply to it is Kirill's "why")
+CREATE TABLE IF NOT EXISTS bot_messages (
+    chat_id     BIGINT NOT NULL,
+    message_id  BIGINT NOT NULL,
+    finding_id  INTEGER REFERENCES findings(id) ON DELETE CASCADE,
+    channel     TEXT NOT NULL,            -- push | radar
+    kind        TEXT NOT NULL,            -- push | dna | why
+    sent_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (chat_id, message_id)
+);
+-- SPEC 2 part 7 T52: Kirill's own words why he likes / dislikes an event (kept; deletable in /taste)
+CREATE TABLE IF NOT EXISTS vote_texts (
+    id            SERIAL PRIMARY KEY,
+    finding_id    INTEGER NOT NULL REFERENCES findings(id) ON DELETE CASCADE,
+    chat_id       BIGINT NOT NULL,
+    channel       TEXT NOT NULL,
+    text          TEXT NOT NULL,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    processed_at  TIMESTAMPTZ,            -- T53: Haiku read it
+    cost          REAL,
+    notified_at   TIMESTAMPTZ             -- T54: the bot said what it took from it
+);

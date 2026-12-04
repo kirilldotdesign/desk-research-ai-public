@@ -19,7 +19,7 @@ import urllib.error
 from datetime import datetime, timedelta, timezone
 
 import db
-from bot import push
+from bot import push, why
 from bot.events import BERLIN, when
 from worker import learn
 from worker.taste import is_stop, stop_max, wants_push
@@ -181,6 +181,8 @@ def press(conn, chat_id, data, sent_at, thresholds=None):
         text, keyboard = why_not(rows, index, thresholds, radar_id, dna)
         return vote, text, keyboard
     text, keyboard = card(rows, index + 1, thresholds, radar_id, dna)
+    if vote or reason:  # SPEC 2 part 7 T52: the next card offers to say why about the last vote
+        keyboard = keyboard + [[why.button(fid, "radar")]]
     return vote, text, keyboard
 
 
