@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import db
-from bot import push, radar
+from bot import dna, push, radar
 from bot.events import BERLIN, digest_days, digest_title, event_line, today_in_hamburg, window
 from worker.taste import wants_push
 
@@ -272,6 +272,17 @@ def handle_callback(conn, query):
     """A 👍 / 👎 button: store the vote, mark the pressed button, a short confirmation."""
     data, message = query.get("data"), query.get("message") or {}
     chat_id = (message.get("chat") or {}).get("id") or query["from"]["id"]
+    confirmed = dna.press(conn, chat_id, data)  # SPEC 2 part 6 T46: [passt] [nur teilweise] [nein]
+    if confirmed:
+        toast, text, keyboard = confirmed
+        api("answerCallbackQuery", {"callback_query_id": query["id"], "text": toast})
+        if text is not None and message.get("message_id"):
+            payload = {"chat_id": chat_id, "message_id": message["message_id"], "text": text, "parse_mode": "HTML",
+                       "disable_web_page_preview": True}
+            if keyboard:
+                payload["reply_markup"] = {"inline_keyboard": keyboard}
+            api("editMessageText", payload)
+        return
     turned = radar.press(conn, chat_id, data, radar.sent_at(message))
     if turned:  # SPEC 2 v6 T27b: radar card — vote, then the same message shows the next card
         vote, text, keyboard = turned
@@ -354,6 +365,11 @@ def send_forever():
                 radar.send_weekly(conn, say_with_buttons)
         except Exception as error:
             db.log(SERVICE, f"радар не прошёл: {error}")
+        try:
+            with db.connect() as conn:
+                dna.ask_new(conn, say_with_buttons)  # SPEC 2 part 6 T46
+        except Exception as error:
+            db.log(SERVICE, f"ДНК не показана: {error}")
         time.sleep(SEND_EVERY_SECONDS)
 
 
