@@ -19,6 +19,7 @@ MODEL = os.environ.get("MODEL", "anthropic/claude-haiku-5.5")
 PROMPT_VERSION = "v2-events"
 POLL_SECONDS = 10
 RETRY_SECONDS = 3600
+MAX_ATTEMPTS = 3  # SPEC 2 part 5 T42: a summary the model fails on 3 times is given up
 
 EVENT_TYPES = ["Konzert", "Party", "Sonstiges"]
 MAX_SUMMARY = 80
@@ -95,7 +96,7 @@ def process_new(conn):
             event_type, summary = to_finding(ask_model(venue, title, text))
         except Exception as error:
             conn.execute(
-                "UPDATE materials SET status = 'failed' WHERE id = %s", (material_id,)
+                "UPDATE materials SET status = 'failed', attempts = attempts + 1 WHERE id = %s", (material_id,)
             )
             db.log(SERVICE, f"материал {material_id}: модель не ответила: {error}")
             continue
@@ -118,8 +119,11 @@ def process_new(conn):
 
 
 def retry_failed(conn):
+    # T42: only upcoming events, at most MAX_ATTEMPTS times — no paid retries forever
     retried = conn.execute(
-        "UPDATE materials SET status = 'new' WHERE status = 'failed'"
+        """UPDATE materials SET status = 'new'
+           WHERE status = 'failed' AND attempts < %s AND (starts_at IS NULL OR starts_at >= now())""",
+        (MAX_ATTEMPTS,),
     ).rowcount
     if retried:
         db.log(
@@ -128,24 +132,47 @@ def retry_failed(conn):
         )
 
 
+def reconnect():
+    """SPEC 2 part 5 T42: no database (restart, network) -> None and a line in the log, the loop goes on."""
+    try:
+        return db.connect()
+    except Exception as error:  # noqa: BLE001
+        db.log(SERVICE, f"нет базы: {error}; снова через {POLL_SECONDS} с")
+        return None
+
+
+def cycle(conn, jev, last_retry, clock=time.monotonic):
+    """One round of the loop. Returns (connection, last_retry); a lost connection is replaced, never fatal."""
+    if conn is None:
+        conn = reconnect()
+        if conn is None:
+            return None, last_retry
+    try:
+        # materials the model failed on go back into the queue once an hour
+        if clock() - last_retry >= RETRY_SECONDS:
+            retry_failed(conn)
+            last_retry = clock()
+        process_new(conn)
+        jev.process(conn)
+        enrich(conn)  # SPEC 2 part 4: suspects read whole, Jev asks again in the next cycle
+    except Exception as error:  # noqa: BLE001
+        db.log(SERVICE, f"упал: {error}")
+        conn = reconnect()
+    return conn, last_retry
+
+
 def main():
-    conn = db.connect()
+    conn = None
+    while conn is None:
+        conn = reconnect()
+        if conn is None:
+            time.sleep(POLL_SECONDS)
     db.init_schema(conn)
     db.log(SERVICE, f"жду новые материалы в базе, модель {MODEL}")
     last_retry = float("-inf")
     jev = Jev()
     while True:
-        try:
-            # materials the model failed on go back into the queue once an hour
-            if time.monotonic() - last_retry >= RETRY_SECONDS:
-                retry_failed(conn)
-                last_retry = time.monotonic()
-            process_new(conn)
-            jev.process(conn)
-            enrich(conn)  # SPEC 2 part 4: suspects read whole, Jev asks again in the next cycle
-        except Exception as error:
-            db.log(SERVICE, f"упал: {error}")
-            conn = db.connect()
+        conn, last_retry = cycle(conn, jev, last_retry)
         time.sleep(POLL_SECONDS)
 
 

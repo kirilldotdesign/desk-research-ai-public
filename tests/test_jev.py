@@ -77,6 +77,16 @@ class DecideTest(unittest.TestCase):
                 with self.assertRaises(Stop):
                     decide("k", {}, {})
 
+    def test_t42_retry_after_is_capped_and_no_sleep_after_the_last_try(self):
+        err = lambda: http_error(429)  # noqa: E731
+        errors = [err(), err(), err()]
+        for e in errors:
+            e.headers = {"Retry-After": "3600"}
+        with mock.patch("urllib.request.urlopen", side_effect=errors), mock.patch("worker.jev.time.sleep") as sleep:
+            with self.assertRaises(RuntimeError):
+                decide("k", {}, {})
+        self.assertEqual([c.args[0] for c in sleep.call_args_list], [jevmod.MAX_WAIT, jevmod.MAX_WAIT])
+
     def test_other_error_is_runtime_error(self):
         with mock.patch("urllib.request.urlopen", side_effect=http_error(400)):
             with self.assertRaises(RuntimeError):
@@ -152,6 +162,21 @@ class ProcessTest(unittest.TestCase):
         ok = lambda key, state, qs: ({"never": 0.1}, 0.0)  # noqa: E731
         self.assertEqual(jev.process(self.conn, ask=ok, clock=lambda: now[0] + 60)[0], 0)  # not yet
         self.assertEqual(jev.process(self.conn, ask=ok, clock=lambda: now[0] + jevmod.RETRY_SECONDS + 1)[0], 2)
+
+    def test_t42_failed_events_do_not_block_the_next_ones(self):
+        now = [1000.0]
+        jev = Jev(TASTE)
+
+        def broken_first(key, state, qs):
+            if state["title"] == "Permanently Shadowed":
+                raise RuntimeError("HTTP 500")
+            return {"never": 0.1}, 0.0
+
+        with mock.patch.object(jevmod, "BATCH", 1):
+            self.assertEqual(jev.process(self.conn, ask=broken_first, clock=lambda: now[0])[0], 0)
+            # a minute later the batch of 1 is not taken by the failed event: Gabi Lunca is asked
+            self.assertEqual(jev.process(self.conn, ask=broken_first, clock=lambda: now[0] + 60)[0], 1)
+        self.assertIsNotNone(self.stored()["Gabi Lunca"][0])
 
     def test_stop_pauses_all_questions(self):
         now = [1000.0]

@@ -158,3 +158,5 @@ CREATE TABLE IF NOT EXISTS radar_cards (
     jev         JSONB,
     PRIMARY KEY (radar_id, position)
 );
+-- SPEC 2 part 5 T42: how often the summary model failed on this material (retried at most 3 times, only upcoming)
+ALTER TABLE materials ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0;

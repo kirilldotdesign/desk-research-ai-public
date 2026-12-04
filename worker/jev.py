@@ -23,6 +23,7 @@ URL = "https://openrouter.ai/api/alpha/decisions"
 MODEL = "typesafe/jev-1.13"
 PAUSE_SECONDS = 3600  # after a key / credit problem
 RETRY_SECONDS = 3600  # after any other failure of one event
+MAX_WAIT = 60  # SPEC 2 part 5 T42: a Retry-After longer than this is not waited for (summaries share the loop)
 BATCH = 100
 TEXT_CHARS = 1500
 
@@ -74,7 +75,8 @@ def decide(key, state, qs):
             if error.code in (401, 403) or (error.code == 402 and "in_flight" not in text):
                 raise Stop(f"HTTP {error.code}") from error
             if error.code == 429 or error.code >= 500 or error.code == 402:
-                time.sleep(float(error.headers.get("Retry-After") or 2 * (attempt + 1)))
+                if attempt < 2:  # no sleep after the last attempt
+                    time.sleep(min(float(error.headers.get("Retry-After") or 2 * (attempt + 1)), MAX_WAIT))
                 continue
             raise RuntimeError(f"HTTP {error.code}") from error
     raise RuntimeError("retries exhausted")
@@ -105,11 +107,14 @@ class Jev:
             return 0, 0.0
         if clock() < self.paused_until:
             return 0, 0.0
+        # T42: events that failed less than RETRY_SECONDS ago do not take places in the batch
+        waiting = [fid for fid, failed_at in self.failed.items() if clock() - failed_at < RETRY_SECONDS]
         rows = conn.execute(
             """SELECT f.id, m.venue, m.title, m.artists, f.event_type, f.summary, m.text, f.extra
                FROM findings f JOIN materials m ON m.id = f.material_id
-               WHERE f.jev IS NULL AND m.starts_at >= now() ORDER BY m.starts_at LIMIT %s""",
-            (BATCH,),
+               WHERE f.jev IS NULL AND m.starts_at >= now() AND NOT (f.id = ANY(%s))
+               ORDER BY m.starts_at LIMIT %s""",
+            (waiting, BATCH),
         ).fetchall()
         asked, cost = 0, 0.0
         for finding_id, venue, title, artists, event_type, summary, text, extra in rows:
