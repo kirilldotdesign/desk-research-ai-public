@@ -22,8 +22,12 @@ DONE = " gemerkt"
 
 
 @lru_cache(maxsize=1)
+def taste():
+    return load()
+
+
 def taste_thresholds():
-    return load()["thresholds"]
+    return taste()["thresholds"]
 
 
 def vote_buttons(finding_id, channel="p", prefix=""):
@@ -61,15 +65,28 @@ def push_text(starts_at, venue, title, summary, url):
     return f"<b>{TITLE}</b>\n\n<a href=\"{html.escape(url)}\">{line}</a>"
 
 
+def waits_for_second_step(jev, text, venue, enriched_at, thresholds):
+    """SPEC 2 part 5 T41: a suspect not read whole yet is not pushed — the event page may say techno."""
+    from worker.enrich import suspect
+
+    return enriched_at is None and suspect(jev, text, venue, dict(taste(), thresholds=thresholds))
+
+
 def candidates(conn, thresholds):
-    """Upcoming events Jev has answered, not pushed yet, that pass wants_push()."""
+    """Upcoming events Jev has answered, not pushed yet, that pass wants_push() and are not waiting
+    for the second step."""
     rows = conn.execute(
-        """SELECT f.id, f.jev, f.taste_artist, m.starts_at, coalesce(m.venue, f.entity), m.title, f.summary, m.url
+        """SELECT f.id, f.jev, f.taste_artist, m.starts_at, coalesce(m.venue, f.entity), m.title, f.summary, m.url,
+                  m.text, f.enriched_at
            FROM findings f JOIN materials m ON m.id = f.material_id
            WHERE f.jev IS NOT NULL AND f.taste_pushed_at IS NULL AND m.starts_at >= now()
            ORDER BY m.starts_at"""
     ).fetchall()
-    return [row for row in rows if wants_push(row[1], row[2], thresholds)]
+    return [
+        row[:8]
+        for row in rows
+        if wants_push(row[1], row[2], thresholds) and not waits_for_second_step(row[1], row[8], row[4], row[9], thresholds)
+    ]
 
 
 def push_new(conn, send, thresholds=None):

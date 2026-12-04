@@ -59,8 +59,8 @@ class PushDbTest(unittest.TestCase):
                 (source, f"https://x/{n}", title, when),
             ).fetchone()[0]
             self.ids[title] = self.conn.execute(
-                "INSERT INTO findings (material_id, summary, model, prompt_version, jev, taste_artist)"
-                " VALUES (%s, 'Harsh Noise', 'm', 'v', %s::jsonb, %s) RETURNING id",
+                "INSERT INTO findings (material_id, summary, model, prompt_version, jev, taste_artist, enriched_at)"
+                " VALUES (%s, 'Harsh Noise', 'm', 'v', %s::jsonb, %s, now()) RETURNING id",  # read whole (T41)
                 (mid, None if jev is None else json.dumps(jev), artist),
             ).fetchone()[0]
         self.log = mock.patch("bot.push.db.log")
@@ -129,6 +129,18 @@ class PushDbTest(unittest.TestCase):
         self.assertEqual(seen["question"], "harsh_noise")
         self.assertEqual((seen["p"], seen["t"]), (0.93, TH["harsh_noise"]))
         self.assertEqual(seen["jev"]["never"], 0.1)
+
+
+    def test_t41_a_suspect_waits_for_the_second_step(self):
+        """SPEC 2 part 5 T41: Jev said yes on the list line; the page is not read yet -> no push until it is."""
+        fid = self.ids["Permanently Shadowed"]
+        self.conn.execute("UPDATE findings SET enriched_at = NULL WHERE id = %s", (fid,))
+        sent = []
+        push_new(self.conn, lambda c, t, k: sent.append(t), TH)
+        self.assertFalse(any("Permanently Shadowed" in t for t in sent))
+        self.conn.execute("UPDATE findings SET enriched_at = now() WHERE id = %s", (fid,))  # read: page said nothing new
+        self.assertEqual(push_new(self.conn, lambda c, t, k: sent.append(t), TH), 1)
+        self.assertTrue(any("Permanently Shadowed" in t for t in sent))
 
 
 if __name__ == "__main__":
