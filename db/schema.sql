@@ -160,3 +160,5 @@ CREATE TABLE IF NOT EXISTS radar_cards (
 );
 -- SPEC 2 part 5 T42: how often the summary model failed on this material (retried at most 3 times, only upcoming)
 ALTER TABLE materials ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0;
+-- SPEC 2 part 6 T44: why 👎 — musik | format | termin (termin: not used for learning)
+ALTER TABLE votes ADD COLUMN IF NOT EXISTS reason TEXT;

@@ -19,6 +19,10 @@ TITLE = "Neu nach deinem Geschmack"
 CHANNELS = {"p": "push", "r": "radar"}
 VOTES = {"+": 1, "-": -1}
 DONE = " gemerkt"
+# SPEC 2 part 6 T44: what a vote means is on the button; 👍 = "would go if I had time"
+UP, DOWN = "👍 würde hingehen", "👎 nicht meins"
+MARK = " ✓"
+REASONS = {"M": ("musik", "Musik"), "F": ("format", "Format/Jam"), "T": ("termin", "Termin/Preis")}
 
 
 @lru_cache(maxsize=1)
@@ -31,11 +35,36 @@ def taste_thresholds():
 
 
 def vote_buttons(finding_id, channel="p", prefix=""):
-    """One keyboard row: [👍] [👎]. callback_data 'v' + channel + sign + finding id, e.g. 'vp+123'."""
+    """One keyboard row: [👍 würde hingehen] [👎 nicht meins]. callback_data 'v' + channel + sign + id, e.g. 'vp+123'."""
     return [
-        {"text": f"{prefix}👍", "callback_data": f"v{channel}+{finding_id}"},
-        {"text": f"{prefix}👎", "callback_data": f"v{channel}-{finding_id}"},
+        {"text": f"{prefix}{UP}", "callback_data": f"v{channel}+{finding_id}"},
+        {"text": f"{prefix}{DOWN}", "callback_data": f"v{channel}-{finding_id}"},
     ]
+
+
+def reason_buttons(finding_id):
+    """T44: after 👎 — [Musik] [Format/Jam] [Termin/Preis]; callback_data 'w' + code + finding id, e.g. 'wM123'."""
+    return [{"text": label, "callback_data": f"w{code}{finding_id}"} for code, (_r, label) in REASONS.items()]
+
+
+def parse_reason(data):
+    """'wM123' -> ('musik', 123); anything else -> None."""
+    if not data or len(data) < 3 or data[0] != "w" or data[1] not in REASONS or not data[2:].isdigit():
+        return None
+    return REASONS[data[1]][0], int(data[2:])
+
+
+def record_reason(conn, chat_id, data, channel="push"):
+    """T44: store why a 👎 (on the vote of this event, chat and channel). Returns (reason, finding id) or None."""
+    parsed = parse_reason(data)
+    if not parsed:
+        return None
+    reason, finding_id = parsed
+    conn.execute(
+        "UPDATE votes SET reason = %s WHERE finding_id = %s AND chat_id = %s AND channel = %s",
+        (reason, finding_id, chat_id, channel),
+    )
+    return parsed
 
 
 def parse_vote(data):
@@ -47,16 +76,26 @@ def parse_vote(data):
     return CHANNELS[data[1]], VOTES[data[2]], int(data[3:])
 
 
+def _plain(text):
+    return text.removesuffix(MARK).removesuffix(DONE)
+
+
 def marked(keyboard, data):
-    """The keyboard after a press: the pressed button says 'gemerkt', its neighbour goes back to normal."""
+    """The keyboard after a press: the pressed button gets ✓, its neighbours go back to normal.
+    T44: after 👎 the reasons appear in a second row, after 👍 they go away."""
     rows = []
     for row in keyboard:
         if any(button.get("callback_data") == data for button in row):
             row = [
-                dict(button, text=button["text"].removesuffix(DONE) + (DONE if button["callback_data"] == data else ""))
+                dict(button, text=_plain(button["text"]) + (MARK if button["callback_data"] == data else ""))
                 for button in row
             ]
+        elif parse_vote(data) and all(parse_reason(button.get("callback_data")) for button in row):
+            continue  # the old reason row: rebuilt below if this is a 👎
         rows.append(row)
+    vote = parse_vote(data)
+    if vote and vote[1] < 0 and vote[0] == "push":
+        rows.append(reason_buttons(vote[2]))
     return rows
 
 

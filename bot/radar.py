@@ -88,12 +88,20 @@ def card(rows, index, thresholds, radar_id=None):
         lines.append(html.escape(summary))
     lines += ["", f"nah an: {html.escape(LABELS.get(question, question))} ({p:.2f} von {t:.2f})"]
     at = f"{radar_id}.{index}" if radar_id else f"{index}"
-    keyboard = [[
-        {"text": "👍", "callback_data": f"r+{at}:{fid}"},
-        {"text": "👎", "callback_data": f"r-{at}:{fid}"},
-        {"text": "weiter ›", "callback_data": f"r>{at}"},
-    ]]
+    keyboard = [
+        [{"text": push.UP, "callback_data": f"r+{at}:{fid}"}, {"text": push.DOWN, "callback_data": f"r-{at}:{fid}"}],
+        [{"text": "weiter ›", "callback_data": f"r>{at}"}],
+    ]
     return "\n".join(lines), keyboard
+
+
+def why_not(rows, index, thresholds, radar_id):
+    """T44: after 👎 the same card asks why: [Musik] [Format/Jam] [Termin/Preis] / [weiter ›]."""
+    text, _keyboard = card(rows, index, thresholds, radar_id)
+    fid = rows[index][0]
+    at = f"{radar_id}.{index}" if radar_id else f"{index}"
+    reasons = [{"text": label, "callback_data": f"r{code}{at}:{fid}"} for code, (_r, label) in push.REASONS.items()]
+    return text + "\n\n<i>👎 gemerkt. Was hat nicht gepasst?</i>", [reasons, [{"text": "weiter ›", "callback_data": f"r>{at}"}]]
 
 
 def _position(text):
@@ -105,18 +113,22 @@ def _position(text):
 
 
 def parse_press(data):
-    """'r+7.3:123' -> (1, 3, 123, 7); 'r-3:123' -> (-1, 3, 123, None); 'r>7.3' -> (0, 3, None, 7); else None."""
-    if not data or len(data) < 3 or data[0] != "r" or data[1] not in "+->":
+    """(vote, card, finding id, radar number, reason): 'r+7.3:123' -> (1, 3, 123, 7, None);
+    'r-3:123' -> (-1, 3, 123, None, None); 'r>7.3' -> (0, 3, None, 7, None);
+    'rM7.3:123' -> (0, 3, 123, 7, 'musik') (T44: why 👎); else None."""
+    if not data or len(data) < 3 or data[0] != "r" or data[1] not in "+->" + "".join(push.REASONS):
         return None
     rest = data[2:]
     if data[1] == ">":
         at = _position(rest)
-        return (0, at[1], None, at[0]) if at else None
+        return (0, at[1], None, at[0], None) if at else None
     head, _, fid = rest.partition(":")
     at = _position(head)
     if not (at and fid.isdigit()):
         return None
-    return (1 if data[1] == "+" else -1, at[1], int(fid), at[0])
+    if data[1] in push.REASONS:
+        return (0, at[1], int(fid), at[0], push.REASONS[data[1]][0])
+    return (1 if data[1] == "+" else -1, at[1], int(fid), at[0], None)
 
 
 def freeze(conn, rows):
@@ -145,12 +157,20 @@ def press(conn, chat_id, data, sent_at, thresholds=None):
     parsed = parse_press(data)
     if not parsed:
         return None
-    vote, index, fid, radar_id = parsed
+    vote, index, fid, radar_id, reason = parsed
     thresholds = thresholds or push.taste_thresholds()
     rows = frozen(conn, radar_id) if radar_id else pick(conn, thresholds, sent_at)
     if vote:
         shown = next((jev for row_fid, *_rest, jev in rows if row_fid == fid), None)
         push.store_vote(conn, fid, chat_id, "radar", vote, shown=shown, thresholds=thresholds)
+    if reason:
+        conn.execute(
+            "UPDATE votes SET reason = %s WHERE finding_id = %s AND chat_id = %s AND channel = 'radar'",
+            (reason, fid, chat_id),
+        )
+    if vote < 0 and index < len(rows):  # T44: the same card asks why, then goes on
+        text, keyboard = why_not(rows, index, thresholds, radar_id)
+        return vote, text, keyboard
     text, keyboard = card(rows, index + 1, thresholds, radar_id)
     return vote, text, keyboard
 

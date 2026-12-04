@@ -288,9 +288,14 @@ def handle_callback(conn, query):
                 payload["reply_markup"] = {"inline_keyboard": keyboard}
             api("editMessageText", payload)
         return
-    vote = push.record_vote(conn, chat_id, data)
-    api("answerCallbackQuery", {"callback_query_id": query["id"], "text": ("👍" if vote[1] > 0 else "👎") + push.DONE if vote else ""})
-    if vote and message.get("message_id"):
+    reason = push.record_reason(conn, chat_id, data)  # SPEC 2 part 6 T44: why 👎
+    vote = None if reason else push.record_vote(conn, chat_id, data)
+    if reason:
+        toast = "Danke"
+    else:
+        toast = ("👍" if vote[1] > 0 else "👎") + push.DONE if vote else ""
+    api("answerCallbackQuery", {"callback_query_id": query["id"], "text": toast})
+    if (vote or reason) and message.get("message_id"):
         keyboard = (message.get("reply_markup") or {}).get("inline_keyboard") or []
         api(
             "editMessageReplyMarkup",

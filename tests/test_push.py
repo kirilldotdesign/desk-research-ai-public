@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
-from bot.push import marked, parse_vote, push_new, record_vote, vote_buttons
+from bot.push import parse_reason, marked, parse_vote, push_new, record_vote, vote_buttons
 
 TH = {"never": 0.65, "harsh_noise": 0.5}
 
@@ -26,10 +26,19 @@ class ButtonsTest(unittest.TestCase):
     def test_pressed_button_says_gemerkt_and_can_change(self):
         keyboard = [vote_buttons(1), vote_buttons(2)]
         once = marked(keyboard, "vp+1")
-        self.assertEqual([b["text"] for b in once[0]], ["👍 gemerkt", "👎"])
-        self.assertEqual([b["text"] for b in once[1]], ["👍", "👎"])  # other rows untouched
+        self.assertEqual([b["text"] for b in once[0]], ["👍 würde hingehen ✓", "👎 nicht meins"])
+        self.assertEqual([b["text"] for b in once[1]], ["👍 würde hingehen", "👎 nicht meins"])  # other rows untouched
         twice = marked(once, "vp-1")
-        self.assertEqual([b["text"] for b in twice[0]], ["👍", "👎 gemerkt"])
+        self.assertEqual([b["text"] for b in twice[0]], ["👍 würde hingehen", "👎 nicht meins ✓"])
+        # T44: after 👎 the reasons, a reason press is marked, 👍 again removes them
+        self.assertEqual([b["text"] for b in twice[-1]], ["Musik", "Format/Jam", "Termin/Preis"])
+        self.assertEqual(parse_reason(twice[-1][1]["callback_data"]), ("format", 1))
+        why = marked(twice, "wF1")
+        self.assertEqual([b["text"] for b in why[-1]], ["Musik", "Format/Jam ✓", "Termin/Preis"])
+        back = marked(why, "vp+1")
+        self.assertEqual(len(back), 2)
+        for data in (None, "w", "wX1", "wM", "wMa"):
+            self.assertIsNone(parse_reason(data))
 
 
 @unittest.skipUnless(os.environ.get("TEST_DATABASE_URL"), "TEST_DATABASE_URL not set")
@@ -113,8 +122,22 @@ class PushDbTest(unittest.TestCase):
         calls = {c.args[0]: c.args[1] for c in api.call_args_list}
         self.assertEqual(calls["answerCallbackQuery"]["text"], "👍 gemerkt")
         row = calls["editMessageReplyMarkup"]["reply_markup"]["inline_keyboard"][0]
-        self.assertEqual([b["text"] for b in row], ["👍 gemerkt", "👎"])
+        self.assertEqual([b["text"] for b in row], ["👍 würde hingehen ✓", "👎 nicht meins"])
         self.assertEqual(self.conn.execute("SELECT vote FROM votes").fetchone()[0], 1)
+
+    def test_t44_why_not_is_stored(self):
+        from bot import main as bot
+
+        fid = self.ids["Permanently Shadowed"]
+        keyboard = [vote_buttons(fid)]
+        for data in (f"vp-{fid}", f"wT{fid}"):
+            query = {"id": "q", "from": {"id": 1}, "data": data,
+                     "message": {"message_id": 5, "chat": {"id": 1}, "reply_markup": {"inline_keyboard": keyboard}}}
+            with mock.patch.object(bot, "api") as api:
+                bot.handle_callback(self.conn, query)
+            keyboard = api.call_args.args[1]["reply_markup"]["inline_keyboard"]
+        self.assertEqual(self.conn.execute("SELECT vote, reason FROM votes").fetchone(), (-1, "termin"))
+        self.assertEqual(keyboard[-1][2]["text"], "Termin/Preis ✓")
 
 
     def test_t39_the_vote_keeps_what_was_seen_at_push_time(self):

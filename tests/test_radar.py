@@ -35,8 +35,8 @@ class CardTest(unittest.TestCase):
         self.assertIn("HOKETUS 2", text)
         self.assertNotIn("KOMFORTRAUSCHEN", text)
         self.assertIn("nah an: Harsh Noise (0.41 von 0.50)", text)
-        self.assertEqual([b["text"] for b in keyboard[0]], ["👍", "👎", "weiter ›"])
-        self.assertEqual(len(keyboard), 1)
+        self.assertEqual([b["text"] for row in keyboard for b in row], ["👍 würde hingehen", "👎 nicht meins", "weiter ›"])
+        self.assertEqual(len(keyboard), 2)  # T44: the labelled votes, then weiter
 
     def test_after_the_last_card_and_empty(self):
         self.assertEqual(card(self.rows, 2, TH), (DONE_TEXT, []))
@@ -44,12 +44,16 @@ class CardTest(unittest.TestCase):
 
     def test_buttons_parse_back(self):
         _text, keyboard = card(self.rows, 1, TH)
-        up, down, skip = (b["callback_data"] for b in keyboard[0])
-        self.assertEqual(parse_press(up), (1, 1, 8, None))  # sent before T40: no radar number
-        self.assertEqual(parse_press(down), (-1, 1, 8, None))
-        self.assertEqual(parse_press(skip), (0, 1, None, None))
+        up, down, skip = (b["callback_data"] for row in keyboard for b in row)
+        self.assertEqual(parse_press(up), (1, 1, 8, None, None))  # sent before T40: no radar number
+        self.assertEqual(parse_press(down), (-1, 1, 8, None, None))
+        self.assertEqual(parse_press(skip), (0, 1, None, None, None))
         _text, keyboard = card(self.rows, 1, TH, radar_id=42)
-        self.assertEqual([parse_press(b["callback_data"]) for b in keyboard[0]], [(1, 1, 8, 42), (-1, 1, 8, 42), (0, 1, None, 42)])
+        self.assertEqual(
+            [parse_press(b["callback_data"]) for row in keyboard for b in row],
+            [(1, 1, 8, 42, None), (-1, 1, 8, 42, None), (0, 1, None, 42, None)],
+        )
+        self.assertEqual(parse_press("rF42.1:8"), (0, 1, 8, 42, "format"))  # T44: why 👎
         for data in (None, "", "r", "r+", "r+1", "r+a:1", "r>x", "vp+1", "rx1", "r+x.1:8", "r>4.", "r+.1:8"):
             self.assertIsNone(parse_press(data), data)
 
@@ -207,8 +211,23 @@ class RadarDbTest(unittest.TestCase):
         self.assertIn("middle", calls["editMessageText"]["text"])
         seen = self.conn.execute("SELECT seen->>'question', seen->'p' FROM votes").fetchone()
         self.assertEqual(seen, ("synth_industrial", 0.66))  # the answers on the card, not the reset ones
-        nxt = calls["editMessageText"]["reply_markup"]["inline_keyboard"][0][2]["callback_data"]
+        nxt = calls["editMessageText"]["reply_markup"]["inline_keyboard"][1][0]["callback_data"]
         self.assertIn("far", self.press_through_bot(nxt)["editMessageText"]["text"])
+
+
+    def test_t44_thumbs_down_asks_why_on_the_same_card_then_goes_on(self):
+        self.add("closest", {"never": 0.1, "synth_industrial": 0.66})
+        self.add("middle", {"never": 0.1, "harsh_noise": 0.4})
+        fid = self.ids["closest"]
+        calls = self.press_through_bot(f"r-0:{fid}")
+        edit = calls["editMessageText"]
+        self.assertIn("Radar 1/2", edit["text"])
+        self.assertIn("Was hat nicht gepasst?", edit["text"])
+        reasons = edit["reply_markup"]["inline_keyboard"][0]
+        self.assertEqual([b["text"] for b in reasons], ["Musik", "Format/Jam", "Termin/Preis"])
+        calls = self.press_through_bot(reasons[0]["callback_data"])
+        self.assertIn("Radar 2/2", calls["editMessageText"]["text"])
+        self.assertEqual(self.conn.execute("SELECT vote, reason FROM votes").fetchone(), (-1, "musik"))
 
 
 if __name__ == "__main__":
