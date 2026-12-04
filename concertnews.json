@@ -1,107 +1,5 @@
 [
  {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "A Novel of Anomaly",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-a-novel-of-anomaly-nica-jazz-club",
-  "venue": "Nica Jazz Club"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "ANCHORS & HEARTS",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-anchors-hearts-logo",
-  "venue": "Logo"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "Berq - Tour 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-berq-tour-2026-sporthalle-hamburg",
-  "venue": "Sporthalle Hamburg"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "Charlotte Kudella - VIELZULANGGEWARTETTOUR",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-charlotte-kudella-vielzulanggewartettour-hebeb-hne",
-  "venue": "Hebebühne"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "COILGUNS + Support",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-coilguns-support-hafenklang",
-  "venue": "Hafenklang"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "Enno Bunger",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-enno-bunger-deutsches-schauspielhaus",
-  "venue": "Deutsches Schauspielhaus"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "Eric Cohen",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-eric-cohen-knust",
-  "venue": "Knust"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "Fäaschtbänkler",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-f-aschtb-nkler-grosse-freiheit-36",
-  "venue": "Grosse Freiheit 36"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "Hæresis, Tristsi, Dystyches (Boot & Verderben III)",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-h-resis-tristsi-dystyches-boot-verderben-iii-ms-stubnitz",
-  "venue": "MS Stubnitz"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "Haresis, Tristis, Dystyches - Boot & Verderben III",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-haresis-tristis-dystyches-boot-verderben-iii-ms-stubnitz",
-  "venue": "MS Stubnitz"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "LOVESICK",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-lovesick-nochtspeicher",
-  "venue": "Nochtspeicher"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "Monsters of Liedermaching",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-monsters-of-liedermaching-markthalle",
-  "venue": "Markthalle"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "Revival Tour mit Chuck Ragan, Frank Turner",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-revival-tour-mit-chuck-ragan-frank-turner-docks",
-  "venue": "Docks"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "Rising Insane - Deathrace Tour 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-rising-insane-deathrace-tour-2026-betty",
-  "venue": "BETTY"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "Rooler",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-rooler-docks",
-  "venue": "Docks"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "Skaramanga",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-skaramanga-lola-kulturzentrum",
-  "venue": "Lola Kulturzentrum"
- },
- {
-  "starts_at": "2026-12-04T00:00:00+01:00",
-  "title": "TOXPACK",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-04-toxpack-bahnhof-pauli",
-  "venue": "Bahnhof Pauli"
- },
- {
   "starts_at": "2026-12-05T00:00:00+01:00",
   "title": "A Night for George Harrison - Stefanie Hempel",
   "url": "https://www.concert-news.de/konzertkalender/#2026-12-05-a-night-for-george-harrison-stefanie-hempel-fabrik",
@@ -2431,6 +2329,12 @@
  },
  {
   "starts_at": "2027-02-09T00:00:00+01:00",
+  "title": "Ecco2k",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-02-09-ecco2k-mojo-club",
+  "venue": "Mojo Club"
+ },
+ {
+  "starts_at": "2027-02-09T00:00:00+01:00",
   "title": "HENGE",
   "url": "https://www.concert-news.de/konzertkalender/#2027-02-09-henge-knust",
   "venue": "Knust"
@@ -2734,6 +2638,12 @@
   "title": "The Silos",
   "url": "https://www.concert-news.de/konzertkalender/#2027-02-15-the-silos-music-star",
   "venue": "Music Star"
+ },
+ {
+  "starts_at": "2027-02-15T00:00:00+01:00",
+  "title": "Ugly",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-02-15-ugly-aalhaus",
+  "venue": "Aalhaus"
  },
  {
   "starts_at": "2027-02-16T00:00:00+01:00",
@@ -3820,6 +3730,12 @@
   "title": "Cosima Kiby",
   "url": "https://www.concert-news.de/konzertkalender/#2027-03-11-cosima-kiby-hebeb-hne",
   "venue": "Hebebühne"
+ },
+ {
+  "starts_at": "2027-03-11T00:00:00+01:00",
+  "title": "Doodseskader",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-03-11-doodseskader-betty",
+  "venue": "BETTY"
  },
  {
   "starts_at": "2027-03-11T00:00:00+01:00",
@@ -5814,6 +5730,12 @@
   "venue": "Nochtspeicher"
  },
  {
+  "starts_at": "2027-05-09T00:00:00+02:00",
+  "title": "Paul Smith",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-05-09-paul-smith-molotow",
+  "venue": "Molotow"
+ },
+ {
   "starts_at": "2027-05-10T00:00:00+02:00",
   "title": "Danny Bryant Bigband",
   "url": "https://www.concert-news.de/konzertkalender/#2027-05-10-danny-bryant-bigband-nica-jazz-club",
@@ -6046,6 +5968,12 @@
   "title": "Tonbandgerät - 20 Jahre Tonbandgerät",
   "url": "https://www.concert-news.de/konzertkalender/#2027-05-21-tonbandger-t-20-jahre-tonbandger-t-grosse-freiheit-36",
   "venue": "Grosse Freiheit 36"
+ },
+ {
+  "starts_at": "2027-05-21T00:00:00+02:00",
+  "title": "Tyga",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-05-21-tyga-sporthalle-hamburg",
+  "venue": "Sporthalle Hamburg"
  },
  {
   "starts_at": "2027-05-22T00:00:00+02:00",
@@ -6316,6 +6244,12 @@
   "title": "The Smashing Pumpkins",
   "url": "https://www.concert-news.de/konzertkalender/#2027-06-12-the-smashing-pumpkins-barclays-arena",
   "venue": "Barclays Arena"
+ },
+ {
+  "starts_at": "2027-06-13T00:00:00+02:00",
+  "title": "Lütt im Park",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-06-13-l-tt-im-park-stadtpark",
+  "venue": "Stadtpark"
  },
  {
   "starts_at": "2027-06-14T00:00:00+02:00",
