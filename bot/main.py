@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import db
-from bot import dna, push, radar, taste_view
+from bot import dna, proposals, push, radar, taste_view
 from bot.events import BERLIN, digest_days, digest_title, event_line, today_in_hamburg, window
 from worker.taste import wants_push
 
@@ -184,7 +184,7 @@ def send_new(conn, now=None, started_at=None):
         " AND m.starts_at >= now() - interval '6 hours' ORDER BY m.starts_at, m.venue",
         (days,),
     ).fetchall()
-    thresholds = push.taste_thresholds()
+    thresholds = push.current_thresholds(conn)
     rows = [event[:5] for event in events if wants_push(event[5], event[6], thresholds)]
     run_id = db.start_run(conn, SERVICE)
     if not rows:  # SPEC 2 v6 T29: a day without matches — the bot stays silent
@@ -276,6 +276,14 @@ def handle_callback(conn, query):
     """A 👍 / 👎 button: store the vote, mark the pressed button, a short confirmation."""
     data, message = query.get("data"), query.get("message") or {}
     chat_id = (message.get("chat") or {}).get("id") or query["from"]["id"]
+    decided = proposals.press(conn, data)  # SPEC 2 part 6 T50 / T51: [übernehmen] [nein]
+    if decided:
+        toast, note = decided
+        api("answerCallbackQuery", {"callback_query_id": query["id"], "text": toast})
+        if note and message.get("message_id"):
+            api("editMessageText", {"chat_id": chat_id, "message_id": message["message_id"], "parse_mode": "HTML",
+                                    "text": html.escape(message.get("text") or "Vorschlag") + f"\n\n{note}"})
+        return
     confirmed = dna.press(conn, chat_id, data) or taste_view.press(conn, data)  # T46 DNA, T47 ✕ in /taste
     if confirmed:
         toast, text, keyboard = confirmed
@@ -374,6 +382,12 @@ def send_forever():
                 dna.ask_new(conn, say_with_buttons)  # SPEC 2 part 6 T46
         except Exception as error:
             db.log(SERVICE, f"ДНК не показана: {error}")
+        try:
+            with db.connect() as conn:
+                proposals.send_new(conn, say_with_buttons)  # SPEC 2 part 6 T50 / T51
+                proposals.notify(conn, say_with_buttons)
+        except Exception as error:
+            db.log(SERVICE, f"предложения не прошли: {error}")
         time.sleep(SEND_EVERY_SECONDS)
 
 

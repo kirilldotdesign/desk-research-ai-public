@@ -16,6 +16,7 @@ import urllib.error
 import urllib.request
 
 import db
+from worker import changes
 from worker.taste import load, norm_artist
 
 SERVICE = "worker"
@@ -41,8 +42,12 @@ def questions(taste):
         }
         for group, styles in taste["never"].items()
     }
+    examples = taste.get("examples") or {}  # SPEC 2 part 6 T50: words Kirill confirmed with 3+ 👍
     for name, text in taste["questions"].items():
-        out[name] = {"type": "noul", "instructions": " ".join(text.split())}
+        instructions = " ".join(text.split())
+        if examples.get(name):
+            instructions += " For example: " + ", ".join(examples[name]) + "."
+        out[name] = {"type": "noul", "instructions": instructions}
     return out
 
 
@@ -117,11 +122,12 @@ class Jev:
             (waiting, BATCH),
         ).fetchall()
         asked, cost = 0, 0.0
+        qs = questions(changes.effective(conn, self.taste))  # T50: applied changes count from the next question on
         for finding_id, venue, title, artists, event_type, summary, text, extra in rows:
             if clock() - self.failed.get(finding_id, float("-inf")) < RETRY_SECONDS:
                 continue
             try:
-                answers, price = ask(key, event_state(venue, title, artists, event_type, summary, text, extra), self.questions)
+                answers, price = ask(key, event_state(venue, title, artists, event_type, summary, text, extra), qs)
             except Stop as error:
                 self.paused_until = clock() + PAUSE_SECONDS
                 db.log(SERVICE, f"Jev остановлен на час: {error}")

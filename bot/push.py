@@ -35,6 +35,13 @@ def taste_thresholds():
     return taste()["thresholds"]
 
 
+def current_thresholds(conn):
+    """SPEC 2 part 6 T50 / T51: taste.yaml with the changes Kirill accepted and the check let through."""
+    from worker import changes
+
+    return changes.thresholds(conn, taste_thresholds())
+
+
 def vote_buttons(finding_id, channel="p", prefix=""):
     """One keyboard row: [👍 würde hingehen] [👎 nicht meins]. callback_data 'v' + channel + sign + id, e.g. 'vp+123'."""
     return [
@@ -134,7 +141,7 @@ def candidates(conn, thresholds):
 
 def push_new(conn, send, thresholds=None):
     """Send every new match to every subscriber, once. send(chat_id, text, keyboard). Returns pushes made."""
-    thresholds = thresholds or taste_thresholds()
+    thresholds = thresholds or current_thresholds(conn)
     subscribers = [row[0] for row in conn.execute("SELECT chat_id FROM subscribers")]
     if not subscribers:
         return 0
@@ -160,7 +167,7 @@ def store_vote(conn, finding_id, chat_id, channel, vote, shown=None, thresholds=
     if shown is None:
         row = conn.execute("SELECT coalesce(push_jev, jev) FROM findings WHERE id = %s", (finding_id,)).fetchone()
         shown = row[0] if row else None
-    snapshot = seen(shown, thresholds or taste_thresholds())
+    snapshot = seen(shown, thresholds or current_thresholds(conn))
     conn.execute(
         """INSERT INTO votes (finding_id, chat_id, channel, vote, seen) VALUES (%s, %s, %s, %s, %s::jsonb)
            ON CONFLICT (finding_id, chat_id, channel)

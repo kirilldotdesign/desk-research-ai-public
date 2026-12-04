@@ -182,3 +182,19 @@ CREATE TABLE IF NOT EXISTS taste_muted (
     term      TEXT PRIMARY KEY,
     muted_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- SPEC 2 part 6 T50 / T51: changes to the taste Kirill accepts with one tap, checked on the labelled events first
+CREATE TABLE IF NOT EXISTS taste_changes (
+    id           SERIAL PRIMARY KEY,
+    kind         TEXT NOT NULL,           -- examples | stop_words | threshold
+    question     TEXT NOT NULL,
+    words        TEXT[] NOT NULL DEFAULT '{}',
+    value        REAL,                    -- threshold: the new value
+    reason       TEXT,                    -- why it is proposed, shown to Kirill
+    status       TEXT NOT NULL,           -- proposed | accepted | applied | failed | declined
+    result       JSONB,                   -- the check: go / caught / no / false / passed
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    sent_at      TIMESTAMPTZ,
+    decided_at   TIMESTAMPTZ,
+    applied_at   TIMESTAMPTZ,
+    notified_at  TIMESTAMPTZ
+);

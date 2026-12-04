@@ -11,7 +11,7 @@ import time
 import urllib.request
 
 import db
-from worker import dna
+from worker import changes, dna
 from worker.enrich import enrich
 from worker.jev import Jev
 
@@ -133,6 +133,14 @@ def retry_failed(conn):
         )
 
 
+def check_changes(conn):
+    key = os.environ.get("OPENROUTER_API_KEY")
+    if not key or not changes.rows(conn, "accepted"):
+        return
+    applied, failed, cost = changes.process_accepted(conn, key)
+    db.log(SERVICE, f"изменения вкуса: применено {applied}, не прошло проверку {failed}, ${cost:.4f}")
+
+
 def reconnect():
     """SPEC 2 part 5 T42: no database (restart, network) -> None and a line in the log, the loop goes on."""
     try:
@@ -157,6 +165,7 @@ def cycle(conn, jev, last_retry, clock=time.monotonic):
         jev.process(conn)
         enrich(conn)  # SPEC 2 part 4: suspects read whole, Jev asks again in the next cycle
         dna.process(conn)  # SPEC 2 part 6 T45: the taste DNA of new votes
+        check_changes(conn)  # SPEC 2 part 6 T50 / T51: accepted changes, checked before they count
     except Exception as error:  # noqa: BLE001
         db.log(SERVICE, f"упал: {error}")
         conn = reconnect()

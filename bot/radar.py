@@ -166,7 +166,7 @@ def press(conn, chat_id, data, sent_at, thresholds=None):
     if not parsed:
         return None
     vote, index, fid, radar_id, reason = parsed
-    thresholds = thresholds or push.taste_thresholds()
+    thresholds = thresholds or push.current_thresholds(conn)
     rows = frozen(conn, radar_id) if radar_id else pick(conn, thresholds, sent_at)
     if vote:
         shown = next((jev for row_fid, *_rest, jev in rows if row_fid == fid), None)
@@ -192,7 +192,7 @@ def sent_at(message):
 
 def send_radar(conn, send, chat_ids, thresholds=None, now=None):
     """Send card 1 to the given chats. send(chat_id, text, keyboard). Returns how many events the radar has."""
-    thresholds = thresholds or push.taste_thresholds()
+    thresholds = thresholds or push.current_thresholds(conn)
     rows = pick(conn, thresholds, now)
     radar_id = freeze(conn, rows) if rows else None
     text, keyboard = card(rows, 0, thresholds, radar_id, learn.event_matches(conn, [row[0] for row in rows]))
