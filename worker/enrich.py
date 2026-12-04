@@ -14,10 +14,10 @@ import time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 
 import db
-from collector.venues import music_links
+from collector.venues import BERLIN, music_links
 from worker.taste import load, near, norm_artist, stopped
 
 SERVICE = "worker"
@@ -26,6 +26,10 @@ NEAR = 0.5
 SHORT = 300
 PAGE_CHARS = 1500  # T35: like the description Jev already gets
 BLOCK_CHARS = 40  # shorter blocks are menus, buttons, dates
+PAGE_MIN = 150  # T35b: less is a title line (oh schon hell pages): nothing new, Jev is not asked again
+MONTHS = ["januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november",
+          "dezember"]
+DATES = re.compile(r"\b(\d{1,2})\.\s?(?:(\d{1,2})\.|(" + "|".join(MONTHS) + r"))", re.IGNORECASE)
 BATCH = 3  # events per worker cycle: the loop also writes summaries
 ACTS = 3  # T36: SoundCloud / Bandcamp profiles per event
 BIO_CHARS = 400
@@ -45,18 +49,22 @@ def suspect(jev, text, venue, taste):
 
 
 def suspects(conn, taste=None, now=None, limit=None):
-    """Rows (finding id, url, venue, links from the source) to read whole, the soonest first."""
+    """Rows (finding id, url, venue, links from the source, starts_at) to read whole, the soonest first."""
     taste = taste or load()
     now = now or datetime.now(timezone.utc)
     rows = conn.execute(
-        """SELECT f.id, m.url, coalesce(m.venue, f.entity), m.links, f.jev, m.text
+        """SELECT f.id, m.url, coalesce(m.venue, f.entity), m.links, m.starts_at, f.jev, m.text
            FROM findings f JOIN materials m ON m.id = f.material_id
            WHERE f.jev IS NOT NULL AND f.enriched_at IS NULL AND f.taste_pushed_at IS NULL
              AND m.starts_at >= %s AND m.starts_at < %s
            ORDER BY m.starts_at""",
         (now, now + timedelta(days=DAYS)),
     ).fetchall()
-    out = [(fid, url, venue, links or []) for fid, url, venue, links, jev, text in rows if suspect(jev, text, venue, taste)]
+    out = [
+        (fid, url, venue, links or [], starts_at)
+        for fid, url, venue, links, starts_at, jev, text in rows
+        if suspect(jev, text, venue, taste)
+    ]
     return out[:limit] if limit else out
 
 
@@ -70,9 +78,17 @@ FRAME = {"html", "body", "main", "article"}  # a "cookie" class here must not hi
 
 
 class _Text(HTMLParser):
-    def __init__(self):
+    """anchor: read only the element with this id (T35b: Cascadas, Südpol link #event_4302 in their list page)."""
+
+    def __init__(self, anchor=None):
         super().__init__(convert_charrefs=True)
         self.stack, self.hidden, self.blocks, self.current, self.hrefs = [], 0, [], [], []
+        self.anchor, self.inside = anchor, None if anchor else 0  # inside: stack depth of the anchor element
+        # the next element of the same kind (article-2546 after article-2998) ends it too: Cascadas does not close it
+        self.kind = re.match(r"\D*", anchor or "").group()
+
+    def _reading(self):
+        return not self.hidden and self.inside is not None
 
     def _flush(self):
         text = " ".join(" ".join(self.current).split())
@@ -85,7 +101,14 @@ class _Text(HTMLParser):
             self._flush()
         if tag in VOID:
             return
-        if not self.hidden:  # T36: links of the content, not of the venue's menu and footer
+        element_id = dict(attrs).get("id") or ""
+        if self.anchor and self.inside is None and element_id == self.anchor:
+            self.inside = len(self.stack)
+        elif self.anchor and self.inside not in (None, -1) and self.kind and element_id != self.anchor \
+                and element_id.startswith(self.kind) and element_id[len(self.kind):][:1].isdigit():
+            self._flush()
+            self.inside = -1
+        if self._reading():  # T36: links of the content, not of the venue's menu and footer
             self.hrefs += [v for k, v in attrs if k in ("href", "src") and v]
         marker = " ".join(v or "" for k, v in attrs if k in ("class", "id")).lower()
         hide = tag in SKIP or (tag not in FRAME and ("cookie" in marker or "consent" in marker))
@@ -100,29 +123,53 @@ class _Text(HTMLParser):
         while self.stack:
             open_tag, hide = self.stack.pop()
             self.hidden -= hide
+            if self.anchor and self.inside == len(self.stack):
+                self._flush()
+                self.inside = -1  # the anchor element is over: nothing after it
             if open_tag == tag:
                 break
 
     def handle_data(self, data):
-        if not self.hidden:
+        if self._reading() and self.inside != -1:
             self.current.append(data)
 
 
-def read_page(page, limit=PAGE_CHARS):
+def shouting(block):
+    """T35b: a short line in capitals is a title of another event (Uebel's "more events"), not a description."""
+    letters = [c for c in block if c.isalpha()]
+    return len(block) < 100 and len(letters) >= 10 and sum(c.isupper() for c in letters) >= 0.8 * len(letters)
+
+
+def other_day(block, day):
+    """T35b: the block names a date, and not the event's — another event of the same page (Uebel, Edelfettwerk)."""
+    if day is None:
+        return False
+    dates = set()
+    for d, m, name in DATES.findall(block):
+        month = int(m) if m else MONTHS.index(name.lower()) + 1
+        if 1 <= int(d) <= 31 and 1 <= month <= 12:
+            dates.add((int(d), month))
+    return bool(dates) and (day.day, day.month) not in dates
+
+
+def read_page(page, limit=PAGE_CHARS, anchor=None, day=None):
     """(visible text, music links) of an event page. Text: blocks of BLOCK_CHARS+ characters, without menus,
-    scripts, cookie banners. Links: SoundCloud / Bandcamp in the content, as hrefs, players or plain text."""
-    parser = _Text()
+    scripts, cookie banners, blocks about another day, short lines in capitals; under PAGE_MIN in all -> ''.
+    anchor: only that element.
+    Links: SoundCloud / Bandcamp in the content, as hrefs, players or plain text."""
+    parser = _Text(anchor)
     parser.feed(page or "")
     parser._flush()
     blocks = []
     for block in parser.blocks:
-        if len(block) >= BLOCK_CHARS and block not in blocks:
+        if len(block) >= BLOCK_CHARS and block not in blocks and not other_day(block, day) and not shouting(block):
             blocks.append(block)
-    return "\n".join(blocks)[:limit], music_links(" ".join(parser.hrefs + blocks))
+    text = "\n".join(blocks)[:limit]
+    return (text if len(text) >= PAGE_MIN else ""), music_links(" ".join(parser.hrefs + blocks))
 
 
-def page_text(page, limit=PAGE_CHARS):
-    return read_page(page, limit)[0]
+def page_text(page, limit=PAGE_CHARS, anchor=None, day=None):
+    return read_page(page, limit, anchor, day)[0]
 
 
 # ---------- T36: what the acts' own pages say ----------
@@ -141,7 +188,9 @@ def soundcloud(page):
             user = next((x.get("data") or {} for x in json.loads(hydration.group(1)) if x.get("hydratable") == "user"), {})
         except ValueError:
             user = {}
-    genres = Counter(g.strip() for g in re.findall(r'itemprop="genre" content="([^"]*)"', page or "") if g.strip())
+    genres = Counter(
+        htmllib.unescape(g).strip() for g in re.findall(r'itemprop="genre" content="([^"]*)"', page or "") if g.strip()
+    )
     bio = _one_line(user.get("description"))
     if not genres and not bio:
         return None
@@ -184,12 +233,13 @@ def profile(link, get):
     return soundcloud(page) if "soundcloud.com" in link else bandcamp(page, link, get)
 
 
-def read_whole(url, get, links=()):
+def read_whole(url, get, links=(), starts_at=None):
     """What the second step found about one event, as text for Jev ('' = nothing):
     the acts' lines first (short, the genres), then the event page."""
     text, found = "", []
+    day = starts_at.astimezone(BERLIN).date() if starts_at else None
     try:
-        text, found = read_page(get(url))
+        text, found = read_page(get(url), anchor=urlsplit(url).fragment or None, day=day)
     except Exception as error:  # noqa: BLE001 — the page does not come: the event keeps what it had
         db.log(SERVICE, f"вторая ступень: страница {url} не пришла: {error}")
     acts = list(dict.fromkeys(list(links) + found))[:ACTS]
@@ -204,8 +254,8 @@ def enrich(conn, get=None, taste=None, now=None, limit=BATCH):
 
     rows = suspects(conn, taste, now, limit)
     found = 0
-    for finding_id, url, _venue, links in rows:
-        extra = read_whole(url, get or fetch, links)
+    for finding_id, url, _venue, links, starts_at in rows:
+        extra = read_whole(url, get or fetch, links, starts_at)
         if extra:
             # T37: Jev is asked again with what was found; push and radar wait for the new answer
             conn.execute(

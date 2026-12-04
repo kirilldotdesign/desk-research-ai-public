@@ -3,7 +3,7 @@
 import json
 import os
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from unittest import mock
@@ -76,10 +76,41 @@ class PageTextTest(unittest.TestCase):
             "<div class='cookie-banner'><p>Wir verwenden Cookies, um dir das beste Erlebnis zu bieten</p></div>"
             "<script>var x = 'a very long script line that is not text at all';</script>"
             "<p>kurz</p><p>Harsh noise wall from Osaka, three hours without a break.</p></span></b>"
-            "<p>Harsh noise wall from Osaka, three hours without a break.</p></body></html>"
+            "<p>Harsh noise wall from Osaka, three hours without a break.</p>"
+            "<p>Bring earplugs: the wall is loud, the room is small, the bar is open until the very last noise stops.</p>"
+            "</body></html>"
         )
-        self.assertEqual(page_text(html), "Harsh noise wall from Osaka, three hours without a break.")
+        self.assertEqual(
+            page_text(html),
+            "Harsh noise wall from Osaka, three hours without a break.\n"
+            "Bring earplugs: the wall is loud, the room is small, the bar is open until the very last noise stops.",
+        )
         self.assertEqual(page_text(""), "")
+
+    def test_a_title_line_alone_is_nothing_new(self):
+        """T35b: an oh schon hell page is a title line for search engines; Jev already has the title."""
+        self.assertEqual(page_text(page("event_ohschonhell.html"), day=date(2026, 12, 4)), "")
+
+    def test_an_anchor_into_the_list_page_reads_only_that_event(self):
+        """T35b: Cascadas links #article-2998 on its whole programme, and does not close the element."""
+        text = page_text(page("event_cascadas_list.html"), anchor="article-2998", day=date(2026, 12, 4))
+        self.assertIn("Mit den Knallern der New Wave, NDW und Italo Disco", text)
+        self.assertNotIn("Les Beats", text)
+        self.assertNotIn("JUNGBRUNNEN", text)
+        self.assertEqual(page_text("<div id='event_1'><p>" + "x " * 100 + "</p></div>", anchor="event_9"), "")
+
+    def test_other_events_on_the_page_are_left_out(self):
+        """T35b: Uebel lists more events in capitals, other pages under their dates."""
+        self.assertEqual(page_text(page("event_uebel.html"), day=date(2026, 12, 4)), "")
+        html = "<p>" + "Heute: Krautrock mit langen Jams und Orgel, die ganze Nacht im kleinen Saal. " * 2 + "</p>"
+        html += "<p>Stellwerk Hamburg – 12.12.2026 – Basswerk Beatgruft mit vielen DJs</p>"
+        html += "<p>Frau Holle – 12. Dezember – ZN SOUNDS Birthday Bash with friends</p>"
+        html += "<p>Am 04.12. ab 21 Uhr, Einlass 20:30, Eintritt frei, Spende erwünscht</p>"
+        text = page_text(html, day=date(2026, 12, 4))
+        self.assertIn("Krautrock", text)
+        self.assertIn("Am 04.12. ab 21 Uhr", text)
+        self.assertNotIn("Basswerk", text)
+        self.assertNotIn("ZN SOUNDS", text)
 
     def test_jev_gets_the_page_after_the_list_line(self):
         state = event_state("Knust", "Nichtseattle", None, "Konzert", "Live", "Liedermacherin", "Folk- wie Indierock")
@@ -136,6 +167,8 @@ class ActsTest(unittest.TestCase):
         self.assertTrue(line.startswith("SoundCloud RVDS*: Electro/Ambient ×8, Techno, Ambient · "), line)
         self.assertIn("resident DJ at the Golden Pudel Club", line)
         self.assertIsNone(soundcloud("<html>Not found</html>"))
+        amp = soundcloud('<meta itemprop="genre" content="Breaks &amp; Bass"><meta itemprop="genre" content="Breaks &amp; Bass">')
+        self.assertEqual(amp, "SoundCloud ?: Breaks & Bass ×2")
 
     def test_bandcamp_bio_and_the_first_albums_tags(self, _log, sleep):
         line = bandcamp(page("bandcamp_teratoma.html"), TERATOMA, get)
@@ -185,7 +218,7 @@ class EnrichDbTest(unittest.TestCase):
     def titles(self, **kw):
         from worker.enrich import suspects
 
-        return [url.rsplit("/", 1)[1] for _fid, url, _venue, _links in suspects(self.conn, TASTE, self.now, **kw)]
+        return [row[1].rsplit("/", 1)[1] for row in suspects(self.conn, TASTE, self.now, **kw)]
 
     def test_who_is_read_whole(self):
         self.add("close", dict(CALM, harsh_noise=0.3))
