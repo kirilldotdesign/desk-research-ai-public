@@ -112,13 +112,9 @@ def press(conn, chat_id, data, sent_at, thresholds=None):
     if not parsed:
         return None
     vote, index, fid = parsed
-    if vote:
-        conn.execute(
-            """INSERT INTO votes (finding_id, chat_id, channel, vote) VALUES (%s, %s, 'radar', %s)
-               ON CONFLICT (finding_id, chat_id, channel) DO UPDATE SET vote = EXCLUDED.vote, voted_at = now()""",
-            (fid, chat_id, vote),
-        )
     thresholds = thresholds or push.taste_thresholds()
+    if vote:
+        push.store_vote(conn, fid, chat_id, "radar", vote, thresholds=thresholds)
     text, keyboard = card(pick(conn, thresholds, sent_at), index + 1, thresholds)
     return vote, text, keyboard
 

@@ -47,6 +47,18 @@ def near(jev, thresholds):
     return max((jev.get(q, 0.0) / t for q, t in thresholds.items() if not is_stop(q) and t > 0), default=0.0)
 
 
+def seen(jev, thresholds):
+    """SPEC 2 part 5 T39: what a vote refers to — Jev's answers and the yes question closest to its threshold
+    (the one that fired for a push): {"jev", "question", "p", "t"}. None without answers."""
+    if not jev:
+        return None
+    yes = [(q, t) for q, t in thresholds.items() if not is_stop(q) and t > 0]
+    if not yes:
+        return {"jev": jev}
+    question, t = max(yes, key=lambda item: jev.get(item[0], 0.0) / item[1])
+    return {"jev": jev, "question": question, "p": jev.get(question, 0.0), "t": t}
+
+
 def wants_push(jev, taste_artist, thresholds):
     """SPEC 2 v5: an act from DADA DANCE always; otherwise one yes question at or above its
     threshold and every stop question below its own. Not asked yet -> no push."""

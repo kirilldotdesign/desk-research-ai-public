@@ -145,3 +145,7 @@ ALTER TABLE findings ADD COLUMN IF NOT EXISTS enriched_at TIMESTAMPTZ;
 ALTER TABLE findings ADD COLUMN IF NOT EXISTS extra TEXT;
 -- SPEC 2 part 4 T36: SoundCloud / Bandcamp of the acts, where the source links them (oh schon hell lineup)
 ALTER TABLE materials ADD COLUMN IF NOT EXISTS links TEXT[];
+-- SPEC 2 part 5 T39: what Kirill saw when he voted: Jev's answers and the closest question {jev, question, p, t}
+ALTER TABLE votes ADD COLUMN IF NOT EXISTS seen JSONB;
+-- SPEC 2 part 5 T39: Jev's answers at the moment of the push (they can change later: second step, merge)
+ALTER TABLE findings ADD COLUMN IF NOT EXISTS push_jev JSONB;

@@ -6,12 +6,13 @@ The votes only pile up here: the thresholds stay in taste.yaml (learning is the 
 """
 
 import html
+import json
 import urllib.error
 from functools import lru_cache
 
 import db
 from bot.events import event_line
-from worker.taste import load, wants_push
+from worker.taste import load, seen, wants_push
 
 SERVICE = "bot"
 TITLE = "Neu nach deinem Geschmack"
@@ -85,10 +86,25 @@ def push_new(conn, send, thresholds=None):
                 send(chat_id, text, [vote_buttons(finding_id)])
             except urllib.error.HTTPError as error:
                 db.log(SERVICE, f"пуш по вкусу, чат {chat_id}: не доставлено, ответ {error.code}")
-        conn.execute("UPDATE findings SET taste_pushed_at = now() WHERE id = %s", (finding_id,))
+        conn.execute("UPDATE findings SET taste_pushed_at = now(), push_jev = jev WHERE id = %s", (finding_id,))
         db.log(SERVICE, f"пуш по вкусу: {title}")
         pushed += 1
     return pushed
+
+
+def store_vote(conn, finding_id, chat_id, channel, vote, shown=None, thresholds=None):
+    """SPEC 2 part 5 T39: the vote with what Kirill saw (shown: Jev's answers on the card / in the push;
+    default: the answers at push time, else the current ones). Pressing again changes the vote, not the snapshot."""
+    if shown is None:
+        row = conn.execute("SELECT coalesce(push_jev, jev) FROM findings WHERE id = %s", (finding_id,)).fetchone()
+        shown = row[0] if row else None
+    snapshot = seen(shown, thresholds or taste_thresholds())
+    conn.execute(
+        """INSERT INTO votes (finding_id, chat_id, channel, vote, seen) VALUES (%s, %s, %s, %s, %s::jsonb)
+           ON CONFLICT (finding_id, chat_id, channel)
+           DO UPDATE SET vote = EXCLUDED.vote, voted_at = now(), seen = coalesce(votes.seen, EXCLUDED.seen)""",
+        (finding_id, chat_id, channel, vote, None if snapshot is None else json.dumps(snapshot)),
+    )
 
 
 def record_vote(conn, chat_id, data):
@@ -97,9 +113,5 @@ def record_vote(conn, chat_id, data):
     if not parsed:
         return None
     channel, vote, finding_id = parsed
-    conn.execute(
-        """INSERT INTO votes (finding_id, chat_id, channel, vote) VALUES (%s, %s, %s, %s)
-           ON CONFLICT (finding_id, chat_id, channel) DO UPDATE SET vote = EXCLUDED.vote, voted_at = now()""",
-        (finding_id, chat_id, channel, vote),
-    )
+    store_vote(conn, finding_id, chat_id, channel, vote)
     return parsed

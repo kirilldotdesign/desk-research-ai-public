@@ -170,8 +170,8 @@ class RadarDbTest(unittest.TestCase):
         self.assertEqual(edit["message_id"], 5)
         self.assertIn("Radar 2/2", edit["text"])
         self.assertIn("middle", edit["text"])
-        votes = self.conn.execute("SELECT finding_id, channel, vote FROM votes").fetchall()
-        self.assertEqual(votes, [(fid, "radar", 1)])
+        votes = self.conn.execute("SELECT finding_id, channel, vote, seen->>'question' FROM votes").fetchall()
+        self.assertEqual(votes, [(fid, "radar", 1, "synth_industrial")])  # T39: what the card showed
 
     def test_skip_stores_nothing_and_the_end_has_no_buttons(self):
         self.add("closest", {"never": 0.1, "synth_industrial": 0.66})

@@ -117,5 +117,19 @@ class PushDbTest(unittest.TestCase):
         self.assertEqual(self.conn.execute("SELECT vote FROM votes").fetchone()[0], 1)
 
 
+    def test_t39_the_vote_keeps_what_was_seen_at_push_time(self):
+        """SPEC 2 part 5 T39: the answers change after the push (second step); the vote refers to the pushed ones."""
+        push_new(self.conn, lambda *a: None, TH)
+        fid = self.ids["Permanently Shadowed"]
+        self.conn.execute("UPDATE findings SET jev = '{\"never\": 0.8, \"harsh_noise\": 0.1}' WHERE id = %s", (fid,))
+        record_vote(self.conn, 1, f"vp+{fid}")
+        record_vote(self.conn, 1, f"vp-{fid}")  # changed mind: the vote changes, the snapshot stays
+        vote, seen = self.conn.execute("SELECT vote, seen FROM votes").fetchone()
+        self.assertEqual(vote, -1)
+        self.assertEqual(seen["question"], "harsh_noise")
+        self.assertEqual((seen["p"], seen["t"]), (0.93, TH["harsh_noise"]))
+        self.assertEqual(seen["jev"]["never"], 0.1)
+
+
 if __name__ == "__main__":
     unittest.main()
