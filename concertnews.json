@@ -1,47 +1,5 @@
 [
  {
-  "starts_at": "2026-12-07T00:00:00+01:00",
-  "title": "Fjarill - Stralande Juletid",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-07-fjarill-stralande-juletid-st-pauli-theater",
-  "venue": "St. Pauli Theater"
- },
- {
-  "starts_at": "2026-12-07T00:00:00+01:00",
-  "title": "Geoff Tate - Operation: Mindcrime - Final Chapter",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-07-geoff-tate-operation-mindcrime-final-chapter-fabrik",
-  "venue": "Fabrik"
- },
- {
-  "starts_at": "2026-12-07T00:00:00+01:00",
-  "title": "JAS - So Schön Verloren Tour 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-07-jas-so-sch-n-verloren-tour-2026-gruenspan",
-  "venue": "Gruenspan"
- },
- {
-  "starts_at": "2026-12-07T00:00:00+01:00",
-  "title": "Pe Werner",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-07-pe-werner-schmidt-theater",
-  "venue": "Schmidt Theater"
- },
- {
-  "starts_at": "2026-12-07T00:00:00+01:00",
-  "title": "REMEDY",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-07-remedy-logo",
-  "venue": "Logo"
- },
- {
-  "starts_at": "2026-12-07T00:00:00+01:00",
-  "title": "Tom Gaebel & His Orchestra - A Swinging Christmas 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-07-tom-gaebel-his-orchestra-a-swinging-christmas-2026-laeiszhalle",
-  "venue": "Laeiszhalle"
- },
- {
-  "starts_at": "2026-12-07T00:00:00+01:00",
-  "title": "viko & penglord - Aquarium on tour 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-07-viko-penglord-aquarium-on-tour-2026-mojo-club",
-  "venue": "Mojo Club"
- },
- {
   "starts_at": "2026-12-08T00:00:00+01:00",
   "title": "Afrob & Ferris MC - Reimemonster Tour 2026",
   "url": "https://www.concert-news.de/konzertkalender/#2026-12-08-afrob-ferris-mc-reimemonster-tour-2026-grosse-freiheit-36",
@@ -496,12 +454,6 @@
   "title": "German Gents",
   "url": "https://www.concert-news.de/konzertkalender/#2026-12-14-german-gents-elbphilharmonie",
   "venue": "Elbphilharmonie"
- },
- {
-  "starts_at": "2026-12-14T00:00:00+01:00",
-  "title": "Goldroger",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-14-goldroger-uebel-gef-hrlich",
-  "venue": "Uebel & Gefährlich"
  },
  {
   "starts_at": "2026-12-14T00:00:00+01:00",
@@ -4093,6 +4045,12 @@
  },
  {
   "starts_at": "2027-03-23T00:00:00+01:00",
+  "title": "Goldroger",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-03-23-goldroger-uebel-gef-hrlich",
+  "venue": "Uebel & Gefährlich"
+ },
+ {
+  "starts_at": "2027-03-23T00:00:00+01:00",
   "title": "Iluka - The Wings Tour",
   "url": "https://www.concert-news.de/konzertkalender/#2027-03-23-iluka-the-wings-tour-betty",
   "venue": "BETTY"
@@ -5689,6 +5647,12 @@
  },
  {
   "starts_at": "2027-05-16T00:00:00+02:00",
+  "title": "Manifest",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-05-16-manifest-barclays-arena",
+  "venue": "Barclays Arena"
+ },
+ {
+  "starts_at": "2027-05-16T00:00:00+02:00",
   "title": "Mike + The Mechanics",
   "url": "https://www.concert-news.de/konzertkalender/#2027-05-16-mike-the-mechanics-cch",
   "venue": "CCH"
@@ -6394,6 +6358,12 @@
   "title": "Reeperbahn Festival",
   "url": "https://www.concert-news.de/konzertkalender/#2027-09-17-reeperbahn-festival-diverse-spielst-tten",
   "venue": "Diverse Spielstätten"
+ },
+ {
+  "starts_at": "2027-09-18T00:00:00+02:00",
+  "title": "Dennis & Jesko Band",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-09-18-dennis-jesko-band-stadtpark",
+  "venue": "Stadtpark"
  },
  {
   "starts_at": "2027-09-18T00:00:00+02:00",
@@ -7108,6 +7078,12 @@
   "title": "Die Fantastischen Vier - Der letzte Bus - FINAL SHOWS",
   "url": "https://www.concert-news.de/konzertkalender/#2028-06-23-die-fantastischen-vier-der-letzte-bus-final-shows-volksparkstadion",
   "venue": "Volksparkstadion"
+ },
+ {
+  "starts_at": "2028-10-15T00:00:00+02:00",
+  "title": "Kasalla",
+  "url": "https://www.concert-news.de/konzertkalender/#2028-10-15-kasalla-grosse-freiheit-36",
+  "venue": "Grosse Freiheit 36"
  },
  {
   "starts_at": "2028-11-11T00:00:00+01:00",
