@@ -1,71 +1,5 @@
 [
  {
-  "starts_at": "2026-12-08T00:00:00+01:00",
-  "title": "Afrob & Ferris MC - Reimemonster Tour 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-08-afrob-ferris-mc-reimemonster-tour-2026-grosse-freiheit-36",
-  "venue": "Grosse Freiheit 36"
- },
- {
-  "starts_at": "2026-12-08T00:00:00+01:00",
-  "title": "Anna Depenbusch - Solo für Hamburg",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-08-anna-depenbusch-solo-f-r-hamburg-laeiszhalle",
-  "venue": "Laeiszhalle"
- },
- {
-  "starts_at": "2026-12-08T00:00:00+01:00",
-  "title": "Dillon",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-08-dillon-mojo-club",
-  "venue": "Mojo Club"
- },
- {
-  "starts_at": "2026-12-08T00:00:00+01:00",
-  "title": "Gisbert zu Knyphausen",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-08-gisbert-zu-knyphausen-knust",
-  "venue": "Knust"
- },
- {
-  "starts_at": "2026-12-08T00:00:00+01:00",
-  "title": "Henriette Eilertsen Trio",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-08-henriette-eilertsen-trio-aalhaus",
-  "venue": "Aalhaus"
- },
- {
-  "starts_at": "2026-12-08T00:00:00+01:00",
-  "title": "Kontravoid (us), Spike Hellis (us)",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-08-kontravoid-us-spike-hellis-us-ms-stubnitz",
-  "venue": "MS Stubnitz"
- },
- {
-  "starts_at": "2026-12-08T00:00:00+01:00",
-  "title": "Michy Reincke & Die Band",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-08-michy-reincke-die-band-schmidts-tivoli",
-  "venue": "Schmidts Tivoli"
- },
- {
-  "starts_at": "2026-12-08T00:00:00+01:00",
-  "title": "Moncrieff",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-08-moncrieff-kent-club",
-  "venue": "KENT Club"
- },
- {
-  "starts_at": "2026-12-08T00:00:00+01:00",
-  "title": "Psychologie to go",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-08-psychologie-to-go-markthalle",
-  "venue": "Markthalle"
- },
- {
-  "starts_at": "2026-12-08T00:00:00+01:00",
-  "title": "UNTER SCHOCK",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-08-unter-schock-logo",
-  "venue": "Logo"
- },
- {
-  "starts_at": "2026-12-08T00:00:00+01:00",
-  "title": "Voilà / Austin Giorgio & NOT A TOY",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-08-voil-austin-giorgio-not-a-toy-fabrik",
-  "venue": "Fabrik"
- },
- {
   "starts_at": "2026-12-09T00:00:00+01:00",
   "title": "HoneyMic: Erotik Slam",
   "url": "https://www.concert-news.de/konzertkalender/#2026-12-09-honeymic-erotik-slam-markthalle",
@@ -2968,6 +2902,12 @@
   "title": "PeelingFlesh",
   "url": "https://www.concert-news.de/konzertkalender/#2027-02-27-peelingflesh-kent-club",
   "venue": "KENT Club"
+ },
+ {
+  "starts_at": "2027-02-27T00:00:00+01:00",
+  "title": "PISS",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-02-27-piss-uebel-gef-hrlich",
+  "venue": "Uebel & Gefährlich"
  },
  {
   "starts_at": "2027-02-28T00:00:00+01:00",
@@ -6073,6 +6013,12 @@
  },
  {
   "starts_at": "2027-07-02T00:00:00+02:00",
+  "title": "Pet Shop Boys",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-07-02-pet-shop-boys-barclays-arena",
+  "venue": "Barclays Arena"
+ },
+ {
+  "starts_at": "2027-07-02T00:00:00+02:00",
   "title": "The Hooters - Every Ticket Tells A Story",
   "url": "https://www.concert-news.de/konzertkalender/#2027-07-02-the-hooters-every-ticket-tells-a-story-laeiszhalle",
   "venue": "Laeiszhalle"
@@ -6190,6 +6136,12 @@
   "title": "FRONTM3N - One For All - Tour 2027",
   "url": "https://www.concert-news.de/konzertkalender/#2027-08-17-frontm3n-one-for-all-tour-2027-schmidts-tivoli",
   "venue": "Schmidts Tivoli"
+ },
+ {
+  "starts_at": "2027-08-17T00:00:00+02:00",
+  "title": "Katseye",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-08-17-katseye-trabrennbahn-open-air",
+  "venue": "Trabrennbahn Open Air"
  },
  {
   "starts_at": "2027-08-18T00:00:00+02:00",
