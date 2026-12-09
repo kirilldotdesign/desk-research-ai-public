@@ -1,41 +1,5 @@
 [
  {
-  "starts_at": "2026-12-09T00:00:00+01:00",
-  "title": "HoneyMic: Erotik Slam",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-09-honeymic-erotik-slam-markthalle",
-  "venue": "Markthalle"
- },
- {
-  "starts_at": "2026-12-09T00:00:00+01:00",
-  "title": "J. Bernardt",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-09-j-bernardt-knust",
-  "venue": "Knust"
- },
- {
-  "starts_at": "2026-12-09T00:00:00+01:00",
-  "title": "Jane Monheit",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-09-jane-monheit-nica-jazz-club",
-  "venue": "Nica Jazz Club"
- },
- {
-  "starts_at": "2026-12-09T00:00:00+01:00",
-  "title": "NIMO - Home Sweet Home Arena Tour 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-09-nimo-home-sweet-home-arena-tour-2026-barclays-arena",
-  "venue": "Barclays Arena"
- },
- {
-  "starts_at": "2026-12-09T00:00:00+01:00",
-  "title": "Paris Paloma - The Fatal Flaw Tour",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-09-paris-paloma-the-fatal-flaw-tour-grosse-freiheit-36",
-  "venue": "Grosse Freiheit 36"
- },
- {
-  "starts_at": "2026-12-09T00:00:00+01:00",
-  "title": "Sa-Roc - European Tour 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-09-sa-roc-european-tour-2026-hebeb-hne",
-  "venue": "Hebebühne"
- },
- {
   "starts_at": "2026-12-10T00:00:00+01:00",
   "title": "Angela Aux",
   "url": "https://www.concert-news.de/konzertkalender/#2026-12-10-angela-aux-aalhaus",
@@ -2959,6 +2923,12 @@
  },
  {
   "starts_at": "2027-03-01T00:00:00+01:00",
+  "title": "Saint Etienne",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-03-01-saint-etienne-mojo-club",
+  "venue": "Mojo Club"
+ },
+ {
+  "starts_at": "2027-03-01T00:00:00+01:00",
   "title": "The Magic of Hans Zimmer - The Concert",
   "url": "https://www.concert-news.de/konzertkalender/#2027-03-01-the-magic-of-hans-zimmer-the-concert-laeiszhalle",
   "venue": "Laeiszhalle"
@@ -2974,6 +2944,12 @@
   "title": "Anna Grey - Ohne Moral Tour 2027",
   "url": "https://www.concert-news.de/konzertkalender/#2027-03-02-anna-grey-ohne-moral-tour-2027-grosse-freiheit-36",
   "venue": "Grosse Freiheit 36"
+ },
+ {
+  "starts_at": "2027-03-02T00:00:00+01:00",
+  "title": "Elisa",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-03-02-elisa-uebel-gef-hrlich",
+  "venue": "Uebel & Gefährlich"
  },
  {
   "starts_at": "2027-03-02T00:00:00+01:00",
@@ -4189,8 +4165,8 @@
  },
  {
   "starts_at": "2027-04-01T00:00:00+02:00",
-  "title": "Buffalo Traffic Jam (verlegt)",
-  "url": "https://www.concert-news.de/konzertkalender/#2027-04-01-buffalo-traffic-jam-verlegt-grosse-freiheit-36",
+  "title": "Buffalo Traffic Jam",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-04-01-buffalo-traffic-jam-grosse-freiheit-36",
   "venue": "Grosse Freiheit 36"
  },
  {
@@ -4699,6 +4675,12 @@
  },
  {
   "starts_at": "2027-04-15T00:00:00+02:00",
+  "title": "Jungle by Night",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-04-15-jungle-by-night-molotow",
+  "venue": "Molotow"
+ },
+ {
+  "starts_at": "2027-04-15T00:00:00+02:00",
   "title": "Kack & Sachgeschichten",
   "url": "https://www.concert-news.de/konzertkalender/#2027-04-15-kack-sachgeschichten-markthalle",
   "venue": "Markthalle"
@@ -4888,6 +4870,12 @@
   "title": "Lone Assembly",
   "url": "https://www.concert-news.de/konzertkalender/#2027-04-20-lone-assembly-ms-stubnitz",
   "venue": "MS Stubnitz"
+ },
+ {
+  "starts_at": "2027-04-20T00:00:00+02:00",
+  "title": "Luna Kills",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-04-20-luna-kills-uebel-gef-hrlich",
+  "venue": "Uebel & Gefährlich"
  },
  {
   "starts_at": "2027-04-21T00:00:00+02:00",
@@ -5323,6 +5311,12 @@
  },
  {
   "starts_at": "2027-05-05T00:00:00+02:00",
+  "title": "Christone \"Kingfish\" Ingram",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-05-05-christone-kingfish-ingram-fabrik",
+  "venue": "Fabrik"
+ },
+ {
+  "starts_at": "2027-05-05T00:00:00+02:00",
   "title": "Die Ärzte",
   "url": "https://www.concert-news.de/konzertkalender/#2027-05-05-die-rzte-barclays-arena",
   "venue": "Barclays Arena"
@@ -5674,6 +5668,12 @@
   "title": "Greg Howe",
   "url": "https://www.concert-news.de/konzertkalender/#2027-05-21-greg-howe-nica-jazz-club",
   "venue": "Nica Jazz Club"
+ },
+ {
+  "starts_at": "2027-05-21T00:00:00+02:00",
+  "title": "Palila",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-05-21-palila-music-star",
+  "venue": "Music Star"
  },
  {
   "starts_at": "2027-05-21T00:00:00+02:00",
@@ -6655,6 +6655,12 @@
  },
  {
   "starts_at": "2027-10-24T00:00:00+02:00",
+  "title": "Jan Garbarek Group",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-10-24-jan-garbarek-group-elbphilharmonie",
+  "venue": "Elbphilharmonie"
+ },
+ {
+  "starts_at": "2027-10-24T00:00:00+02:00",
   "title": "Nena",
   "url": "https://www.concert-news.de/konzertkalender/#2027-10-24-nena-barclays-arena",
   "venue": "Barclays Arena"
@@ -6940,6 +6946,12 @@
   "title": "ENKAY",
   "url": "https://www.concert-news.de/konzertkalender/#2027-12-17-enkay-fabrik",
   "venue": "Fabrik"
+ },
+ {
+  "starts_at": "2027-12-18T00:00:00+01:00",
+  "title": "DORO PESCH & BEYOND THE BLACK",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-12-18-doro-pesch-beyond-the-black-sporthalle-hamburg",
+  "venue": "Sporthalle Hamburg"
  },
  {
   "starts_at": "2027-12-19T00:00:00+01:00",
