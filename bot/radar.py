@@ -1,4 +1,4 @@
-"""SPEC 2 v6 T27 / T27b: radar — once a week (and on /radar) the 10 events of the next 7 days that were
+"""SPEC 2 v6 T27 / T27b: radar — on /radar the 10 events of the next 7 days that were
 not pushed but came closest to a threshold, shown card by card in one message:
 "Radar 3/10", the event, why it came close, and [👍] [👎] [weiter ›]. A press stores the vote
 (channel "radar") and turns the same message to the next card; after the last one: "Radar durch".
@@ -11,6 +11,9 @@ A 👍 here means "this should have been pushed": the only way to see what the p
 SPEC 2 part 5 T40: the list is frozen when the radar is sent (radar_cards, with Jev's answers as shown);
 the buttons carry the radar's number and walk that list, so no card is skipped when an event is asked again.
 Buttons of radars sent before T40 (no number) recompute the list as of the message's time, as before.
+
+SPEC 2 part 9 T56: every day from 10:00 Hamburg, once, a daily radar of 5 cards — only events not shown in an
+earlier radar and not voted on, and not further than FLOOR below a threshold; none left: one line, not silence.
 """
 
 import html
@@ -26,8 +29,10 @@ from worker.taste import evidence, is_stop, stop_max, wants_push
 
 SERVICE = "bot"
 SIZE = 10
+DAILY_SIZE = 5  # SPEC 2 part 9 T56
 DAYS = 7
-WEEKDAY, HOUR = 0, 10  # Monday 10:00 Hamburg (SPEC 2 v6, open question 3)
+HOUR = 10  # every day from 10:00 Hamburg (T56; before: Monday 10:00)
+FLOOR = 0.25  # T56: the daily radar leaves out events more than this below every yes threshold
 BOOST = 0.05  # SPEC 2 part 6 T49: a DNA word with 2+ 👍 lifts the event in the radar (once, not per word)
 RADAR_NEVER = 0.40  # SPEC 2 part 3 T30: stricter than the push threshold — a near miss must not smell of the stop list
 LABELS = {
@@ -37,8 +42,9 @@ LABELS = {
     "roots_reggae": "Roots Reggae",
     "vintage_dj": "Vintage-DJ",
 }
-DONE_TEXT = "<b>Radar durch.</b>\n\nDanke! Deine 👍 / 👎 sind gespeichert. Nächster Radar am Montag, sofort: /radar"
+DONE_TEXT = "<b>Radar durch.</b>\n\nDanke! Deine 👍 / 👎 sind gespeichert. Nächster Radar morgen, sofort: /radar"
 EMPTY_TEXT = "<b>Radar</b>\n\nDiese Woche nichts knapp daneben."
+DAILY_EMPTY_TEXT = "<b>Radar</b>\n\nHeute nichts knapp daneben."
 
 
 def reason(jev, thresholds):
@@ -53,9 +59,24 @@ def closeness(jev, thresholds):
     return p / t
 
 
-def pick(conn, thresholds, now=None):
-    """Rows (finding id, starts_at, venue, title, summary, url, jev), the closest first, at most SIZE."""
+def above_floor(jev, thresholds):
+    """T56: some yes question no further than FLOOR below its threshold."""
+    return any(jev.get(q, 0.0) >= t - FLOOR for q, t in thresholds.items() if not is_stop(q))
+
+
+def shown_or_voted(conn):
+    """T56: finding ids already in a radar or with a vote — the daily radar does not bring them again."""
+    rows = conn.execute(
+        "SELECT finding_id FROM radar_cards WHERE finding_id IS NOT NULL UNION SELECT finding_id FROM votes"
+    ).fetchall()
+    return {row[0] for row in rows}
+
+
+def pick(conn, thresholds, now=None, size=SIZE, fresh=False):
+    """Rows (finding id, starts_at, venue, title, summary, url, jev), the closest first, at most size.
+    fresh (the daily radar, T56): nothing shown or voted before, nothing below FLOOR."""
     now = now or datetime.now(BERLIN)
+    skip = shown_or_voted(conn) if fresh else set()
     rows = conn.execute(
         """SELECT f.id, f.jev, f.taste_artist, m.starts_at, coalesce(m.venue, f.entity), m.title, f.summary, m.url,
                   concat_ws(E'\n', m.title, m.text, f.extra), m.text, f.extra
@@ -70,11 +91,13 @@ def pick(conn, thresholds, now=None):
          starts_at, (fid, starts_at, venue, title, summary, url, jev))
         for fid, jev, artist, starts_at, venue, title, summary, url, text, own, extra in rows
         if stop_max(jev, thresholds) < RADAR_NEVER
+        and fid not in skip
+        and (not fresh or above_floor(jev, thresholds))
         # a push goes out with evidence; a match without evidence comes here (SPEC 2 part 8 T55)
         and not (wants_push(jev, artist, thresholds) and evidence(jev, artist, thresholds, title, own, extra))
     ]
     scored.sort(key=lambda item: (-item[0], item[1]))
-    return [row for _, _, row in scored[:SIZE]]
+    return [row for _, _, row in scored[:size]]
 
 
 def card(rows, index, thresholds, radar_id=None, dna=None):
@@ -198,12 +221,14 @@ def sent_at(message):
     return datetime.fromtimestamp(date, timezone.utc) if date else None
 
 
-def send_radar(conn, send, chat_ids, thresholds=None, now=None):
+def send_radar(conn, send, chat_ids, thresholds=None, now=None, size=SIZE, fresh=False):
     """Send card 1 to the given chats. send(chat_id, text, keyboard). Returns how many events the radar has."""
     thresholds = thresholds or push.current_thresholds(conn)
-    rows = pick(conn, thresholds, now)
+    rows = pick(conn, thresholds, now, size, fresh)
     radar_id = freeze(conn, rows) if rows else None
     text, keyboard = card(rows, 0, thresholds, radar_id, learn.event_matches(conn, [row[0] for row in rows]))
+    if not rows and fresh:  # T56: a day without near misses says so — silence looks like a breakdown
+        text = DAILY_EMPTY_TEXT
     for chat_id in chat_ids:
         try:
             send(chat_id, text, keyboard)
@@ -212,10 +237,10 @@ def send_radar(conn, send, chat_ids, thresholds=None, now=None):
     return len(rows)
 
 
-def send_weekly(conn, send, thresholds=None, now=None):
-    """Monday from 10:00 Hamburg, once: the radar to every subscriber, noted in runs."""
+def send_daily(conn, send, thresholds=None, now=None):
+    """SPEC 2 part 9 T56: every day from 10:00 Hamburg, once: 5 fresh cards to every subscriber, noted in runs."""
     now = (now or datetime.now(BERLIN)).astimezone(BERLIN)
-    if now.weekday() != WEEKDAY or now.hour < HOUR:
+    if now.hour < HOUR:
         return False
     note = f"радар за {now:%Y-%m-%d}"
     if conn.execute(
@@ -226,6 +251,6 @@ def send_weekly(conn, send, thresholds=None, now=None):
     if not subscribers:
         return False
     run_id = db.start_run(conn, SERVICE)
-    listed = send_radar(conn, send, subscribers, thresholds, now)
+    listed = send_radar(conn, send, subscribers, thresholds, now, DAILY_SIZE, fresh=True)
     db.finish_run(conn, SERVICE, run_id, listed, f"{note}: {listed} событий, {len(subscribers)} подписчиков")
     return True

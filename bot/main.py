@@ -5,7 +5,7 @@
   (SPEC 2 v6 T29; a day without matches: silence) and marks findings.sent_at;
 - answers /start and /status;
 - pushes "Neu nach deinem Geschmack" with 👍 / 👎 and stores the votes (SPEC 2 v6, bot/push.py);
-- Monday 10:00 and on /radar: the radar, events just below the threshold (SPEC 2 v6 T27, bot/radar.py);
+- every day 10:00 (5 fresh cards, SPEC 2 part 9 T56) and on /radar: the radar, events just below the threshold (bot/radar.py);
 - serves the Mini App page on PORT, the bot opens it inside Telegram.
 """
 
@@ -397,7 +397,7 @@ def send_forever():
             db.log(SERVICE, f"пуш по вкусу не прошёл: {error}")
         try:
             with db.connect() as conn:
-                radar.send_weekly(conn, say_with_buttons)
+                radar.send_daily(conn, say_with_buttons)
         except Exception as error:
             db.log(SERVICE, f"радар не прошёл: {error}")
         try:

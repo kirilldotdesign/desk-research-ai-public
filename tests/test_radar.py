@@ -130,18 +130,50 @@ class RadarDbTest(unittest.TestCase):
         self.assertEqual(len(titles), 10)
         self.assertEqual(titles[0], "e14")
 
-    def test_weekly_once_on_monday_from_ten(self):
-        from bot.radar import send_weekly
+    def test_t56_daily_once_a_day_from_ten_five_cards(self):
+        from bot.radar import send_daily
 
-        self.add("closest", {"never": 0.1, "synth_industrial": 0.66})
-        monday = datetime(2026, 12, 7, 10, 5, tzinfo=BERLIN)
+        for n in range(7):
+            self.add(f"e{n}", {"never": 0.1, "harsh_noise": 0.3 + 0.01 * n})
+        day = datetime(2026, 12, 9, 10, 5, tzinfo=BERLIN)
         sent = []
         send = lambda c, t, k: sent.append((c, t, k))  # noqa: E731
-        self.assertFalse(send_weekly(self.conn, send, TH, monday.replace(hour=9)))
-        self.assertFalse(send_weekly(self.conn, send, TH, monday + timedelta(days=1)))
-        self.assertTrue(send_weekly(self.conn, send, TH, monday))
-        self.assertFalse(send_weekly(self.conn, send, TH, monday + timedelta(hours=2)))
+        self.assertFalse(send_daily(self.conn, send, TH, day.replace(hour=9)))
+        self.assertTrue(send_daily(self.conn, send, TH, day))
+        self.assertFalse(send_daily(self.conn, send, TH, day + timedelta(hours=2)))  # once a day
         self.assertEqual(len(sent), 1)
+        self.assertIn("Radar 1/5", sent[0][1])
+        self.assertIn("e6", sent[0][1])
+
+    def test_t56_shown_yesterday_or_voted_does_not_come_again(self):
+        from bot.radar import send_daily
+
+        for n in range(7):
+            self.add(f"e{n}", {"never": 0.1, "harsh_noise": 0.3 + 0.01 * n})
+        self.add("voted", {"never": 0.1, "harsh_noise": 0.49})
+        self.conn.execute(
+            "INSERT INTO votes (finding_id, chat_id, channel, vote) VALUES (%s, 1, 'push', -1)", (self.ids["voted"],)
+        )
+        day = datetime(2026, 12, 9, 10, 5, tzinfo=BERLIN)
+        send = lambda c, t, k: None  # noqa: E731
+        self.assertTrue(send_daily(self.conn, send, TH, day))
+        first = {r[0] for r in self.conn.execute("SELECT finding_id FROM radar_cards").fetchall()}
+        self.assertNotIn(self.ids["voted"], first)
+        self.assertTrue(send_daily(self.conn, send, TH, day + timedelta(days=1)))
+        second = self.conn.execute(
+            "SELECT finding_id FROM radar_cards WHERE radar_id = (SELECT max(radar_id) FROM radar_cards)"
+        ).fetchall()
+        self.assertEqual({r[0] for r in second}, {self.ids["e0"], self.ids["e1"]})  # the two left, no repeats
+
+    def test_t56_nothing_left_one_line_and_floor(self):
+        from bot.radar import DAILY_EMPTY_TEXT, send_daily
+
+        self.add("too far", {"never": 0.1, "harsh_noise": 0.2})  # 0.30 below 0.50: under the floor
+        sent = []
+        send = lambda c, t, k: sent.append(t)  # noqa: E731
+        self.assertTrue(send_daily(self.conn, send, TH, datetime(2026, 12, 9, 11, 0, tzinfo=BERLIN)))
+        self.assertEqual(sent, [DAILY_EMPTY_TEXT])
+        self.assertIn("too far", self.titles())  # /radar still shows the full picture
 
     def press_through_bot(self, data, message_id=5):
         from bot import main as bot
