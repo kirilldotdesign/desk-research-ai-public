@@ -144,8 +144,9 @@ class LearnDbTest(unittest.TestCase):
 
         th = {"never_electronic": 0.65, "harsh_noise": 0.5, "pure_regional": 0.4}
         calm = {"never_electronic": 0.1}
-        a = self.event("Krautrock", "Orgel und lange Jams", dict(calm, harsh_noise=0.40))  # 0.80
-        b = self.event("Oud Abend", "Oud und Gesang", dict(calm, pure_regional=0.31))  # 0.775
+        info = " Live im Saal, die Band spielt ihr neues Album." * 4  # T57: the radar needs evidence (>= 150)
+        a = self.event("Krautrock", "Orgel und lange Jams" + info, dict(calm, harsh_noise=0.40))  # 0.80
+        b = self.event("Oud Abend", "Oud und Gesang" + info, dict(calm, pure_regional=0.31))  # 0.775
         now = datetime.now(timezone.utc)
         self.dna("Soundpresse", 1, ["Oud"])
         self.assertEqual([r[0] for r in pick(self.conn, th, now)], [a, b])  # one 👍: no lift yet

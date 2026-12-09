@@ -5,7 +5,7 @@ not pushed but came closest to a threshold, shown card by card in one message:
 
 Closeness = max over the yes questions of (Jev's probability / that question's threshold).
 An event with any stop question >= RADAR_NEVER ("probably not for you", SPEC 2 part 3 T30/T32) and anything
-already pushed stay out.
+already pushed stay out. T57: so do events Jev knew nothing about (no evidence, worker/taste.evidence).
 A 👍 here means "this should have been pushed": the only way to see what the push misses.
 
 SPEC 2 part 5 T40: the list is frozen when the radar is sent (radar_cards, with Jev's answers as shown);
@@ -93,8 +93,9 @@ def pick(conn, thresholds, now=None, size=SIZE, fresh=False):
         if stop_max(jev, thresholds) < RADAR_NEVER
         and fid not in skip
         and (not fresh or above_floor(jev, thresholds))
-        # a push goes out with evidence; a match without evidence comes here (SPEC 2 part 8 T55)
-        and not (wants_push(jev, artist, thresholds) and evidence(jev, artist, thresholds, title, own, extra))
+        # SPEC 2 part 9 T57: only with evidence (as a push, T55); a match with evidence is a push, not a card
+        and evidence(jev, artist, thresholds, title, own, extra)
+        and not wants_push(jev, artist, thresholds)
     ]
     scored.sort(key=lambda item: (-item[0], item[1]))
     return [row for _, _, row in scored[:size]]
@@ -117,11 +118,7 @@ def card(rows, index, thresholds, radar_id=None, dna=None):
     ]
     if summary and summary.strip().lower() != title.strip().lower():
         lines.append(html.escape(summary))
-    label = html.escape(LABELS.get(question, question))
-    if p >= t:  # above the threshold yet not pushed: no evidence (T55)
-        lines += ["", f"wenig Info — Jev rät: {label} ({p:.2f} von {t:.2f})"]
-    else:
-        lines += ["", f"nah an: {label} ({p:.2f} von {t:.2f})"]
+    lines += ["", f"nah an: {html.escape(LABELS.get(question, question))} ({p:.2f} von {t:.2f})"]
     if dna and dna.get(fid):
         lines.append(f"<i>{html.escape(learn.dna_line(dna[fid]))}</i>")
     at = f"{radar_id}.{index}" if radar_id else f"{index}"

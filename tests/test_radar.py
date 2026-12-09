@@ -78,11 +78,13 @@ class RadarDbTest(unittest.TestCase):
         self.log.stop()
         self.conn.close()
 
-    def add(self, title, jev, starts=None, artist=False, pushed=False):
+    INFO = "Live im Saal, die Band spielt ihr neues Album. " * 4  # T57: >= 150 characters, evidence for Jev
+
+    def add(self, title, jev, starts=None, artist=False, pushed=False, text=INFO):
         mid = self.conn.execute(
-            "INSERT INTO materials (source_id, url, title, starts_at, venue, status)"
-            " VALUES (%s, %s, %s, %s, 'Knust', 'done') RETURNING id",
-            (self.source, f"https://k/{title}", title, starts or self.soon),
+            "INSERT INTO materials (source_id, url, title, text, starts_at, venue, status)"
+            " VALUES (%s, %s, %s, %s, %s, 'Knust', 'done') RETURNING id",
+            (self.source, f"https://k/{title}", title, text, starts or self.soon),
         ).fetchone()[0]
         self.ids[title] = self.conn.execute(
             "INSERT INTO findings (material_id, summary, model, prompt_version, jev, taste_artist, taste_pushed_at)"
@@ -103,15 +105,12 @@ class RadarDbTest(unittest.TestCase):
         self.add("probably never", {"never": 0.45, "harsh_noise": 0.45})  # T30: below 0.65 but >= 0.40
         self.add("unsure", {"never": 0.35, "harsh_noise": 0.2})  # T30: below 0.40 stays (0.4)
         self.add("pushed", {"never": 0.1, "harsh_noise": 0.45}, pushed=True)
-        self.add("would push", {"never": 0.1, "harsh_noise": 0.6})  # a match, not a near miss
+        self.add("would push", {"never": 0.1, "harsh_noise": 0.6})  # a match with evidence: a push, not a card
         self.add("dada artist", {"never": 0.1, "harsh_noise": 0.45}, artist=True)
         self.add("not asked", None)
         self.add("next week+", {"never": 0.1, "harsh_noise": 0.45}, starts=self.now + timedelta(days=8))
         self.add("past", {"never": 0.1, "harsh_noise": 0.45}, starts=self.now - timedelta(hours=1))
-        # T55: "would push" has only its title -> no push, the radar shows it (first: above the threshold)
-        self.assertEqual(self.titles(), ["would push", "closest", "middle", "unsure", "far"])
-        self.conn.execute("UPDATE materials SET text = %s WHERE title = 'would push'", ("Harsh noise wall. " * 10,))
-        self.assertEqual(self.titles(), ["closest", "middle", "unsure", "far"])  # with evidence it is a push
+        self.assertEqual(self.titles(), ["closest", "middle", "unsure", "far"])
 
     def test_any_stop_group_at_040_keeps_the_event_out(self):
         """SPEC 2 part 3 T32: five stop questions; KOMFORTRAUSCHEN-like (electronic 0.6) is out."""
@@ -265,13 +264,21 @@ class RadarDbTest(unittest.TestCase):
         self.assertEqual(self.conn.execute("SELECT vote, reason FROM votes").fetchone(), (-1, "musik"))
 
 
-    def test_t55_a_title_only_match_is_a_radar_card_marked_wenig_info(self):
-        from bot.radar import card, pick
+    def test_t57_no_info_no_card_neither_push_nor_radar(self):
+        """SPEC 2 part 9 T57: VinylTaxi (title only, above the threshold) and Nihil (title only, near) stay out."""
+        from bot.radar import pick
+        from worker.taste import evidence, wants_push
 
-        self.add("VinylTaxi", {"never": 0.1, "harsh_noise": 0.52})
-        rows = pick(self.conn, TH, self.now)
-        self.assertEqual([r[3] for r in rows], ["VinylTaxi"])
-        self.assertIn("wenig Info — Jev rät: Harsh Noise (0.52 von 0.50)", card(rows, 0, TH)[0])
+        self.add("VinylTaxi", {"never": 0.1, "harsh_noise": 0.52}, text="VinylTaxi")
+        self.add("Nihil", {"never": 0.1, "harsh_noise": 0.45}, text="Nihil")
+        self.add("Opus", {"never": 0.1, "harsh_noise": 0.4})
+        self.assertEqual([r[3] for r in pick(self.conn, TH, self.now)], ["Opus"])
+        jev = {"never": 0.1, "harsh_noise": 0.52}
+        self.assertTrue(wants_push(jev, False, TH) and not evidence(jev, False, TH, "VinylTaxi", "VinylTaxi", None))
+        self.conn.execute(
+            "UPDATE findings SET extra = 'SoundCloud nihil: Noise, Power Electronics' WHERE id = %s", (self.ids["Nihil"],)
+        )
+        self.assertEqual([r[3] for r in pick(self.conn, TH, self.now)], ["Nihil", "Opus"])  # a profile is evidence
 
 
 if __name__ == "__main__":

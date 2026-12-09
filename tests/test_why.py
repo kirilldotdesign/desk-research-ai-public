@@ -94,6 +94,8 @@ class WhyDbTest(unittest.TestCase):
     def test_radar_offers_why_after_a_vote_then_a_reply_field(self):
         from bot import main as bot
 
+        self.conn.execute("UPDATE materials SET text = %s", ("DIY Jamsession, offene Bühne. " * 6,))  # T57: evidence
+
         with mock.patch("bot.push.taste_thresholds", return_value={"never": 0.65, "harsh_noise": 0.95}), \
                 mock.patch.object(bot, "api") as api:
             bot.handle(self.conn, {"chat": {"id": 1, "type": "private"}, "text": "/radar"})
