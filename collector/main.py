@@ -102,6 +102,13 @@ def save(conn, source_id, run_id, event, from_aggregator=False):
     replaced = []
     if duplicates:
         if from_aggregator or any(not from_agg for *_, from_agg in duplicates):
+            if event.get("links"):
+                # SPEC 2 part 9 T58: the row that is kept gets this source's SoundCloud / Bandcamp links
+                # (Golden Pudel Club has none, oh schon hell has the players)
+                conn.execute(
+                    "UPDATE materials SET links = %s WHERE id = ANY(%s) AND (links IS NULL OR links = '{}')",
+                    (event["links"], [duplicate_id for duplicate_id, *_ in duplicates]),
+                )
             return False  # the event is already there (a venue's own row, or another aggregator first)
         # the venue site wins over aggregators: every aggregator row of this event is replaced (after the insert)
         replaced = [duplicate_id for duplicate_id, *_ in duplicates]

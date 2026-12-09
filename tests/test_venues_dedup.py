@@ -122,6 +122,24 @@ class TwoAggregatorsTest(unittest.TestCase):
         self.assertEqual(urls, ["https://www.hafenklang.com/programm?cpnr=1"])
 
 
+    def test_t58_the_venue_row_gets_the_aggregator_links(self):
+        """SPEC 2 part 9 T58, live 09.12: Pudel has "Girls Are The Real Players" without links, oh schon hell has
+        the SoundCloud players; oh schon hell is the duplicate and is dropped — its links go to the Pudel row."""
+        from collector.main import save
+        from collector.venues import at
+
+        kind = lambda k: self.conn.execute("SELECT id FROM sources WHERE kind = %s", (k,)).fetchone()[0]
+        base = {"title": "Girls Are The Real Players w/ 0megavybe, beccs", "text": "", "venue": "Golden Pudel Club",
+                "starts_at": at("2026-12-10", "23:00")}
+        save(self.conn, kind("pudel"), None, dict(base, url="https://pudel.com/1"), False)
+        links = ["https://soundcloud.com/o_0megavybe", "https://soundcloud.com/beccslrj"]
+        self.assertFalse(save(self.conn, kind("ohschonhell"), None, dict(base, url="https://osh/1", links=links), True))
+        rows = self.conn.execute("SELECT url, title, links FROM materials").fetchall()
+        self.assertEqual(rows, [("https://pudel.com/1", base["title"], links)])
+        # links already there are not overwritten
+        save(self.conn, kind("ohschonhell"), None, dict(base, url="https://osh/1", links=["https://soundcloud.com/x"]), True)
+        self.assertEqual(self.conn.execute("SELECT links FROM materials").fetchone()[0], links)
+
     def test_t38_votes_and_push_survive_the_venue_row(self):
         """SPEC 2 part 5 T38: Kirill voted on the oh schon hell row, it was pushed; then Hafenklang's own row came."""
         from collector.main import save
