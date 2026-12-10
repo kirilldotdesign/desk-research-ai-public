@@ -56,6 +56,17 @@ class KampnagelTest(Base, unittest.TestCase):
         self.assertIn("ÜBERJAZZ", titles.upper())
         self.assertNotIn("Nele Neuhaus", titles)  # Krimifestival reading
 
+    def test_t64_klub_katarakt_is_music(self):
+        """SPEC 2 part 11 T64: the page of 10.12 lists "Klub Katarakt 21" (21.–23.01) next to a panel talk."""
+        def teaser(href, topline, title):
+            return (f'<a\nhref="https://kampnagel.de/produktionen/{href}" class="calendar-teaser__link">'
+                    f'<p class="text text--subline calendar-teaser__time" >\n20:00</p>'
+                    f'<h3 class="text text--link " >\n{topline}</h3><h2><span\nclass="text text--subline " >{title}</span></h2></a>')
+        page = ('<div class="calendar-block x"><div class="calendar-block__headline"><h3 class="text text--subline " >\n22.01.27</h3>'
+                + teaser("katarakt", "Klub Katarakt 21", "Klub Katarakt 21: Freitag")
+                + teaser("panel", "Nordwind Festival", "Paneltalk: Fake News") + "</div>")
+        self.assertEqual([e["title"] for e in parse_kampnagel(page)], ["Klub Katarakt 21: Freitag"])
+
 
 class VamhTest(Base, unittest.TestCase):
     parser, file = staticmethod(parse_vamh), "vamh.html"

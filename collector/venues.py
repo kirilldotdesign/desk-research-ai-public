@@ -617,7 +617,8 @@ def parse_markthalle(page):
 
 # ---------- Kampnagel: /kalender day blocks; theatre and dance dominate → keep music only ----------
 
-KAMPNAGEL_MUSIC = re.compile(r"konzert|jazz|party|club|\bdj|band\b|tunes|chor\b|oud|diarfest|rave|orchester", re.I)
+# SPEC 2 part 11 T64: "Klub Katarakt" (experimental music festival, January) has none of the other words
+KAMPNAGEL_MUSIC = re.compile(r"konzert|jazz|party|club|\bdj|band\b|tunes|chor\b|oud|diarfest|rave|orchester|katarakt", re.I)
 KAMPNAGEL_NOT_MUSIC = re.compile(r"krimi|lesung|führung|podcast|vortrag|talk", re.I)
 
 
