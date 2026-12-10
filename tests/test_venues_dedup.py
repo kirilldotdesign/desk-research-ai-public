@@ -140,6 +140,27 @@ class TwoAggregatorsTest(unittest.TestCase):
         save(self.conn, kind("ohschonhell"), None, dict(base, url="https://osh/1", links=["https://soundcloud.com/x"]), True)
         self.assertEqual(self.conn.execute("SELECT links FROM materials").fetchone()[0], links)
 
+    def test_t59b_links_after_the_second_step_read_it_again(self):
+        """Kirill 10.12: «lies noch mal Pudel» — OTAKU was read (Pudel is a deep venue) before the links came."""
+        from collector.main import save
+        from collector.venues import at
+
+        kind = lambda k: self.conn.execute("SELECT id FROM sources WHERE kind = %s", (k,)).fetchone()[0]
+        base = {"title": "OTAKU and Friends w/ riak, Wosto", "text": "", "venue": "Golden Pudel Club",
+                "starts_at": at("2026-12-11", "23:00")}
+        save(self.conn, kind("pudel"), None, dict(base, url="https://pudel.com/2"), False)
+        mid = self.conn.execute("SELECT id FROM materials").fetchone()[0]
+        self.conn.execute(
+            "INSERT INTO findings (material_id, summary, model, prompt_version, enriched_at) VALUES (%s, '', 'm', 'v', now())",
+            (mid,),
+        )
+        save(self.conn, kind("ohschonhell"), None, dict(base, url="https://osh/2", links=["https://soundcloud.com/wosto"]), True)
+        self.assertIsNone(self.conn.execute("SELECT enriched_at FROM findings").fetchone()[0])
+        # read again once: links already there -> nothing changes
+        self.conn.execute("UPDATE findings SET enriched_at = now()")
+        save(self.conn, kind("ohschonhell"), None, dict(base, url="https://osh/2", links=["https://soundcloud.com/wosto"]), True)
+        self.assertIsNotNone(self.conn.execute("SELECT enriched_at FROM findings").fetchone()[0])
+
     def test_t38_votes_and_push_survive_the_venue_row(self):
         """SPEC 2 part 5 T38: Kirill voted on the oh schon hell row, it was pushed; then Hafenklang's own row came."""
         from collector.main import save

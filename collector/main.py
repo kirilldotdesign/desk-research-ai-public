@@ -89,6 +89,12 @@ def carry_over(conn, old_materials, material_id):
     conn.execute("DELETE FROM materials WHERE id = ANY(%s)", (old_materials,))
 
 
+def read_again(conn, material_ids):
+    """SPEC 2 part 9 T59b: links came after the second step had read the event without them — read it again."""
+    if material_ids:
+        conn.execute("UPDATE findings SET enriched_at = NULL WHERE material_id = ANY(%s)", (material_ids,))
+
+
 def save(conn, source_id, run_id, event, from_aggregator=False):
     event = dict(event, venue=canonical_venue(event["venue"]))
     candidates = conn.execute(
@@ -105,10 +111,11 @@ def save(conn, source_id, run_id, event, from_aggregator=False):
             if event.get("links"):
                 # SPEC 2 part 9 T58: the row that is kept gets this source's SoundCloud / Bandcamp links
                 # (Golden Pudel Club has none, oh schon hell has the players)
-                conn.execute(
-                    "UPDATE materials SET links = %s WHERE id = ANY(%s) AND (links IS NULL OR links = '{}')",
+                got = conn.execute(
+                    "UPDATE materials SET links = %s WHERE id = ANY(%s) AND (links IS NULL OR links = '{}') RETURNING id",
                     (event["links"], [duplicate_id for duplicate_id, *_ in duplicates]),
-                )
+                ).fetchall()
+                read_again(conn, [material_id for (material_id,) in got])
             return False  # the event is already there (a venue's own row, or another aggregator first)
         # the venue site wins over aggregators: every aggregator row of this event is replaced (after the insert)
         replaced = [duplicate_id for duplicate_id, *_ in duplicates]
@@ -139,7 +146,10 @@ def save(conn, source_id, run_id, event, from_aggregator=False):
         conn.execute("UPDATE materials SET artists = %s WHERE url = %s AND artists IS NULL", (artists, event["url"]))
     if row is None and links:
         # SPEC 2 part 4 T36: events collected before the links column get them on the next run
-        conn.execute("UPDATE materials SET links = %s WHERE url = %s AND links IS NULL", (links, event["url"]))
+        got = conn.execute(
+            "UPDATE materials SET links = %s WHERE url = %s AND links IS NULL RETURNING id", (links, event["url"])
+        ).fetchall()
+        read_again(conn, [material_id for (material_id,) in got])
     if row is None and not cut(event["text"]):
         # SPEC 2 part 3 T31: a stored cut text gets the whole one, and Jev is asked again about it
         updated = conn.execute(
