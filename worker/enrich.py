@@ -5,6 +5,7 @@ No model here: plain HTTP. Jev is asked again with what was found.
 Suspect (T34): next 14 days, not pushed, no stop question at or above its threshold (clear techno / house /
 hip-hop / mainstream is left alone), and one of: close to a threshold (near >= NEAR, as in the radar), Jev saw
 almost nothing (text shorter than SHORT), or the venue is in taste.yaml deep_venues. Once per event.
+SPEC 2 part 9 T59: an event with a SoundCloud / Bandcamp link is always read (no stop question at its threshold).
 """
 
 import html as htmllib
@@ -43,13 +44,15 @@ def is_deep(venue, deep_venues):
     return bool(name) and any(norm_artist(v) and norm_artist(v) in name for v in deep_venues)
 
 
-def suspect(jev, text, venue, taste, dna_words=None, title=""):
-    """dna_words: liked DNA words (SPEC 2 part 6 T48) — an event naming one (title or text) is read whole too."""
+def suspect(jev, text, venue, taste, dna_words=None, title="", links=None):
+    """dna_words: liked DNA words (SPEC 2 part 6 T48) — an event naming one (title or text) is read whole too.
+    links: the acts' SoundCloud / Bandcamp from the source — then always (T59: opening a profile costs nothing)."""
     thresholds = taste["thresholds"]
     if not jev or stopped(jev, thresholds):
         return False
     return (
-        near(jev, thresholds) >= NEAR
+        bool(links)
+        or near(jev, thresholds) >= NEAR
         or len((text or "").strip()) < SHORT
         or is_deep(venue, taste["deep_venues"])
         or bool(dna_words and learn.matches(f"{title or ''}\n{text or ''}", dna_words, limit=1))
@@ -72,7 +75,7 @@ def suspects(conn, taste=None, now=None, limit=None):
     out = [
         (fid, url, venue, links or [], starts_at)
         for fid, url, venue, links, starts_at, jev, text, title in rows
-        if suspect(jev, text, venue, taste, dna_words, title)
+        if suspect(jev, text, venue, taste, dna_words, title, links)
     ]
     return out[:limit] if limit else out
 

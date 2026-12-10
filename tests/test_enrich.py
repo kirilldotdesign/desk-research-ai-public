@@ -42,6 +42,14 @@ class SuspectTest(unittest.TestCase):
         self.assertFalse(is_deep("Uebel & Gefährlich", TASTE["deep_venues"]))
         self.assertFalse(is_deep("", TASTE["deep_venues"]))
 
+    def test_t59_a_link_is_always_read_unless_a_clear_stop(self):
+        """SPEC 2 part 9 T59, live 09.12: Vibe Tribe Vol. 2 — Jev 0.06, text 563, five SoundCloud links."""
+        jev = dict(CALM, harsh_noise=0.03)  # near 0.06
+        links = ["https://soundcloud.com/astra_luna"]
+        self.assertFalse(suspect(jev, LONG, "Beat Boutique", TASTE))
+        self.assertTrue(suspect(jev, LONG, "Beat Boutique", TASTE, links=links))
+        self.assertFalse(suspect(dict(jev, never_electronic=0.98), LONG, "Beat Boutique", TASTE, links=links))  # Basswerk
+
     def test_not_asked_yet(self):
         self.assertFalse(suspect(None, "", "Knust", TASTE))
         self.assertFalse(suspect({}, "", "Knust", TASTE))
