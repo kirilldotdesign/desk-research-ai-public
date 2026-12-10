@@ -6,6 +6,7 @@
 - answers /start and /status;
 - pushes "Neu nach deinem Geschmack" with 👍 / 👎 and stores the votes (SPEC 2 v6, bot/push.py);
 - every day 10:00 (5 fresh cards, SPEC 2 part 9 T56) and on /radar: the radar, events just below the threshold (bot/radar.py);
+- on the day of a Sameheads act's show, 10:00: "Heute: …" with the reason (SPEC 2 part 10 T62, bot/reminder.py);
 - serves the Mini App page on PORT, the bot opens it inside Telegram.
 """
 
@@ -21,7 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import db
-from bot import dna, proposals, push, radar, taste_view, why
+from bot import dna, proposals, push, radar, reminder, taste_view, why
 from bot.events import BERLIN, digest_days, digest_title, event_line, today_in_hamburg, window
 from worker.taste import evidence, wants_push
 
@@ -400,6 +401,11 @@ def send_forever():
                 radar.send_daily(conn, say_with_buttons)
         except Exception as error:
             db.log(SERVICE, f"радар не прошёл: {error}")
+        try:
+            with db.connect() as conn:
+                reminder.send_today(conn, say_with_buttons)  # SPEC 2 part 10 T62
+        except Exception as error:
+            db.log(SERVICE, f"напоминание не прошло: {error}")
         try:
             with db.connect() as conn:
                 dna.ask_new(conn, say_with_buttons)  # SPEC 2 part 6 T46
