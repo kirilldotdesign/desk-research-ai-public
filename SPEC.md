@@ -381,6 +381,11 @@ DJ Subaru, Shay Saver, Tam Tam). Хочет знать, когда кто-то �
   настройкой в `taste.yaml` (`sameheads_reminder: false`). Тест: в день события — одно напоминание, второй вызов
   в тот же день — ничего; после 👎 — ничего.
 
+- **T61b** (добавлено 10.12 после замера, Kirill: «ja, mach»): у строк Golden Pudel Club нет списка артистов — имена
+  только в названии («OTAKU and Friends w/ riak, MADAMIMADAM, Hardy, Wosto, Neowise»), поэтому Wosto (Sameheads,
+  Pudel 11.12) не находится. Pudel: артисты из «… w/ A, B, C» (как у oh schon hell); дубликат oh schon hell отдаёт
+  свой список артистов строке площадки, если у неё пусто (как ссылки в T58). Тест: OTAKU → Wosto в артистах.
+
 Ответ Kirill на вопрос о напоминании (10.12): «beides, kann später ausschalten».
 
 ---

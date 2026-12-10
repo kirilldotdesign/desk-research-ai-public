@@ -140,6 +140,30 @@ class TwoAggregatorsTest(unittest.TestCase):
         save(self.conn, kind("ohschonhell"), None, dict(base, url="https://osh/1", links=["https://soundcloud.com/x"]), True)
         self.assertEqual(self.conn.execute("SELECT links FROM materials").fetchone()[0], links)
 
+    def test_t61b_the_venue_row_gets_the_aggregator_acts(self):
+        from collector.main import save
+        from collector.venues import at
+
+        kind = lambda k: self.conn.execute("SELECT id FROM sources WHERE kind = %s", (k,)).fetchone()[0]
+        base = {"title": "OTAKU and Friends", "text": "", "venue": "Golden Pudel Club", "starts_at": at("2026-12-11", "23:00")}
+        save(self.conn, kind("pudel"), None, dict(base, url="https://pudel.com/3"), False)
+        save(self.conn, kind("ohschonhell"), None, dict(base, url="https://osh/3", artists=["riak", "Wosto"]), True)
+        self.assertEqual(self.conn.execute("SELECT artists FROM materials").fetchone()[0], ["riak", "Wosto"])
+        save(self.conn, kind("ohschonhell"), None, dict(base, url="https://osh/3", artists=["other"]), True)
+        self.assertEqual(self.conn.execute("SELECT artists FROM materials").fetchone()[0], ["riak", "Wosto"])  # kept
+
+    def test_t61b_a_pudel_row_saved_without_acts_gets_them_on_the_next_run(self):
+        from collector.main import save
+        from collector.venues import at
+
+        pudel = self.conn.execute("SELECT id FROM sources WHERE kind = 'pudel'").fetchone()[0]
+        event = {"title": "OTAKU and Friends w/ riak, Wosto", "text": "", "venue": "Golden Pudel Club",
+                 "starts_at": at("2026-12-11", "23:00"), "url": "https://pudel.com/4"}
+        save(self.conn, pudel, None, dict(event, artists=[]), False)  # as before T61b
+        self.assertEqual(self.conn.execute("SELECT artists FROM materials").fetchone()[0], [])
+        save(self.conn, pudel, None, dict(event, artists=["riak", "Wosto"]), False)
+        self.assertEqual(self.conn.execute("SELECT artists FROM materials").fetchone()[0], ["riak", "Wosto"])
+
     def test_t59b_links_after_the_second_step_read_it_again(self):
         """Kirill 10.12: «lies noch mal Pudel» — OTAKU was read (Pudel is a deep venue) before the links came."""
         from collector.main import save

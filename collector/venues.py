@@ -83,6 +83,13 @@ def split_acts(text):
     return acts
 
 
+def title_acts(title):
+    """'OTAKU and Friends w/ riak, MADAMIMADAM, Hardy, Wosto' -> ['riak', 'MADAMIMADAM', 'Hardy', 'Wosto'];
+    no 'w/ …' in the title -> [] (oh schon hell, SPEC 2 v5 T23; Golden Pudel Club, SPEC 2 part 10 T61b)."""
+    guests = re.search(r"(?i)\s(?:w/|with|feat\.?)\s(.+)$", title or "")
+    return split_acts(re.sub(r"\s(&|b2b|B2B|x)\s", ", ", guests.group(1))) if guests else []
+
+
 def at(day, time=None):
     """'2026-11-05' + '19:00' (or '19.00') -> aware datetime in Hamburg; no time -> 00:00."""
     hour, minute = (0, 0)
@@ -252,7 +259,6 @@ def parse_ohschonhell(page):
             except ValueError:
                 continue  # SPEC T21: one unreadable time drops this event, not the whole source
             name = clean(e["name"])
-            guests = re.search(r"(?i)\s(?:w/|with|feat\.?)\s(.+)$", name)
             found[e["event_id"]] = {
                 "url": OHSCHONHELL + e["event_post"],
                 "title": name,
@@ -260,7 +266,7 @@ def parse_ohschonhell(page):
                 "links": music_links(e.get("lineup")),  # SPEC 2 part 4 T36: clean() drops the players
                 "starts_at": starts_at,
                 "venue": clean(e["location_name"]),
-                "artists": split_acts(re.sub(r"\s(&|b2b|B2B|x)\s", ", ", guests.group(1))) if guests else [],
+                "artists": title_acts(name),
             }
     return list(found.values())
 
@@ -387,6 +393,7 @@ def parse_pudel(page):
                     "text": "; ".join(x for x in (series, ", ".join(links)) if x)[:1500],
                     "starts_at": at(day, time.group(1) if time else None),
                     "venue": "Golden Pudel Club",
+                    "artists": title_acts(title),  # SPEC 2 part 10 T61b: Wosto in "OTAKU and Friends w/ …"
                 }
             )
     return events

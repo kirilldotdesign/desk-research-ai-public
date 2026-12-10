@@ -22,6 +22,18 @@ class PudelTest(VenueChecks, unittest.TestCase):
         afro = sorted(e["starts_at"].strftime("%d.%m") for e in self.events if e["title"] == "Afrotronic")
         self.assertEqual(afro, ["04.11", "11.11", "18.11", "25.11"])
 
+    def test_t61b_acts_from_the_title(self):
+        """SPEC 2 part 10 T61b: live 11.12 "OTAKU and Friends w/ riak, MADAMIMADAM, Hardy, Wosto" had no acts."""
+        from collector.venues import title_acts
+
+        acts = {e["title"][:12]: e["artists"] for e in self.events}
+        self.assertEqual(acts["Blossom w/ B"], ["Benedetta", "face", "Finona Rider"])
+        self.assertEqual(acts["Afrotronic"], [])
+        self.assertEqual(
+            title_acts("OTAKU and Friends w/ riak, MADAMIMADAM, Hardy, Wosto, Neowise"),
+            ["riak", "MADAMIMADAM", "Hardy", "Wosto", "Neowise"],
+        )
+
     def test_series_and_artist_links_in_text(self):
         e = [e for e in self.events if e["title"].startswith("Speckman")][0]
         self.assertIn("Donnerstags", e["text"])

@@ -116,6 +116,12 @@ def save(conn, source_id, run_id, event, from_aggregator=False):
                     (event["links"], [duplicate_id for duplicate_id, *_ in duplicates]),
                 ).fetchall()
                 read_again(conn, [material_id for (material_id,) in got])
+            if event.get("artists"):
+                # SPEC 2 part 10 T61b: the same for the acts (Golden Pudel Club rows had none)
+                conn.execute(
+                    "UPDATE materials SET artists = %s WHERE id = ANY(%s) AND (artists IS NULL OR artists = '{}')",
+                    (event["artists"], [duplicate_id for duplicate_id, *_ in duplicates]),
+                )
             return False  # the event is already there (a venue's own row, or another aggregator first)
         # the venue site wins over aggregators: every aggregator row of this event is replaced (after the insert)
         replaced = [duplicate_id for duplicate_id, *_ in duplicates]
@@ -143,7 +149,11 @@ def save(conn, source_id, run_id, event, from_aggregator=False):
         carry_over(conn, replaced, target)
     if row is None and artists:
         # SPEC 2 v5 T23: events collected before the artists column get them on the next run
-        conn.execute("UPDATE materials SET artists = %s WHERE url = %s AND artists IS NULL", (artists, event["url"]))
+        # T61b: rows saved with an empty list ('{}', Golden Pudel Club before T61b) too
+        conn.execute(
+            "UPDATE materials SET artists = %s WHERE url = %s AND (artists IS NULL OR artists = '{}')",
+            (artists, event["url"]),
+        )
     if row is None and links:
         # SPEC 2 part 4 T36: events collected before the links column get them on the next run
         got = conn.execute(
