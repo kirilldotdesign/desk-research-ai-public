@@ -390,10 +390,62 @@ DJ Subaru, Shay Saver, Tam Tam). Хочет знать, когда кто-то �
 
 ---
 
+## Часть 11. Новые источники (v1, 10.12)
+
+Статус: **утверждена** 10.12 (Kirill: «go»). Kirill 10.12: «lass alles machen» (KOMET, Kampnagel / Rote Flora, Clubkombinat).
+
+### Зачем
+Ресёрч 10.12 (scratchpad `sources_research.md`): почти всё по вкусу Kirill в Гамбурге играет в уже подключённых местах
+(Knust, Pudel, Südpol, Kampnagel). Реальная дыра — **KOMET Musik Bar** (St. Pauli): вечера с винтажными пластинками
+(«Rockin' Steady» — ска / рокстеди / ранний регги с 45-к, «The Italian Night» — неаполитанское мамбо, сицилийский фолк),
+это вопрос `vintage_dj`. oh schon hell KOMET больше не показывает.
+
+### Проверено 10.12 перед спекой
+- **Kampnagel не сломан:** парсер видит все 129 тизеров, в декабре почти только театр / танец / разговоры. Но фильтр музыки
+  пропускает «Klub Katarakt 21» (21.–23.01, фестиваль экспериментальной музыки) — в слове нет «konzert / club / band».
+- **Rote Flora не сломана:** в декабре одна музыкальная вечеринка (subspAce, техно); остальное — кухня, кино, лекции.
+  Пункт «Rote Flora — 0 событий» из бэклога закрыт.
+- **Clubkombinat:** программа всех клубов-членов только в приложении, фида нет; спросить можно только письмом.
+
+### Задачи (одна задача = один коммит с тестом)
+- **T63** Источник KOMET (`komet-st-pauli.de`): HTML в ISO-8859-1, таблица месяца, дата без года (год — по ближайшему
+  будущему), название, текст, время «Beginn». Плюс следующий месяц, если ссылка «Vorschau» даёт HTML.
+  Тест на сохранённой странице: 10.12 «ROCKIN' STEADY!» 21:00 с текстом про Rocksteady; «GESCHLOSSEN!» — не событие.
+  Отклонение (10.12): страница «Vorschau» сейчас — «Termine folgen»; как источник она почти каждый день была бы
+  «0 событий» (= сломан в /status), поэтому не подключена. Окно сбора 14 дней, текущий месяц его покрывает почти всегда.
+  Добавлено: `fetch` читает кодировку из `<meta charset>` (KOMET в ISO-8859-1), «Komet» у агрегаторов = KOMET Musik Bar.
+- **T64** Kampnagel: «Katarakt» в фильтре музыки. Тест: «Klub Katarakt 21: Freitag» проходит, «Paneltalk» — нет.
+- **T65** Clubkombinat — **без кода:** черновик письма (ниже), отправляет Kirill сам.
+
+### Черновик письма (T65)
+```
+An: app@clubkombinat.de
+Betreff: Clubplan-Daten als Feed?
+
+Hallo Clubkombinat-Team,
+
+ich baue privat einen kleinen Telegram-Bot, der mir Hamburger Konzerte und Clubabende nach meinem
+Geschmack vorschlägt (Regionalmusik, Vintage-Platten, Noise, Synth-Punk). Der Clubplan wäre dafür die
+beste Quelle, ich finde die Termine aber nur in der App.
+
+Gibt es die Clubplan-Termine auch als iCal-, RSS- oder JSON-Feed, den ich einmal am Tag abrufen darf?
+Nicht-kommerziell, mit Quellenangabe, ohne Weitergabe der Daten.
+
+Viele Grüße
+Kirill
+```
+
+### KPI
+| KPI | Тип | Порог | До | После |
+|---|---|---|---|---|
+| События KOMET в ленте на 30 дней | работает ли | ≥ 10 | 0 | |
+| Kampnagel: музыкальные события на 8 недель | работает ли | «Klub Katarakt» в ленте | 2 (без Katarakt) | |
+
+---
+
 ### Бэклог
 - **`test_feed.test_window_and_order` красный с 00:00 до 00:59** (замечено 10.12 при T58): тест берёт «сейчас»,
   округлённое до часа; в полночь время события 00:00 и строка без времени. Падает и без T58.
-- **Rote Flora — 0 событий** в прогонах 29.11 (замечено вместе с oh schon hell, не смотрел).
 - **Тест ходит в сеть** (замечено 29.11 при T21): при прогоне тестов collector реально стучится в sperrstunde
   и Concert News (403). Правило проекта — тесты без сети. Тесты зелёные, но это надо найти и закрыть.
 - Сниппеты (30 с превью артиста) для разметки вкуса — отложено 05.11 (решение 8).

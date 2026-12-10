@@ -1,5 +1,6 @@
 """Collector: visits every active venue once, saves upcoming events, exits."""
 
+import re
 import urllib.request
 from datetime import datetime, timedelta
 
@@ -12,10 +13,23 @@ WINDOW_DAYS = 14  # SPEC decision 2
 USER_AGENT = "Mozilla/5.0 (compatible; hamburg-clubnacht/0.1)"
 
 
+CHARSET = re.compile(rb"""<meta[^>]+charset=["']?([A-Za-z0-9_-]+)""", re.IGNORECASE)
+
+
+def decode(raw, header_charset=None):
+    """UTF-8 unless the server or the page's <meta> says otherwise (KOMET: ISO-8859-1, SPEC 2 part 11 T63)."""
+    meta = CHARSET.search(raw[:4096])
+    charset = header_charset or (meta.group(1).decode("ascii") if meta else "utf-8")
+    try:
+        return raw.decode(charset, errors="replace")
+    except LookupError:  # an unknown name in <meta>
+        return raw.decode("utf-8", errors="replace")
+
+
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=30) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+        return decode(resp.read(), resp.headers.get_content_charset())
 
 
 def upcoming(events, now=None):

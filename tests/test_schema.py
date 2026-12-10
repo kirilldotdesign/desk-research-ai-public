@@ -34,6 +34,7 @@ CLUBS = {
     "Pony Bar": "ponybar",
     "KENT Club": "kentclub",
     "Cascadas": "cascadas",
+    "KOMET": "komet",  # SPEC 2 part 11 T63
 }
 
 

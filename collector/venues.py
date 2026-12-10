@@ -826,7 +826,51 @@ def parse_cascadas(page, today=None):
     return events
 
 
+# ---------- KOMET Musik Bar (St. Pauli): one table per event, date without year, ISO-8859-1 (SPEC 2 part 11 T63) ----------
+
+KOMET = "https://komet-st-pauli.de/"
+KOMET_CLOSED = re.compile(r"(?i)^geschlossen")
+
+
+def parse_komet(page, now=None):
+    """'<b>Do</b> <b>10.12.</b> <b>ROCKIN' STEADY!<br />the sound of …</b><br>Rocksteady Ska …<br>Beginn: 21:00'.
+    The year is the one that puts the date no more than 60 days in the past (the page shows this or next month)."""
+    now = now or datetime.now(BERLIN)
+    events, seen = [], set()
+    for row in re.findall(r"<tr>(.*?)</tr>", page, re.S):
+        cells = re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)
+        day = re.search(r"(\d{1,2})\.(\d{1,2})\.", clean(cells[1])) if len(cells) == 3 else None
+        if not day:
+            continue
+        lines = [clean(x) for x in re.split(r"<br\s*/?>", cells[2]) if clean(x)]
+        if not lines or KOMET_CLOSED.match(lines[0]):
+            continue
+        title = lines[0]
+        time = re.search(r"Beginn:\s*(\d{1,2}:\d{2})", cells[2])
+        year = now.year
+        if datetime(year, int(day.group(2)), int(day.group(1)), tzinfo=BERLIN) < now - timedelta(days=60):
+            year += 1
+        iso = f"{year}-{int(day.group(2)):02}-{int(day.group(1)):02}"
+        url = f"{KOMET}#{iso}-{slug(title)}"
+        if url in seen:
+            continue
+        seen.add(url)
+        text = " ".join(line for line in lines[1:] if not line.startswith("Beginn:"))
+        events.append(
+            {
+                "url": url,
+                "title": title,
+                "text": text[:1500],
+                "starts_at": at(iso, time.group(1) if time else None),
+                "venue": "KOMET Musik Bar",
+                "links": music_links(cells[2]),
+            }
+        )
+    return events
+
+
 PARSERS = {
+    "komet": parse_komet,
     "krach": parse_krach,
     "markthalle": parse_markthalle,
     "kampnagel": parse_kampnagel,

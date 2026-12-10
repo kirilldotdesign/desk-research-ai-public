@@ -28,6 +28,8 @@ VENUE_ALIASES = {
     "uebel gefaehrlich turmzimmer": "Uebel & Gefährlich",
     "hafenklang goldener salon": "Hafenklang",
     "goldener salon": "Hafenklang",
+    "komet": "KOMET Musik Bar",  # SPEC 2 part 11 T63: aggregators write "Komet"
+    "komet st pauli": "KOMET Musik Bar",
     "golden pudel": "Golden Pudel Club",
     "pudel": "Golden Pudel Club",
     "haus73": "Haus 73",

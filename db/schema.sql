@@ -123,6 +123,11 @@ INSERT INTO sources (name, kind, url) VALUES
     ('Cascadas',      'cascadas',   'https://cascadas.club/programm/')
 ON CONFLICT (name) DO NOTHING;
 
+-- SPEC 2 part 11 T63: KOMET Musik Bar — this month's page. The preview of the next month says "Termine folgen"
+-- until late in the month (10.12): as a source it would be "0 events" (= broken) most days, so it is left out.
+INSERT INTO sources (name, kind, url) VALUES ('KOMET', 'komet', 'https://komet-st-pauli.de/')
+ON CONFLICT (name) DO NOTHING;
+
 -- SPEC-3 T19: concert-news.de times out from the course server. GitHub Actions mirrors it daily
 -- (.github/workflows/concertnews.yml) as facts-only JSON on the `data` branch; the collector reads that.
 UPDATE sources SET kind = 'concertnews_json',
