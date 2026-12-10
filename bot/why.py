@@ -3,13 +3,18 @@
 Pushes and DNA messages are remembered (bot_messages); a reply to one of them is stored for that event
 (vote_texts). In the radar the next card carries [💬 letzte Stimme begründen]: it sends a separate message
 "Warum? …" with a reply field (ForceReply), remembered the same way. Optional: without a text the vote counts as before.
+SPEC 2 part 12 T68: a plain text (not a reply) within 30 minutes of a vote or a DNA card is the why of that vote;
+otherwise the bot asks to reply to the card.
 """
 
 import html
+from datetime import timedelta
 
 WHY_BUTTON = "💬 letzte Stimme begründen"
 LETTERS = {"push": "p", "radar": "r"}
 CHANNELS = {v: k for k, v in LETTERS.items()}
+FRESH = timedelta(minutes=30)  # SPEC 2 part 12 T68: a plain text this soon after a vote is its why
+UNKNOWN = "Ich weiß nicht, zu welchem Abend das gehört — antworte direkt auf die Karte (Antworten)."
 
 
 def remember(conn, chat_id, sent, finding_id, channel, kind):
@@ -23,17 +28,36 @@ def remember(conn, chat_id, sent, finding_id, channel, kind):
         )
 
 
-def receive(conn, chat_id, message):
-    """A text that replies to a remembered message -> stored as the why of that event. Returns the title or None."""
-    reply, text = message.get("reply_to_message") or {}, (message.get("text") or "").strip()
-    if not reply.get("message_id") or not text:
-        return None
-    row = conn.execute(
-        """SELECT b.finding_id, b.channel, m.title FROM bot_messages b
-           JOIN findings f ON f.id = b.finding_id JOIN materials m ON m.id = f.material_id
-           WHERE b.chat_id = %s AND b.message_id = %s""",
-        (chat_id, reply["message_id"]),
+def latest(conn, chat_id):
+    """SPEC 2 part 12 T68: (finding id, channel, title) of this chat's last vote or DNA card, if within FRESH."""
+    return conn.execute(
+        """SELECT x.finding_id, x.channel, m.title FROM (
+               SELECT finding_id, channel, voted_at AS at FROM votes WHERE chat_id = %s
+               UNION ALL
+               SELECT finding_id, channel, sent_at FROM bot_messages WHERE chat_id = %s AND kind = 'dna'
+           ) x JOIN findings f ON f.id = x.finding_id JOIN materials m ON m.id = f.material_id
+           WHERE x.at >= now() - %s ORDER BY x.at DESC LIMIT 1""",
+        (chat_id, chat_id, FRESH),
     ).fetchone()
+
+
+def receive(conn, chat_id, message):
+    """A text that replies to a remembered message -> stored as the why of that event. Returns the title or None.
+    T68: a plain text (no reply, no command) right after a vote is the why of that vote."""
+    reply, text = message.get("reply_to_message") or {}, (message.get("text") or "").strip()
+    if not text:
+        return None
+    if reply.get("message_id"):
+        row = conn.execute(
+            """SELECT b.finding_id, b.channel, m.title FROM bot_messages b
+               JOIN findings f ON f.id = b.finding_id JOIN materials m ON m.id = f.material_id
+               WHERE b.chat_id = %s AND b.message_id = %s""",
+            (chat_id, reply["message_id"]),
+        ).fetchone()
+    elif not text.startswith("/"):
+        row = latest(conn, chat_id)
+    else:
+        row = None
     if not row:
         return None
     finding_id, channel, title = row

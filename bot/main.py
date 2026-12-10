@@ -278,8 +278,10 @@ def handle(conn, message):
     elif command == "/taste":  # SPEC 2 part 6 T47, part 7 T54
         text, keyboard = taste_view.view(conn, chat["id"])
         say_with_buttons(chat["id"], text, keyboard)
-    else:
+    elif command.startswith("/"):
         say(chat["id"], "Я понимаю /start, /status, /radar и /taste. Афиша в ленте:")
+    else:  # SPEC 2 part 12 T68: a text without a reply, and no vote in the last 30 minutes
+        say(chat["id"], why.UNKNOWN)
 
 
 def handle_callback(conn, query):

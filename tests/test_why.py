@@ -87,9 +87,28 @@ class WhyDbTest(unittest.TestCase):
         self.assertEqual(self.texts(), [(self.fid, "push", "Oud und Gesang super, der Jam danach eher nicht")])
 
     def test_other_replies_and_plain_text_are_not_a_why(self):
-        self.assertIn("Я понимаю", self.message("hallo", reply_to=999))
-        self.assertIn("Я понимаю", self.message("hallo"))
+        self.assertIn("antworte direkt auf die Karte", self.message("hallo", reply_to=999))
+        self.assertIn("antworte direkt auf die Karte", self.message("hallo"))  # no vote at all
+        self.assertIn("Я понимаю", self.message("/foo"))
         self.assertEqual(self.texts(), [])
+
+    def test_t68_plain_text_right_after_a_vote_is_its_why(self):
+        """10.12: 👎 Punkerstammtisch in the radar at 10:00, DNA card 10:05, a plain text at 10:06."""
+        self.conn.execute("INSERT INTO votes (finding_id, chat_id, channel, vote, reason, voted_at)"
+                          " VALUES (%s, 1, 'radar', -1, 'musik', now() - interval '6 minutes')", (self.fid,))
+        answer = self.message("Was mir nicht passt ist Punk als Musikrichtung")
+        self.assertIn("Danke, ich lese dein Warum zu „Soundpresse Jamsession“", answer)
+        self.assertEqual(self.texts(), [(self.fid, "radar", "Was mir nicht passt ist Punk als Musikrichtung")])
+
+    def test_t68_a_dna_card_counts_too_and_old_votes_do_not(self):
+        self.conn.execute("INSERT INTO votes (finding_id, chat_id, channel, vote, voted_at)"
+                          " VALUES (%s, 1, 'push', 1, now() - interval '2 hours')", (self.fid,))
+        self.assertIn("antworte direkt auf die Karte", self.message("und noch was"))
+        self.assertEqual(self.texts(), [])
+        self.conn.execute("INSERT INTO bot_messages (chat_id, message_id, finding_id, channel, kind, sent_at)"
+                          " VALUES (1, 60, %s, 'push', 'dna', now() - interval '20 minutes')", (self.fid,))
+        self.message("Oud super")
+        self.assertEqual(self.texts(), [(self.fid, "push", "Oud super")])
 
     def test_radar_offers_why_after_a_vote_then_a_reply_field(self):
         from bot import main as bot
