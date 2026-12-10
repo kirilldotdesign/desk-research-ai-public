@@ -24,6 +24,9 @@ def load(path=TASTE_FILE):
         "artists": list(data.get("artists") or []),
         "thresholds": {k: float(v) for k, v in (data.get("thresholds") or {}).items()},
         "deep_venues": list(data.get("deep_venues") or []),
+        # SPEC 2 part 10: acts from Sameheads (one-time snapshot, no house / techno) and the reminder on the day
+        "sameheads": list(data.get("sameheads") or []),
+        "sameheads_reminder": bool(data.get("sameheads_reminder", True)),
     }
 
 

@@ -95,6 +95,329 @@ deep_venues:
   - Golden Pudel Club
   - Gängeviertel  # Kirill 04.12: Soundpresse Jamsession — genau so ein Event
 
+# SPEC 2 часть 10 (T60): кто играл в Sameheads (Берлин) — разовый снимок 10.12.2026, 12/2024 – 02/2027,
+# по открытым страницам (adrift, oh schon hell Berlin, soundcheck, Mood …). Автоматически не дополняется.
+# Убраны: house / techno (23), имена до 4 букв и имена-слова / просто имена (Kirill 10.12: «raus»).
+# Совпадение — только точное имя среди артистов гамбургского события; стоп-список Jev действует.
+# seen: true — Kirill был на этом вечере (05.12.2026, Maximum Pleasure).
+sameheads_reminder: true  # T62: напоминание в день концерта; false — выключить
+sameheads:
+  - {name: "@CV Vision", date: "2026-06-11"}
+  - {name: "Aaron Blau", date: "2026-05-29"}
+  - {name: "Abstraxion", date: "2026-05-29"}
+  - {name: "Acid Bostan", date: "2024-12-20"}
+  - {name: "Aleks Slota", date: "2025-09-11"}
+  - {name: "Alessandro Adriani", date: "2027-01-01", genre: "dark electro, EBM and cold wave, with industrial, minimal synth and techno"}
+  - {name: "Alexander Arpeggio", date: "2026-11-21", genre: "cosmic, italo disco, 80s wave, 70s disco to 90s house (bio)"}
+  - {name: "ALF CHAMPION", date: "2026-09-26", genre: "indie dance (Mood tag)"}
+  - {name: "Ali Renault", date: "2026-02-28"}
+  - {name: "Alice in Flames", date: "2026-06-05"}
+  - {name: "Alice Out Of Space", date: "2025-12-18"}
+  - {name: "Alicia Carrera", date: "2026-05-02"}
+  - {name: "Alternative Fakten DJ's", date: "2026-11-21"}
+  - {name: "Alys Alys", date: "2026-03-08"}
+  - {name: "Amanita", date: "2025-09-25"}
+  - {name: "Amelia Holt", date: "2026-11-27", genre: "broken beats, percussion and electro (promoter text, aionia-music.com)"}
+  - {name: "Amphia", date: "2026-02-06"}
+  - {name: "Amuleto Manuela", date: "2026-12-10", genre: "latin bass, world and afro grooves"}
+  - {name: "Andrea Ida", date: "2025-10-02"}
+  - {name: "Andrea Zucca", date: "2027-01-02"}
+  - {name: "Andrew Thomson", date: "2026-05-16"}
+  - {name: "André Pahl", date: "2026-11-20", genre: "psychedelic, experimental disco, voodoo percussion (bio)"}
+  - {name: "Annechoic", date: "2025-01-01"}
+  - {name: "Annita Sleep", date: "2025-03-27"}
+  - {name: "Appleblim", date: "2026-01-24"}
+  - {name: "Armin Schmelz", date: "2026-11-21"}
+  - {name: "Aroma von Troisdorf", date: "2025-11-20"}
+  - {name: "au4r33y", date: "2026-02-13"}
+  - {name: "Audio Vacanze", date: "2026-11-14"}
+  - {name: "Audrey Danza", date: "2026-05-15"}
+  - {name: "Aura Nox", date: "2026-06-05"}
+  - {name: "Autocannibal", date: "2026-04-09"}
+  - {name: "Autumns", date: "2025-05-09", genre: "electronic post-punk (promoter text)", live: true}
+  - {name: "Awesome Tapes From Africa", date: "2026-02-14", genre: "African cassette music (bio)"}
+  - {name: "Axelander", date: "2026-12-18"}
+  - {name: "Bad Boy Baader", date: "2026-11-20"}
+  - {name: "Balearic Banana", date: "2026-10-10", genre: "eclectic: ambient, jazz, fusion, disco, reggae, house (Refuge Worldwide bio)"}
+  - {name: "Barry Sunset", date: "2026-05-02"}
+  - {name: "Bathing Suits", date: "2026-12-05", genre: "punk / dance-punk / new wave", live: true, seen: true}
+  - {name: "Beau Wanzer", date: "2025-04-30"}
+  - {name: "Benedikt Frey", date: "2025-11-20"}
+  - {name: "Benji DF", date: "2026-06-06"}
+  - {name: "Beppe Loda", date: "2026-11-07"}
+  - {name: "Bette Davis Eyes", date: "2026-04-09"}
+  - {name: "Black Devil Disco Club", date: "2026-01-30"}
+  - {name: "Blanche Biau", date: "2026-05-08"}
+  - {name: "BOBBIE*", date: "2024-12-20"}
+  - {name: "Boogie Rookie", date: "2026-06-06", genre: "disco (bio)"}
+  - {name: "Bro Karl", date: "2026-10-15"}
+  - {name: "Caillou", date: "2026-10-16"}
+  - {name: "Caillou (DE)", date: "2026-11-20"}
+  - {name: "Calamidades Lola", date: "2026-10-15"}
+  - {name: "CAMILA RAMÍREZ", date: "2026-05-02"}
+  - {name: "Camilo Miranda", date: "2026-05-02", genre: "balearic (bio)"}
+  - {name: "Capablanca", date: "2026-11-20"}
+  - {name: "Cara Carpaccio", date: "2026-01-30"}
+  - {name: "Caramelo Gabbana", date: "2026-01-17"}
+  - {name: "Carl H", date: "2025-11-28"}
+  - {name: "Carl Hang", date: "2026-10-10"}
+  - {name: "Carlos René", date: "2025-07-18"}
+  - {name: "Carol Mattos", date: "2026-04-17"}
+  - {name: "Chaosy", date: "2026-04-24", genre: "darkwave, industrial electro, cave techno (promoter text)", live: true}
+  - {name: "Charlie Levan", date: "2026-01-30"}
+  - {name: "Charlie Vaux", date: "2026-02-28"}
+  - {name: "Charlotte Bendiks", date: "2026-01-24"}
+  - {name: "Chez de Milo", date: "2026-12-12"}
+  - {name: "Chikiss", date: "2026-10-08"}
+  - {name: "Chris Imler", date: "2026-11-20"}
+  - {name: "Christopher Bo", date: "2026-04-09"}
+  - {name: "Chuggy", date: "2026-11-20"}
+  - {name: "Cinnaman", date: "2025-11-01"}
+  - {name: "Cmd Tulch", date: "2027-01-02"}
+  - {name: "Coco Maria", date: "2025-12-13"}
+  - {name: "Company Fuck", date: "2025-12-18", live: true}
+  - {name: "Cosmo Vitelli", date: "2026-11-20"}
+  - {name: "Courtney Bailey", date: "2026-03-27"}
+  - {name: "Credit 00", date: "2025-01-01"}
+  - {name: "Cuerpos", date: "2026-10-23"}
+  - {name: "D.J. Detweiler", date: "2025-01-16"}
+  - {name: "Dalmont", date: "2025-08-29"}
+  - {name: "Dane Close", date: "2026-11-20", genre: "indie dance (Mood tag); 'peculiar mix of heavy dance music' (bio)"}
+  - {name: "Daora", date: "2025-01-18"}
+  - {name: "Dar Molloy (2)", date: "2026-05-02"}
+  - {name: "David Fogarty", date: "2025-11-28"}
+  - {name: "Day Ventura", date: "2026-06-27"}
+  - {name: "deköm", date: "2026-04-09"}
+  - {name: "Deniz Ahmet Saridas", date: "2025-05-02"}
+  - {name: "Desirée Falessi", date: "2026-04-02"}
+  - {name: "Diamin", date: "2026-11-20", genre: "new wave, IDM, psychedelia, deep acid (bio)"}
+  - {name: "Die Wilde Jagd", date: "2025-03-21"}
+  - {name: "Dimitra Zina", date: "2025-08-30"}
+  - {name: "Diva DJ", date: "2026-03-28"}
+  - {name: "DJ Aficionado", date: "2026-03-14"}
+  - {name: "dj cruiser", date: "2025-01-01"}
+  - {name: "DJ DIE SOON", date: "2026-04-24"}
+  - {name: "DJ Global Flex", date: "2026-02-26"}
+  - {name: "DJ KILLING", date: "2025-12-07"}
+  - {name: "DJ LOUI FROM JUPITER4", date: "2026-10-24"}
+  - {name: "DJ Marcelle", date: "2025-12-07"}
+  - {name: "DJ Primitivo", date: "2026-11-21"}
+  - {name: "DJ Roli", date: "2025-09-06"}
+  - {name: "Dj Saliva", date: "2025-11-07", genre: "electro & breaks, hypnotic tribal (promoter text)"}
+  - {name: "DJ soFa", date: "2026-10-31"}
+  - {name: "DJ Sotofett", date: "2026-03-27"}
+  - {name: "DJ Subaru", date: "2026-12-05", genre: "italo and disco", seen: true}
+  - {name: "dj sweet6teen", date: "2026-01-17"}
+  - {name: "DJ TEETH", date: "2025-11-28"}
+  - {name: "DJ TOOL", date: "2026-05-15"}
+  - {name: "Dj W.E.B.", date: "2026-03-07", live: true}
+  - {name: "DJ Zurück Bleiben Bitte", date: "2025-02-20"}
+  - {name: "DOLL.fin", date: "2026-07-24", genre: "dark bass, latin shake, cumbia villera (bio)"}
+  - {name: "Dweedo", date: "2026-01-24"}
+  - {name: "Ed Warner", date: "2026-11-13"}
+  - {name: "ElectroDon", date: "2026-11-13"}
+  - {name: "Electrosexual", date: "2026-10-16", genre: "electroclash (promoter text)"}
+  - {name: "Elena Colombi", date: "2026-01-31"}
+  - {name: "Elena Sizova", date: "2025-12-12"}
+  - {name: "Eleni Poulou", date: "2025-10-25"}
+  - {name: "Eleonora K", date: "2026-03-14"}
+  - {name: "Elesbaan", date: "2025-01-01"}
+  - {name: "Ellie Stokes", date: "2026-10-17"}
+  - {name: "Emilia Callari", date: "2025-03-20"}
+  - {name: "ephemer (4)", date: "2025-08-29"}
+  - {name: "Eric D. Clark", date: "2025-12-07", genre: "disco to electro (bio)"}
+  - {name: "Fabrizio Mammarella", date: "2026-11-20", genre: "italo, acid, industrial (promoter text, aionia-music.com)"}
+  - {name: "Fantastic Twins", date: "2025-03-20"}
+  - {name: "Felix Cornelsen", date: "2026-10-22"}
+  - {name: "Femdelic", date: "2026-10-15"}
+  - {name: "Field Notes DJs", date: "2026-05-02"}
+  - {name: "Flore W.O.S", date: "2025-09-06"}
+  - {name: "Franz Scala", date: "2027-01-02", genre: "italian dance, psychedelic disco, proto house, new wave, italo, acid (bio)"}
+  - {name: "Franz Wrakhowitch", date: "2026-10-01"}
+  - {name: "Frinda di Lanco", date: "2026-05-02"}
+  - {name: "FROM HELL", date: "2025-04-20"}
+  - {name: "Furotica", date: "2025-12-03"}
+  - {name: "Gadutra", date: "2026-10-24"}
+  - {name: "Genosidra", date: "2026-07-24"}
+  - {name: "Giulia Gutterer", date: "2026-11-14", genre: "italo, hi-NRG, downtempo, new beat, dark & nu disco (Refuge Worldwide bio)"}
+  - {name: "Glowriosa", date: "2026-10-24"}
+  - {name: "goldie (2)", date: "2026-05-29"}
+  - {name: "Gramrcy", date: "2026-10-02"}
+  - {name: "Guro Kverndokk", date: "2026-02-26"}
+  - {name: "Hank Clap", date: "2027-01-02"}
+  - {name: "Hara Katsiki", date: "2026-12-31", genre: "italo and cosmic disco, new beat, EBM, indie dance, some techno"}
+  - {name: "Haseeb Iqbal", date: "2026-06-13"}
+  - {name: "heimelektronik", date: "2027-01-01"}
+  - {name: "Hendrik Stein", date: "2026-05-02"}
+  - {name: "High Light", date: "2026-11-20"}
+  - {name: "Hitomi (DE)", date: "2026-12-31"}
+  - {name: "HMEHDI", date: "2026-10-29"}
+  - {name: "Holten", date: "2026-05-02"}
+  - {name: "Idjut Boys", date: "2026-11-28"}
+  - {name: "Il Bosco", date: "2026-12-12"}
+  - {name: "In Trance 95", date: "2026-02-07", live: true}
+  - {name: "Intergalactic Gary", date: "2026-11-20", genre: "italo, electro, house and techno (promoter text, aionia-music.com)"}
+  - {name: "Internet Offline", date: "2025-12-20"}
+  - {name: "Involucija", date: "2024-12-12", live: true}
+  - {name: "Iueke", date: "2025-12-12"}
+  - {name: "Izzy Demzky", date: "2025-04-23"}
+  - {name: "J.Wiltshire", date: "2026-01-24"}
+  - {name: "JACK DANZEY", date: "2026-05-02"}
+  - {name: "Jackmaster Thomas", date: "2026-11-20"}
+  - {name: "Jai (Milkman)", date: "2026-04-02"}
+  - {name: "Jaime Fiorito", date: "2026-05-02"}
+  - {name: "Jakob from the Earth", date: "2024-12-20"}
+  - {name: "Jan Loup", date: "2026-10-02"}
+  - {name: "Jana Woodstock", date: "2025-11-22"}
+  - {name: "Jasper Verhulst", date: "2025-12-13"}
+  - {name: "Jeena", date: "2026-03-28", genre: "neuroacoustic sound art (bio)"}
+  - {name: "Jenne", date: "2026-12-11"}
+  - {name: "Joa.qki", date: "2025-08-29"}
+  - {name: "Jonny 5", date: "2026-11-20"}
+  - {name: "Joshua Murphy", date: "2025-01-01"}
+  - {name: "João Comazzi", date: "2026-05-02"}
+  - {name: "Jugin", date: "2026-05-02"}
+  - {name: "Julia Konor", date: "2026-11-05"}
+  - {name: "Kamyar Keramati", date: "2026-04-02"}
+  - {name: "Karl Kave", date: "2026-06-18", live: true}
+  - {name: "Kim Bruun", date: "2026-11-12"}
+  - {name: "Kinzua", date: "2026-12-18", genre: "dub and bass"}
+  - {name: "Kira Krempova", date: "2026-02-26"}
+  - {name: "Koloah", date: "2026-02-13"}
+  - {name: "Krohm", date: "2026-10-29"}
+  - {name: "Kruton", date: "2026-11-20"}
+  - {name: "L. Zylberberg", date: "2026-11-20"}
+  - {name: "Lars Noll", date: "2026-11-20"}
+  - {name: "Lazercat", date: "2026-09-05"}
+  - {name: "Lena Willikens", date: "2026-12-18", genre: "proto-industrial, EBM and techno, synth exploration, some house"}
+  - {name: "Leona Jacewska", date: "2026-11-20", genre: "synthwave, EBM, electro, early-80s italo (bio)"}
+  - {name: "Listen Listen DJ's", date: "2026-11-21"}
+  - {name: "Little Vanya", date: "2026-04-24"}
+  - {name: "Local Suicide", date: "2026-10-08", genre: "new wave, EBM, post disco, dark techno ('technodisco') (bio)"}
+  - {name: "Loma Doom", date: "2026-02-27"}
+  - {name: "Low Jack", date: "2025-10-25"}
+  - {name: "Ludviq", date: "2026-11-05"}
+  - {name: "Luka Staem", date: "2026-12-19"}
+  - {name: "Luke Eargoggle", date: "2026-11-13"}
+  - {name: "Maneta", date: "2026-10-03"}
+  - {name: "Manu Calmet", date: "2026-07-24"}
+  - {name: "Marsman", date: "2026-04-04"}
+  - {name: "Martí liendo", date: "2025-08-29"}
+  - {name: "Melanie Havens", date: "2026-11-20", genre: "wave, italo, EBM, electroclash, new beat, electro, dark disco (bio)"}
+  - {name: "Melizards", date: "2026-05-24"}
+  - {name: "Menqui", date: "2026-11-20", genre: "obscure disco, synth pop, wave, proto house (bio)"}
+  - {name: "Meriem S", date: "2026-10-10"}
+  - {name: "Michael Aniser", date: "2025-01-24"}
+  - {name: "Midnight Climax", date: "2025-11-22"}
+  - {name: "Mieko Suzuki", date: "2026-04-24"}
+  - {name: "Mike Sacchetti", date: "2026-10-08"}
+  - {name: "Minou Oram", date: "2025-03-20"}
+  - {name: "Miss Take", date: "2026-10-31"}
+  - {name: "Miss Trouli", date: "2026-03-28"}
+  - {name: "Morgan Buckley", date: "2026-09-25", live: true}
+  - {name: "Morgan Sully", date: "2026-12-10"}
+  - {name: "Morris Fitch", date: "2025-01-18"}
+  - {name: "Mustelide", date: "2026-06-12"}
+  - {name: "Mx. Sür", date: "2025-10-31"}
+  - {name: "Nadia Wise", date: "2025-09-26", genre: "electro and boogie"}
+  - {name: "Negrolator", date: "2025-11-22"}
+  - {name: "Neuzeitliche Bodenbeläge", date: "2026-01-17", genre: "German wave band (bio)", live: true}
+  - {name: "Newinfluenzer", date: "2026-10-22", genre: "bass, electro and acid (promoter text)"}
+  - {name: "Nicola Kazimir", date: "2026-03-07"}
+  - {name: "Nicolas Balmer", date: "2026-12-11", live: true}
+  - {name: "Nika Son", date: "2025-04-30"}
+  - {name: "No Hay Futuro", date: "2026-04-09"}
+  - {name: "Noir Protokol", date: "2025-11-22"}
+  - {name: "Nono Gigsta", date: "2026-01-31", genre: "eclectic leftfield: kosmische, balearic, jazz, breaks, dub, UK bass (bio)"}
+  - {name: "Nosedrip", date: "2025-12-20"}
+  - {name: "Novo Line", date: "2026-11-21"}
+  - {name: "Octave The Rat", date: "2026-12-04"}
+  - {name: "Odopt", date: "2025-12-31"}
+  - {name: "Oliotronix", date: "2025-05-15"}
+  - {name: "Omega III", date: "2026-11-20"}
+  - {name: "Onarrivenow", date: "2025-09-27"}
+  - {name: "Ondula", date: "2026-11-20"}
+  - {name: "Oscar der Winzige", date: "2026-11-20"}
+  - {name: "Oscura Resistencia", date: "2026-12-04"}
+  - {name: "Paty Vapor", date: "2026-12-31", genre: "EBM, electro, synthpunk, industrial, wave, obscure italo, new beat (bio)"}
+  - {name: "Phantasmacy", date: "2026-04-24"}
+  - {name: "Philipp Otterbach", date: "2025-09-19"}
+  - {name: "Philipp Strobel", date: "2025-01-01"}
+  - {name: "Poly-Ritmo", date: "2026-02-14"}
+  - {name: "Quanta Quailia", date: "2025-10-02"}
+  - {name: "Question Mark", date: "2026-10-01"}
+  - {name: "Rachel Aiello", date: "2026-12-03"}
+  - {name: "Rachel Opert", date: "2026-11-21"}
+  - {name: "Rafush", date: "2025-09-19"}
+  - {name: "Rakans", date: "2026-11-06"}
+  - {name: "Raphael Kosmos", date: "2027-01-02"}
+  - {name: "Record Turnover", date: "2026-04-09"}
+  - {name: "Rena Volvo", date: "2027-01-02", genre: "disco, synth gems, italo disco (bio)"}
+  - {name: "REYMOUR", date: "2025-09-06", live: true}
+  - {name: "Rezgate", date: "2026-10-24"}
+  - {name: "Rhumba Club", date: "2025-10-31"}
+  - {name: "Ric Piccolo", date: "2025-09-04", genre: "italo disco and disco with left-field leanings"}
+  - {name: "Richard Fearless", date: "2027-02-12"}
+  - {name: "Richard Sen", date: "2026-06-27"}
+  - {name: "Roberta Deflorio", date: "2026-10-03"}
+  - {name: "RUDOLF ABRAMOV", date: "2026-06-11"}
+  - {name: "Ruth García", date: "2025-04-20"}
+  - {name: "Saeko Killy", date: "2026-11-20", live: true}
+  - {name: "Saint (1)", date: "2025-08-29"}
+  - {name: "Sam Bardsley", date: "2026-10-01"}
+  - {name: "Sam De La Rosa", date: "2026-12-03", genre: "post-punk and darkwave", live: true}
+  - {name: "Samira (NL)", date: "2026-10-30"}
+  - {name: "Sariim", date: "2026-06-18", genre: "experimental breakbeat and bass, tribal percussion, some techno"}
+  - {name: "Sarla", date: "2026-04-09"}
+  - {name: "Saverio Celestri", date: "2026-07-18"}
+  - {name: "Sean Fender", date: "2026-05-29"}
+  - {name: "Seth Magoon", date: "2026-11-27"}
+  - {name: "Shay Saver", date: "2026-12-05", seen: true}
+  - {name: "Shersh", date: "2026-04-09"}
+  - {name: "sleeptwitch", date: "2026-10-22", genre: "old school electro, breakbeat, Detroit techno (bio)"}
+  - {name: "Snakedance", date: "2026-02-26"}
+  - {name: "Soliad", date: "2026-11-12"}
+  - {name: "Sonia Killmann", date: "2025-03-19", live: true}
+  - {name: "SONOKI", date: "2026-12-11", genre: "leftfield dance music, minimal and dub-informed (bio)"}
+  - {name: "Sound Metaphors Djs", date: "2026-11-28"}
+  - {name: "Spice99", date: "2026-11-04"}
+  - {name: "Spraoi Mór", date: "2026-11-28"}
+  - {name: "Stevie Cox", date: "2025-11-01"}
+  - {name: "Suncream Dj", date: "2026-05-02"}
+  - {name: "Tam Tam", date: "2026-12-05", genre: "acid-tinged disco, house, techno", seen: true}
+  - {name: "Tania Just", date: "2026-03-08"}
+  - {name: "Telephones", date: "2026-11-20", genre: "balearic and leftfield house, disco, proto-house, cosmic techno"}
+  - {name: "Temple Rat", date: "2026-05-15"}
+  - {name: "Terror Phoenix", date: "2026-04-09"}
+  - {name: "The Brvtalist", date: "2025-05-07"}
+  - {name: "The Exaltics", date: "2027-01-01", genre: "acid-influenced electro (bio)", live: true}
+  - {name: "THE FUTURE CORPORATION", date: "2026-11-12"}
+  - {name: "The Slow Brown Fox", date: "2026-02-26"}
+  - {name: "thorp", date: "2026-04-09"}
+  - {name: "Tia Cousins", date: "2026-12-12"}
+  - {name: "Tiger Disco", date: "2026-04-18"}
+  - {name: "Tom Kraft", date: "2025-09-18", live: true}
+  - {name: "Trancesetters of Westphalia", date: "2026-05-08"}
+  - {name: "TV Dinner", date: "2026-03-08"}
+  - {name: "Ugetsu Monogatari", date: "2026-04-24"}
+  - {name: "Uzimoto", date: "2026-06-11"}
+  - {name: "Valentina Spirito", date: "2026-07-24"}
+  - {name: "Valentino Pančáke", date: "2026-12-04"}
+  - {name: "Veronica Vasicka", date: "2026-04-17"}
+  - {name: "VINZ (2)", date: "2025-09-25"}
+  - {name: "Vladimir Ivkovic", date: "2026-02-20", genre: "electro, ebm and psychedelic techno"}
+  - {name: "WHYTO", date: "2026-11-06"}
+  - {name: "Wisdom Tits", date: "2026-10-16"}
+  - {name: "Wosto", date: "2025-12-12"}
+  - {name: "Xanax Attax", date: "2026-12-10"}
+  - {name: "Xyamangel", date: "2025-08-29"}
+  - {name: "XZ5000", date: "2026-10-29"}
+  - {name: "Yoshi (DE)", date: "2027-02-12", genre: "electro and EBM with a dark, synthy edge, sometimes italo disco"}
+  - {name: "Young Divorcée", date: "2026-03-28"}
+  - {name: "Yuzo Iwata", date: "2026-03-27", genre: "eclectic psychedelic (bio)"}
+  - {name: "Zillas on Acid", date: "2026-06-11"}
+  - {name: "Òlta Karawane", date: "2026-11-20"}
+
 artists:  # generated by tools/build_taste.py — do not edit by hand
   - "(ענת) Anat"
   - "*D* Ivan"

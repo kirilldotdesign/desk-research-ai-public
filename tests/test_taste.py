@@ -134,5 +134,27 @@ class EvidenceTest(unittest.TestCase):
         self.assertTrue(evidence(jev, False, self.th, "COMBICHRIST - Support: ALIENARE", "ELECTRONIC,METAL", None))
 
 
+
+class SameheadsSnapshotTest(unittest.TestCase):
+    """SPEC 2 part 10 T60: the one-time Sameheads snapshot in taste.yaml — no house / techno, no short names."""
+
+    def test_snapshot(self):
+        import re
+
+        from worker.taste import load
+
+        taste = load()
+        acts = {a["name"]: a for a in taste["sameheads"]}
+        self.assertTrue(taste["sameheads_reminder"])
+        self.assertGreater(len(acts), 300)
+        bathing = acts["Bathing Suits"]
+        self.assertEqual((bathing["date"], bathing.get("live"), bathing.get("seen")), ("2026-12-05", True, True))
+        for house in ("Richii", "Niklas Wandt", "Karolina Bnv", "DJ Fett Burger"):  # house / techno: out
+            self.assertNotIn(house, acts)
+        for generic in ("Charlie", "Giulia", "Pato", "NAP", "Juba"):  # Kirill 10.12: «raus»
+            self.assertNotIn(generic, acts)
+        self.assertTrue(all(len(re.sub(r"[^\w]", "", name)) > 4 for name in acts))
+        self.assertGreater(len(taste["artists"]), 2000)  # the DADA DANCE list after it is still read
+
 if __name__ == "__main__":
     unittest.main()
