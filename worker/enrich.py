@@ -124,7 +124,8 @@ class _Text(HTMLParser):
         if self._reading():  # T36: links of the content, not of the venue's menu and footer
             self.hrefs += [v for k, v in attrs if k in ("href", "src") and v]
         marker = " ".join(v or "" for k, v in attrs if k in ("class", "id")).lower()
-        hide = tag in SKIP or (tag not in FRAME and ("cookie" in marker or "consent" in marker))
+        # SPEC 2 part 12 T66: Hafenklang's "Vorschau" under every event lists the next evenings (no dates)
+        hide = tag in SKIP or (tag not in FRAME and ("cookie" in marker or "consent" in marker or "cp-preview" in marker))
         self.stack.append((tag, hide))
         self.hidden += hide
 

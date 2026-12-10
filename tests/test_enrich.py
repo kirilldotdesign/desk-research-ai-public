@@ -187,6 +187,15 @@ class ActsTest(unittest.TestCase):
         self.assertEqual(read_page(page("event_knust.html"))[1][0], "https://nichtseattle.bandcamp.com")
         self.assertEqual(read_page(page("event_markthalle.html"))[1], [])
 
+    def test_t66_hafenklang_vorschau_is_not_the_event(self, _log, _sleep):
+        """Punkerstammtisch (14.12) has no description of its own; the "Vorschau" under it lists other evenings."""
+        self.assertEqual(read_page(page("event_hafenklang_stammtisch.html")), ("", []))
+        text = read_page(page("event_hafenklang.html"))[0]
+        self.assertIn("Teratoma", text)
+        self.assertNotIn("Vorschau", text)
+        for other in ("CPT. TRANCE", "Sylvestro", "Drumbule"):  # its own Vorschau
+            self.assertNotIn(other, text)
+
     def test_soundcloud_profile(self, _log, _sleep):
         line = soundcloud(page("soundcloud_rvds.html"))
         self.assertTrue(line.startswith("SoundCloud RVDS*: Electro/Ambient ×8, Techno, Ambient · "), line)
@@ -321,6 +330,29 @@ class EnrichDbTest(unittest.TestCase):
         self.assertTrue(seen[0].startswith(LONG + "\n\n"), seen[0][:420])
         self.assertIn("Ihre Musik ist ebenso Folk- wie Indierock", seen[0])
         self.assertEqual(self.conn.execute("SELECT jev->>'never_quiet' FROM findings").fetchone()[0], "0.7")
+
+    def test_t66_upcoming_hafenklang_is_read_again_once(self):
+        schema = (Path(__file__).resolve().parents[1] / "db" / "schema.sql").read_text()
+        for title, url, days in (("stammtisch", "https://www.hafenklang.com/programm?cpnr=70145", 4),
+                                 ("past", "https://www.hafenklang.com/programm?cpnr=1", -2),
+                                 ("knust", "https://knusthamburg.de/x", 4)):
+            mid = self.conn.execute(
+                "INSERT INTO materials (source_id, url, title, starts_at, status) VALUES (%s, %s, %s, %s, 'done')"
+                " RETURNING id", (self.source, url, title, self.now + timedelta(days=days)),
+            ).fetchone()[0]
+            self.conn.execute(
+                "INSERT INTO findings (material_id, summary, model, prompt_version, extra, enriched_at)"
+                " VALUES (%s, '', 'm', 'v', 'Sylvestro***mainfloor: Drumbule', now())", (mid,),
+            )
+        self.conn.execute("DELETE FROM schema_fixes")  # as on the live base before T66
+        self.conn.execute(schema)
+        read = "SELECT m.title, f.extra IS NULL, f.enriched_at IS NULL FROM findings f" \
+               " JOIN materials m ON m.id = f.material_id ORDER BY m.title"
+        self.assertEqual(self.conn.execute(read).fetchall(),
+                         [("knust", False, False), ("past", False, False), ("stammtisch", True, True)])
+        self.conn.execute("UPDATE findings SET extra = 'own text', enriched_at = now()")  # read again by the worker
+        self.conn.execute(schema)  # the next start: nothing reset any more
+        self.assertEqual({row[1] for row in self.conn.execute(read)}, {False})
 
 
 if __name__ == "__main__":

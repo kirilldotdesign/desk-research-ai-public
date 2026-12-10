@@ -234,3 +234,14 @@ CREATE TABLE IF NOT EXISTS taste_aspects (
     active    BOOLEAN NOT NULL DEFAULT TRUE,  -- T54: Kirill can switch an aspect off (korrigieren)
     PRIMARY KEY (text_id, term)
 );
+
+-- SPEC 2 part 12 T66: until T66 the second step read Hafenklang's "Vorschau" (other evenings) as the event's text.
+-- Upcoming Hafenklang events are read again — once: the first start of the new code marks the fix as done.
+CREATE TABLE IF NOT EXISTS schema_fixes (
+    name     TEXT PRIMARY KEY,
+    done_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+WITH done AS (INSERT INTO schema_fixes (name) VALUES ('T66 hafenklang vorschau') ON CONFLICT DO NOTHING RETURNING name)
+UPDATE findings f SET extra = NULL, enriched_at = NULL
+FROM materials m, done
+WHERE m.id = f.material_id AND m.url LIKE 'https://www.hafenklang.com/%' AND m.starts_at >= now();
