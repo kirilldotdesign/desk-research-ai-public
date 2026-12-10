@@ -4,6 +4,7 @@ what supports the assumption — a tag ("Live · arabisch/türkisch traditionell
 (Oud, Riq, Nay, Darbuka). A word that is not in the text is dropped: nothing invented.
 Stored in taste_dna as 'proposed'; the bot asks Kirill to confirm it (T46). A 👎 without a reason, or with
 "Termin/Preis", stays a vote about the event only.
+SPEC 2 part 12 T67: so does a vote on an event without evidence (T55): status 'no_evidence', no Haiku call, no card.
 """
 
 import json
@@ -12,7 +13,7 @@ import re
 import urllib.request
 
 import db
-from worker.taste import load, seen
+from worker.taste import evidence, load, seen
 
 SERVICE = "worker"
 MODEL = os.environ.get("MODEL", "anthropic/claude-haiku-5.5")
@@ -81,7 +82,7 @@ def pending(conn, limit=BATCH):
     return conn.execute(
         """SELECT v.finding_id, v.chat_id, v.channel, v.vote, v.reason, v.seen->>'question',
                   m.title, coalesce(m.venue, f.entity), m.text, f.extra, coalesce(f.push_jev, f.jev),
-                  m.url, m.links, m.starts_at
+                  m.url, m.links, m.starts_at, f.taste_artist
            FROM votes v JOIN findings f ON f.id = v.finding_id JOIN materials m ON m.id = f.material_id
            LEFT JOIN taste_dna d ON (d.finding_id, d.chat_id, d.channel) = (v.finding_id, v.chat_id, v.channel)
            WHERE d.finding_id IS NULL AND (v.vote > 0 OR v.reason IN ('musik', 'format'))
@@ -123,8 +124,21 @@ def process(conn, ask=ask_haiku, taste=None, read=None, decide=None):
         return 0
     taste = taste or load()
     stored, cost = 0, 0.0
-    for fid, chat_id, channel, vote, reason, question, title, venue, text, extra, _jev, url, links, starts_at in pending(conn):
+    thresholds = None
+    for fid, chat_id, channel, vote, reason, question, title, venue, text, extra, jev, url, links, starts_at, artist \
+            in pending(conn):
         text = whole_text(conn, fid, text, extra, url, links, starts_at, read)
+        # SPEC 2 part 12 T67: no evidence (T55) — no DNA: the words could only come from the title (Punkerstammtisch)
+        if thresholds is None:
+            from worker import changes
+            thresholds = changes.effective(conn, taste)["thresholds"]
+        if not evidence(jev, artist, thresholds, title, "", (text or "").replace(title or "", "")):
+            conn.execute(
+                """INSERT INTO taste_dna (finding_id, chat_id, channel, vote, status)
+                   VALUES (%s, %s, %s, %s, 'no_evidence') ON CONFLICT DO NOTHING""",
+                (fid, chat_id, channel, vote),
+            )
+            continue
         try:
             question = question or assumption(conn, fid, title, venue, text, taste, key, decide)
             tag, terms, price = extract(vote, reason, question, title, venue, text, taste, ask)

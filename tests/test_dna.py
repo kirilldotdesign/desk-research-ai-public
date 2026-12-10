@@ -146,6 +146,26 @@ class ProcessTest(unittest.TestCase):
         self.assertEqual(row, (["Oud", "Darbuka"], "proposed"))
         self.assertIn("Darbuka", self.conn.execute("SELECT extra FROM findings WHERE id = %s", (fid,)).fetchone()[0])
 
+    def test_t67_no_evidence_no_dna(self):
+        """Punkerstammtisch: a title, the list line and an empty page — nothing to name the music by."""
+        from worker.dna import process
+
+        fid = self.ids["not my music"]
+        self.conn.execute("UPDATE findings SET extra = NULL WHERE id = %s", (fid,))
+        self.conn.execute("UPDATE materials SET title = 'Punkerstammtisch', text = 'Performance; Goldener Salon; mit Rundlauf'"
+                          " WHERE id = (SELECT material_id FROM findings WHERE id = %s)", (fid,))
+        prompts = []
+
+        def ask(prompt):
+            prompts.append(prompt)
+            return {"tag": "DJ-Sets und Bass", "terms": ["Rundlauf"]}, 0.0
+
+        self.assertEqual(process(self.conn, ask=ask, read=lambda *a: ""), 1)  # only the 👍 with a description
+        self.assertFalse([p for p in prompts if "Punkerstammtisch" in p])
+        rows = dict(self.conn.execute("SELECT finding_id, status FROM taste_dna"))
+        self.assertEqual(rows, {self.ids["liked"]: "empty", fid: "no_evidence"})
+        self.assertEqual(process(self.conn, ask=ask, read=lambda *a: ""), 0)  # not asked again
+
     def test_no_key_no_calls(self):
         from worker.dna import process
 
