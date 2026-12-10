@@ -13,8 +13,8 @@ from functools import lru_cache
 import db
 from bot.events import event_line
 from bot import why
-from worker import learn
-from worker.taste import evidence, load, seen, wants_push
+from worker import learn, seen as seen_acts
+from worker.taste import evidence, load, seen, stopped, wants_push
 
 SERVICE = "bot"
 TITLE = "Neu nach deinem Geschmack"
@@ -108,9 +108,10 @@ def marked(keyboard, data):
     return rows
 
 
-def push_text(starts_at, venue, title, summary, url, dna=""):
+def push_text(starts_at, venue, title, summary, url, dna="", why_line=""):
     line = html.escape(event_line(starts_at, venue, title, summary))
     text = f"<b>{TITLE}</b>\n\n<a href=\"{html.escape(url)}\">{line}</a>"
+    text += f"\n\n{html.escape(why_line)}" if why_line else ""  # SPEC 2 part 10 T61: Sameheads
     return text + (f"\n\n<i>{html.escape(dna)}</i>" if dna else "")  # SPEC 2 part 6 T48
 
 
@@ -121,24 +122,33 @@ def waits_for_second_step(jev, text, venue, enriched_at, thresholds, dna_words=N
     return enriched_at is None and suspect(jev, text, venue, dict(taste(), thresholds=thresholds), dna_words, title)
 
 
+def sameheads_act(jev, artists, title, thresholds, known):
+    """SPEC 2 part 10 T61: an act from the Sameheads snapshot, and no stop question at its threshold."""
+    act = seen_acts.match(artists, title, known)
+    return act if act and jev and not stopped(jev, thresholds) else None
+
+
 def candidates(conn, thresholds):
-    """Upcoming events Jev has answered, not pushed yet, that pass wants_push() and are not waiting
-    for the second step."""
+    """Upcoming events Jev has answered, not pushed yet, that pass wants_push() (or have an act from Sameheads,
+    T61) and are not waiting for the second step. Rows: 8 event fields + the Sameheads act or None."""
     rows = conn.execute(
         """SELECT f.id, f.jev, f.taste_artist, m.starts_at, coalesce(m.venue, f.entity), m.title, f.summary, m.url,
-                  m.text, f.enriched_at, f.extra
+                  m.text, f.enriched_at, f.extra, m.artists
            FROM findings f JOIN materials m ON m.id = f.material_id
            WHERE f.jev IS NOT NULL AND f.taste_pushed_at IS NULL AND m.starts_at >= now()
            ORDER BY m.starts_at"""
     ).fetchall()
     dna_words = learn.liked(conn)
-    return [
-        row[:8]
-        for row in rows
-        if wants_push(row[1], row[2], thresholds)
-        and not waits_for_second_step(row[1], row[8], row[4], row[9], thresholds, dna_words, row[5])
-        and evidence(row[1], row[2], thresholds, row[5], row[8], row[10])  # T55: no evidence -> radar
-    ]
+    known = seen_acts.acts(taste())
+    out = []
+    for row in rows:
+        if waits_for_second_step(row[1], row[8], row[4], row[9], thresholds, dna_words, row[5]):
+            continue
+        act = sameheads_act(row[1], row[11], row[5], thresholds, known)
+        # T55: no evidence -> radar; an act from Sameheads is evidence enough
+        if act or (wants_push(row[1], row[2], thresholds) and evidence(row[1], row[2], thresholds, row[5], row[8], row[10])):
+            out.append(tuple(row[:8]) + (act,))
+    return out
 
 
 def push_new(conn, send, thresholds=None):
@@ -150,8 +160,9 @@ def push_new(conn, send, thresholds=None):
     pushed = 0
     rows = candidates(conn, thresholds)
     found = learn.event_matches(conn, [row[0] for row in rows])  # T48: "passt zu deiner DNA: Oud"
-    for finding_id, _jev, _artist, starts_at, venue, title, summary, url in rows:
-        text = push_text(starts_at, venue, title, summary, url, learn.dna_line(found.get(finding_id)))
+    for finding_id, _jev, _artist, starts_at, venue, title, summary, url, act in rows:
+        why_line = seen_acts.why_line(act) if act else ""
+        text = push_text(starts_at, venue, title, summary, url, learn.dna_line(found.get(finding_id)), why_line)
         for chat_id in subscribers:
             try:
                 sent = send(chat_id, text, [vote_buttons(finding_id)])

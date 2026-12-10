@@ -176,6 +176,41 @@ class PushDbTest(unittest.TestCase):
         push_new(self.conn, lambda c, t, k: sent.append(t), TH)
         self.assertTrue(any("Permanently Shadowed" in t for t in sent))
 
+    def test_t61_an_act_from_sameheads_is_pushed_with_the_reason(self):
+        """SPEC 2 part 10 T61: exact act, not a substring; the stop list still counts (no house / techno)."""
+        from worker.taste import load
+
+        source = self.conn.execute("SELECT id FROM sources LIMIT 1").fetchone()[0]
+        soon = datetime.now(timezone.utc) + timedelta(days=3)
+        for n, (title, artists, jev) in enumerate([
+            ("Bathing Suits + Support", ["Bathing Suits"], {"never": 0.1, "harsh_noise": 0.05}),
+            ("Pato Night", [], {"never": 0.1, "harsh_noise": 0.05}),  # "Pato" is in the list: no substring
+            ("Kinzua all night", ["Kinzua"], {"never": 0.9, "harsh_noise": 0.05}),  # stop list
+        ]):
+            mid = self.conn.execute(
+                "INSERT INTO materials (source_id, url, title, starts_at, venue, status, artists)"
+                " VALUES (%s, %s, %s, %s, 'Hafenklang', 'done', %s) RETURNING id",
+                (source, f"https://s/{n}", title, soon, artists),
+            ).fetchone()[0]
+            self.conn.execute(
+                "INSERT INTO findings (material_id, summary, model, prompt_version, jev, taste_artist, enriched_at)"
+                " VALUES (%s, 'Live', 'm', 'v', %s::jsonb, false, now())",
+                (mid, json.dumps(jev)),
+            )
+        taste = dict(load(), sameheads=[
+            {"name": "Bathing Suits", "date": "2026-12-05", "genre": "punk", "live": True, "seen": True},
+            {"name": "Pato", "date": "2026-05-02", "genre": "unknown"},
+            {"name": "Kinzua", "date": "2026-11-20", "genre": "disco"},
+        ])
+        sent = []
+        with mock.patch("bot.push.taste", return_value=taste):
+            push_new(self.conn, lambda c, t, k: sent.append(t), TH)
+        sameheads = [t for t in sent if "Sameheads" in t]
+        self.assertEqual(len(sameheads), 2)  # two subscribers, one event
+        self.assertIn("Bathing Suits + Support", sameheads[0])
+        self.assertIn("Warum: Bathing Suits — gesehen im Sameheads, 05.12.2026 (live)", sameheads[0])
+        self.assertFalse(any("Pato Night" in t or "Kinzua" in t for t in sent))
+
 
 if __name__ == "__main__":
     unittest.main()
