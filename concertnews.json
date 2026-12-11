@@ -1,101 +1,5 @@
 [
  {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "5th Avenue",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-5th-avenue-marias-ballroom",
-  "venue": "Marias Ballroom"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "ACCEPT + Support: Dynazty & Enforcer",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-accept-support-dynazty-enforcer-inselpark-arena",
-  "venue": "Inselpark Arena"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "Danny The Delta Mode - Oh.Hiii.Nachten 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-danny-the-delta-mode-oh-hiii-nachten-2026-bahnhof-pauli",
-  "venue": "Bahnhof Pauli"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "Fidi Steinbeck",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-fidi-steinbeck-lola-kulturzentrum",
-  "venue": "Lola Kulturzentrum"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "HALLER",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-haller-logo",
-  "venue": "Logo"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "HARBOUR REBELS + CRIM + THE LAW + DJ",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-harbour-rebels-crim-the-law-dj-knust",
-  "venue": "Knust"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "Herrenmagazin",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-herrenmagazin-grosse-freiheit-36",
-  "venue": "Grosse Freiheit 36"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "Ina Müller und Band - Die 6.0 Tour",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-ina-m-ller-und-band-die-6-0-tour-cch-congress-centrum",
-  "venue": "CCH Congress Centrum"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "Knappe - Allein Mit Euch - Unplugged Tour",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-knappe-allein-mit-euch-unplugged-tour-nochtspeicher",
-  "venue": "Nochtspeicher"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "Mia Julia - Queen Of Party - Arena Tour",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-mia-julia-queen-of-party-arena-tour-sporthalle-hamburg",
-  "venue": "Sporthalle Hamburg"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "Night of the Proms 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-night-of-the-proms-2026-barclays-arena",
-  "venue": "Barclays Arena"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "PaulK",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-paulk-betty",
-  "venue": "BETTY"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "Quest for Rescue + Waran",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-quest-for-rescue-waran-hafenklang",
-  "venue": "Hafenklang"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "Sebastian Krämer - Weihnachtsspecial Ein Licht geht uns auf...",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-sebastian-kr-mer-weihnachtsspecial-ein-licht-geht-uns-auf-centralkomitee",
-  "venue": "Centralkomitee"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "Teardrinker, Zanjeer",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-teardrinker-zanjeer-ms-stubnitz",
-  "venue": "MS Stubnitz"
- },
- {
-  "starts_at": "2026-12-11T00:00:00+01:00",
-  "title": "Thomas Siffling - Christmas Time Is Here",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-11-thomas-siffling-christmas-time-is-here-nica-jazz-club",
-  "venue": "Nica Jazz Club"
- },
- {
   "starts_at": "2026-12-12T00:00:00+01:00",
   "title": "Cashisclay - Triggerwarnung Tour",
   "url": "https://www.concert-news.de/konzertkalender/#2026-12-12-cashisclay-triggerwarnung-tour-indra",
@@ -6352,6 +6256,12 @@
   "title": "BRITALLICA",
   "url": "https://www.concert-news.de/konzertkalender/#2027-10-01-britallica-logo",
   "venue": "Logo"
+ },
+ {
+  "starts_at": "2027-10-01T00:00:00+02:00",
+  "title": "Francis Rossi",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-10-01-francis-rossi-laeiszhalle",
+  "venue": "Laeiszhalle"
  },
  {
   "starts_at": "2027-10-01T00:00:00+02:00",
