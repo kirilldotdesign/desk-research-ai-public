@@ -1,53 +1,5 @@
 [
  {
-  "starts_at": "2026-12-14T00:00:00+01:00",
-  "title": "City Of The Sun",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-14-city-of-the-sun-molotow",
-  "venue": "Molotow"
- },
- {
-  "starts_at": "2026-12-14T00:00:00+01:00",
-  "title": "German Gents",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-14-german-gents-elbphilharmonie",
-  "venue": "Elbphilharmonie"
- },
- {
-  "starts_at": "2026-12-14T00:00:00+01:00",
-  "title": "Haaland936 - SAN TOUR",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-14-haaland936-san-tour-grosse-freiheit-36",
-  "venue": "Grosse Freiheit 36"
- },
- {
-  "starts_at": "2026-12-14T00:00:00+01:00",
-  "title": "Johno37 - Tour 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-14-johno37-tour-2026-kaiserkeller",
-  "venue": "Kaiserkeller"
- },
- {
-  "starts_at": "2026-12-14T00:00:00+01:00",
-  "title": "LORD OF THE LOST",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-14-lord-of-the-lost-logo",
-  "venue": "Logo"
- },
- {
-  "starts_at": "2026-12-14T00:00:00+01:00",
-  "title": "Opus Kink",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-14-opus-kink-bahnhof-pauli",
-  "venue": "Bahnhof Pauli"
- },
- {
-  "starts_at": "2026-12-14T00:00:00+01:00",
-  "title": "Sly5thAve",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-14-sly5thave-nica-jazz-club",
-  "venue": "Nica Jazz Club"
- },
- {
-  "starts_at": "2026-12-14T00:00:00+01:00",
-  "title": "VOICES FOR CHILDREN - Charity-Konzert",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-14-voices-for-children-charity-konzert-elbphilharmonie",
-  "venue": "Elbphilharmonie"
- },
- {
   "starts_at": "2026-12-15T00:00:00+01:00",
   "title": "Ariana Baborie",
   "url": "https://www.concert-news.de/konzertkalender/#2026-12-15-ariana-baborie-markthalle",
@@ -919,6 +871,12 @@
  },
  {
   "starts_at": "2027-01-22T00:00:00+01:00",
+  "title": "AUSSENBORDER, SANKT FRED und MARTIN OBERLEITNER",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-01-22-aussenborder-sankt-fred-und-martin-oberleitner-lola-kulturzentrum",
+  "venue": "Lola Kulturzentrum"
+ },
+ {
+  "starts_at": "2027-01-22T00:00:00+01:00",
   "title": "Brennan Heart",
   "url": "https://www.concert-news.de/konzertkalender/#2027-01-22-brennan-heart-docks",
   "venue": "Docks"
@@ -1480,6 +1438,12 @@
   "title": "Lover - The unofficial Eras Experience - TOUR 2027",
   "url": "https://www.concert-news.de/konzertkalender/#2027-02-05-lover-the-unofficial-eras-experience-tour-2027-georg-elser-halle",
   "venue": "Georg Elser Halle"
+ },
+ {
+  "starts_at": "2027-02-05T00:00:00+01:00",
+  "title": "Nagham",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-02-05-nagham-lola-kulturzentrum",
+  "venue": "Lola Kulturzentrum"
  },
  {
   "starts_at": "2027-02-05T00:00:00+01:00",
@@ -3901,6 +3865,12 @@
  },
  {
   "starts_at": "2027-04-02T00:00:00+02:00",
+  "title": "Hamburg Blues Bandits",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-04-02-hamburg-blues-bandits-lola-kulturzentrum",
+  "venue": "Lola Kulturzentrum"
+ },
+ {
+  "starts_at": "2027-04-02T00:00:00+02:00",
   "title": "Leony - When The Lights Go Out Tour 2027",
   "url": "https://www.concert-news.de/konzertkalender/#2027-04-02-leony-when-the-lights-go-out-tour-2027-grosse-freiheit-36",
   "venue": "Grosse Freiheit 36"
@@ -4066,6 +4036,12 @@
   "title": "AUDIO88",
   "url": "https://www.concert-news.de/konzertkalender/#2027-04-09-audio88-knust",
   "venue": "Knust"
+ },
+ {
+  "starts_at": "2027-04-09T00:00:00+02:00",
+  "title": "Bergitta Victor Trio",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-04-09-bergitta-victor-trio-lola-kulturzentrum",
+  "venue": "Lola Kulturzentrum"
  },
  {
   "starts_at": "2027-04-09T00:00:00+02:00",
@@ -4585,6 +4561,12 @@
  },
  {
   "starts_at": "2027-04-23T00:00:00+02:00",
+  "title": "At The Oasis",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-04-23-at-the-oasis-lola-kulturzentrum",
+  "venue": "Lola Kulturzentrum"
+ },
+ {
+  "starts_at": "2027-04-23T00:00:00+02:00",
   "title": "Kat Frankie - B O D I E S",
   "url": "https://www.concert-news.de/konzertkalender/#2027-04-23-kat-frankie-b-o-d-i-e-s-elbphilharmonie",
   "venue": "Elbphilharmonie"
@@ -4656,6 +4638,12 @@
   "venue": "Molotow"
  },
  {
+  "starts_at": "2027-04-24T00:00:00+02:00",
+  "title": "Shiny's Ballroom",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-04-24-shiny-s-ballroom-lola-kulturzentrum",
+  "venue": "Lola Kulturzentrum"
+ },
+ {
   "starts_at": "2027-04-25T00:00:00+02:00",
   "title": "Alfie Jukes",
   "url": "https://www.concert-news.de/konzertkalender/#2027-04-25-alfie-jukes-knust",
@@ -4666,6 +4654,12 @@
   "title": "Assane Badiane",
   "url": "https://www.concert-news.de/konzertkalender/#2027-04-25-assane-badiane-markthalle",
   "venue": "Markthalle"
+ },
+ {
+  "starts_at": "2027-04-25T00:00:00+02:00",
+  "title": "Lansdowne",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-04-25-lansdowne-gruenspan",
+  "venue": "Gruenspan"
  },
  {
   "starts_at": "2027-04-25T00:00:00+02:00",
@@ -5563,6 +5557,12 @@
  },
  {
   "starts_at": "2027-06-08T00:00:00+02:00",
+  "title": "Iggy Pop",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-06-08-iggy-pop-stadtpark",
+  "venue": "Stadtpark"
+ },
+ {
+  "starts_at": "2027-06-08T00:00:00+02:00",
   "title": "The Grogans",
   "url": "https://www.concert-news.de/konzertkalender/#2027-06-08-the-grogans-molotow",
   "venue": "Molotow"
@@ -5632,6 +5632,12 @@
   "title": "Hurts",
   "url": "https://www.concert-news.de/konzertkalender/#2027-06-16-hurts-stadtpark",
   "venue": "Stadtpark"
+ },
+ {
+  "starts_at": "2027-06-16T00:00:00+02:00",
+  "title": "Iggi Kelly",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-06-16-iggi-kelly-kent-club",
+  "venue": "KENT Club"
  },
  {
   "starts_at": "2027-06-18T00:00:00+02:00",
@@ -5835,6 +5841,12 @@
   "starts_at": "2027-08-29T00:00:00+02:00",
   "title": "Helge Schneider",
   "url": "https://www.concert-news.de/konzertkalender/#2027-08-29-helge-schneider-stadtpark",
+  "venue": "Stadtpark"
+ },
+ {
+  "starts_at": "2027-09-01T00:00:00+02:00",
+  "title": "Philipp Poisel",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-09-01-philipp-poisel-stadtpark",
   "venue": "Stadtpark"
  },
  {
@@ -6463,6 +6475,12 @@
  },
  {
   "starts_at": "2027-11-16T00:00:00+01:00",
+  "title": "Dub Fx",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-11-16-dub-fx-knust",
+  "venue": "Knust"
+ },
+ {
+  "starts_at": "2027-11-16T00:00:00+01:00",
   "title": "Frank Turner & The Sleeping Souls | Skinny Lister | Beans on Toast",
   "url": "https://www.concert-news.de/konzertkalender/#2027-11-16-frank-turner-the-sleeping-souls-skinny-lister-beans-on-toast-sporthalle-hamburg",
   "venue": "Sporthalle Hamburg"
@@ -6592,6 +6610,12 @@
   "title": "makko",
   "url": "https://www.concert-news.de/konzertkalender/#2027-12-09-makko-sporthalle-hamburg",
   "venue": "Sporthalle Hamburg"
+ },
+ {
+  "starts_at": "2027-12-10T00:00:00+01:00",
+  "title": "Fidi Steinbeck",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-12-10-fidi-steinbeck-lola-kulturzentrum",
+  "venue": "Lola Kulturzentrum"
  },
  {
   "starts_at": "2027-12-11T00:00:00+01:00",
