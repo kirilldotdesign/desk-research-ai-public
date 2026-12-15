@@ -134,7 +134,7 @@ class RadarDbTest(unittest.TestCase):
 
         for n in range(7):
             self.add(f"e{n}", {"never": 0.1, "harsh_noise": 0.3 + 0.01 * n})
-        day = datetime(2026, 12, 9, 10, 5, tzinfo=BERLIN)
+        day = self.now.replace(hour=10, minute=5, second=0, microsecond=0)  # T69: the events are counted from now
         sent = []
         send = lambda c, t, k: sent.append((c, t, k))  # noqa: E731
         self.assertFalse(send_daily(self.conn, send, TH, day.replace(hour=9)))
@@ -153,7 +153,7 @@ class RadarDbTest(unittest.TestCase):
         self.conn.execute(
             "INSERT INTO votes (finding_id, chat_id, channel, vote) VALUES (%s, 1, 'push', -1)", (self.ids["voted"],)
         )
-        day = datetime(2026, 12, 9, 10, 5, tzinfo=BERLIN)
+        day = self.now.replace(hour=10, minute=5, second=0, microsecond=0)  # T69: the events are counted from now
         send = lambda c, t, k: None  # noqa: E731
         self.assertTrue(send_daily(self.conn, send, TH, day))
         first = {r[0] for r in self.conn.execute("SELECT finding_id FROM radar_cards").fetchall()}
@@ -170,7 +170,7 @@ class RadarDbTest(unittest.TestCase):
         self.add("too far", {"never": 0.1, "harsh_noise": 0.2})  # 0.30 below 0.50: under the floor
         sent = []
         send = lambda c, t, k: sent.append(t)  # noqa: E731
-        self.assertTrue(send_daily(self.conn, send, TH, datetime(2026, 12, 9, 11, 0, tzinfo=BERLIN)))
+        self.assertTrue(send_daily(self.conn, send, TH, self.now.replace(hour=11, minute=0)))
         self.assertEqual(sent, [DAILY_EMPTY_TEXT])
         self.assertIn("too far", self.titles())  # /radar still shows the full picture
 
