@@ -44,10 +44,10 @@ services:
     environment:
       - BLOCK=bot
       - PORT=8080
-    ports:
-      - "127.0.0.1:8471:8080"  # SPEC 2 part 15 T80: only this machine; tailscale serve passes it to the tailnet
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/desk_research
       - TELEGRAM_TOKEN=${TELEGRAM_TOKEN}
+    ports:
+      - "127.0.0.1:8471:8080"  # SPEC 2 part 15 T80: only this machine; tailscale serve passes it to the tailnet
     depends_on:
       postgres:
         condition: service_healthy
