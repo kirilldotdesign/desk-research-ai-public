@@ -165,13 +165,13 @@ class RadarDbTest(unittest.TestCase):
         self.assertEqual({r[0] for r in second}, {self.ids["e0"], self.ids["e1"]})  # the two left, no repeats
 
     def test_t56_nothing_left_one_line_and_floor(self):
-        from bot.radar import DAILY_EMPTY_TEXT, send_daily
+        from bot.radar import send_daily
 
         self.add("too far", {"never": 0.1, "harsh_noise": 0.2})  # 0.30 below 0.50: under the floor
         sent = []
         send = lambda c, t, k: sent.append(t)  # noqa: E731
         self.assertTrue(send_daily(self.conn, send, TH, self.now.replace(hour=11, minute=0)))
-        self.assertEqual(sent, [DAILY_EMPTY_TEXT])
+        self.assertEqual(sent, ["<b>Radar</b>\n\nHeute nichts. Geprüft: 1 Abend, 7 Tage."])  # T71
         self.assertIn("too far", self.titles())  # /radar still shows the full picture
 
     def press_through_bot(self, data, message_id=5):

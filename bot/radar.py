@@ -14,6 +14,7 @@ Buttons of radars sent before T40 (no number) recompute the list as of the messa
 
 SPEC 2 part 9 T56: every day from 10:00 Hamburg, once, a daily radar of 5 cards — only events not shown in an
 earlier radar and not voted on, and not further than FLOOR below a threshold; none left: one line, not silence.
+SPEC 2 part 13 T71: that line is "Deine Woche" — the pushed evenings of the week (bot/week.py).
 """
 
 import html
@@ -22,9 +23,9 @@ import urllib.error
 from datetime import datetime, timedelta, timezone
 
 import db
-from bot import push, series, why
+from bot import push, series, week, why
 from bot.events import BERLIN, when
-from worker import learn
+from worker import learn, seen
 from worker.taste import evidence, is_stop, stop_max, wants_push
 
 SERVICE = "bot"
@@ -44,7 +45,6 @@ LABELS = {
 }
 DONE_TEXT = "<b>Radar durch.</b>\n\nDanke! Deine 👍 / 👎 sind gespeichert. Nächster Radar morgen, sofort: /radar"
 EMPTY_TEXT = "<b>Radar</b>\n\nDiese Woche nichts knapp daneben."
-DAILY_EMPTY_TEXT = "<b>Radar</b>\n\nHeute nichts knapp daneben."
 
 
 def reason(jev, thresholds):
@@ -226,13 +226,16 @@ def send_radar(conn, send, chat_ids, thresholds=None, now=None, size=SIZE, fresh
     rows = pick(conn, thresholds, now, size, fresh)
     radar_id = freeze(conn, rows) if rows else None
     text, keyboard = card(rows, 0, thresholds, radar_id, learn.event_matches(conn, [row[0] for row in rows]))
+    listed = []
     if not rows and fresh:  # T56: a day without near misses says so — silence looks like a breakdown
-        text = DAILY_EMPTY_TEXT
+        # SPEC 2 part 13 T71: "Deine Woche" — the pushed evenings of the week; nothing: how much was checked
+        text, listed = week.message(conn, now or datetime.now(BERLIN), thresholds, seen.acts(push.taste()))
     for chat_id in chat_ids:
         try:
             send(chat_id, text, keyboard)
         except urllib.error.HTTPError as error:
             db.log(SERVICE, f"радар, чат {chat_id}: не доставлено, ответ {error.code}")
+    week.note(conn, listed)
     return len(rows)
 
 

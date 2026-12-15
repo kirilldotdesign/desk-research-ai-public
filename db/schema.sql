@@ -259,3 +259,9 @@ WITH done AS (INSERT INTO schema_fixes (name) VALUES ('T70 series out') ON CONFL
 INSERT INTO series_out (finding_id, chat_id, created_at)
 SELECT v.finding_id, v.chat_id, v.voted_at FROM votes v, done WHERE v.vote < 0
 ON CONFLICT DO NOTHING;
+
+-- SPEC 2 part 13 T71: pushed evenings listed in "Deine Woche" (an evening comes at most twice)
+CREATE TABLE IF NOT EXISTS week_lines (
+    finding_id  INTEGER NOT NULL REFERENCES findings(id) ON DELETE CASCADE,
+    sent_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
