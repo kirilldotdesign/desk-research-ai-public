@@ -16,13 +16,14 @@ import os
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import db
-from bot import dna, proposals, push, radar, reminder, taste_view, why
+from bot import dna, overview_page, proposals, push, radar, reminder, taste_view, why
 from bot.events import BERLIN, digest_days, digest_title, event_line, today_in_hamburg, window
 from worker.taste import evidence, wants_push
 
@@ -547,13 +548,20 @@ def render_page(conn):
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        path = self.path.split("?")[0]
+        path, _, query = self.path.partition("?")
         try:
             with db.connect() as conn:
                 if path == "/health":
                     conn.execute("SELECT 1")
                     body, status, kind = b"ok", 200, "text/plain"
-                elif path == "/":
+                elif path == "/":  # SPEC 2 part 15 T79: the overview; the old feed moved to /lenta
+                    params = {k: v[0] for k, v in urllib.parse.parse_qs(query).items()}
+                    body, status, kind = (
+                        overview_page.render(conn, params).encode("utf-8"),
+                        200,
+                        "text/html; charset=utf-8",
+                    )
+                elif path == "/lenta":
                     body, status, kind = (
                         render_page(conn).encode("utf-8"),
                         200,
