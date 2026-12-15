@@ -265,3 +265,14 @@ CREATE TABLE IF NOT EXISTS week_lines (
     finding_id  INTEGER NOT NULL REFERENCES findings(id) ON DELETE CASCADE,
     sent_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- SPEC 2 part 15 T77: what every source gave in every collector run (the overview page shows the last 14)
+CREATE TABLE IF NOT EXISTS source_runs (
+    run_id     INTEGER NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+    source_id  INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
+    in_window  INTEGER NOT NULL DEFAULT 0,    -- events of the next 14 days the page gave
+    new        INTEGER NOT NULL DEFAULT 0,    -- of them new in the base
+    error      TEXT,                          -- the page did not come (HTTP error, timeout, parser)
+    at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (run_id, source_id)
+);

@@ -189,6 +189,16 @@ def save(conn, source_id, run_id, event, from_aggregator=False):
     return row is not None
 
 
+def note_source(conn, run_id, source_id, in_window, new, error=None):
+    """SPEC 2 part 15 T77: one row per source and run — the overview page shows how each source collects."""
+    conn.execute(
+        """INSERT INTO source_runs (run_id, source_id, in_window, new, error) VALUES (%s, %s, %s, %s, %s)
+           ON CONFLICT (run_id, source_id) DO UPDATE SET in_window = EXCLUDED.in_window, new = EXCLUDED.new,
+           error = EXCLUDED.error""",
+        (run_id, source_id, in_window, new, error),
+    )
+
+
 def main():
     conn = db.connect()
     db.init_schema(conn)
@@ -206,10 +216,12 @@ def main():
                 # one broken source does not stop the run
                 db.log(SERVICE, f"источник «{name}» недоступен: {error}")
                 broken.append(f"{name}: {str(error)[:80]}")
+                note_source(conn, run_id, source_id, 0, 0, str(error)[:300])
                 continue
             if not events:  # the page came, but nothing was found: layout change or a block page
                 broken.append(f"{name}: 0 событий")
             new = sum(save(conn, source_id, run_id, e, kind in AGGREGATORS) for e in events)
+            note_source(conn, run_id, source_id, len(events), new)
             total_new += new
             db.progress_run(
                 conn,
