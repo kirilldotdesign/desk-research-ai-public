@@ -609,7 +609,7 @@ Kirill 15.12: «wir brauchen keinen Coolify mehr, das war ja nur für Schulzweck
 ### KPI
 | KPI | Тип | Порог | До | После |
 |---|---|---|---|---|
-| Строки в `votes`, `taste_dna`, `vote_texts`, `taste_aspects`, `series_out`, `subscribers` после переезда | работает ли | 100 % | считается при `export` | |
+| Строки в `votes`, `taste_dna`, `vote_texts`, `taste_aspects`, `series_out`, `subscribers` после переезда | работает ли | 100 % | `export` 15.12 20:18 (`aef526e`, 400 910 байт, 3747 строк): votes 4, taste_dna 3, vote_texts 0, taste_aspects 0, series_out 3, subscribers 1 (findings / materials 1710, radar_cards 23) | |
 | Дни после переезда со сбором в 06:00 и сообщением в 10:00 | работает ли | 7 из 7 | — | |
 | Коммит в `master` → работает на сервере | работает ли | тот же день, без Kirill | 5 дней (T66–T68) | |
 
