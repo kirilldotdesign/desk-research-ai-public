@@ -15,13 +15,15 @@ class ComposeTest(unittest.TestCase):
         self.text = COMPOSE.read_text()
         self.compose = yaml.safe_load(self.text)
 
-    def test_no_coolify_values_no_open_port_every_service_restarts(self):
+    def test_no_coolify_values_ports_only_on_localhost_every_service_restarts(self):
         self.assertNotIn("SERVICE_", self.text)
         services = self.compose["services"]
         self.assertEqual(set(services), {"postgres", "worker", "bot"})
         for name, service in services.items():
-            self.assertNotIn("ports", service, name)
+            for port in service.get("ports", []):  # T80: only the overview page, only on this machine
+                self.assertTrue(port.startswith("127.0.0.1:"), (name, port))
             self.assertEqual(service.get("restart"), "unless-stopped", name)
+        self.assertEqual(services["bot"]["ports"], ["127.0.0.1:8471:8080"])
         self.assertNotIn("MINI_APP_URL", self.text)
 
     def test_the_bot_has_what_the_code_reads(self):
