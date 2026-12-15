@@ -583,6 +583,10 @@ Kirill 15.12: «wir brauchen keinen Coolify mehr, das war ja nur für Schulzweck
 ### Задачи (одна задача = один коммит с тестом, где есть код)
 - **T72 Проверка сервера (без изменений):** `ssh finance`: свободная память и диск, `docker compose version`.
   Tailscale SSH может один раз попросить Kirill подтвердить вход в браузере.
+  Сделано 15.12: свободно 2,8 GB RAM и 13 GB диска (64 % занято), Docker Compose v5.1.3, git 2.43, часовой пояс сервера
+  Europe/Berlin → сбор в cron `0 7 * * *` (= 06:00 UTC, как в Coolify). Подготовлено: репо в `~/projects/hamburg-clubnacht`,
+  `.env` (600) со сгенерированным паролем Postgres и пустыми `TELEGRAM_TOKEN` / `OPENROUTER_API_KEY`, образы собраны,
+  ничего не запущено.
 - **T73 `docker-compose.hetzner.yml`:** те же три сервиса, без `SERVICE_*` Coolify (переменные из `.env` на сервере,
   `.env` не в репо), `restart: unless-stopped`, наружу ни одного порта. Сбор — cron хоста в 06:00 UTC, как сейчас:
   `docker compose exec -T worker python main.py collector`. Тест: в файле нет `SERVICE_`, нет `ports:`, у всех
