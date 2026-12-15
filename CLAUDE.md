@@ -1,8 +1,8 @@
 # hamburg-clubnacht
 
 Форк `vasilievyakov/desk-research-ai-public` (курс AI Builders Lab). Сейчас это шаблон «разговоры об AI»,
-цель — дайджест клубных событий Гамбурга в Telegram. Деплой: Coolify курса, проект «Kirill Clubnacht»,
-Git Source = этот форк, ветка `master`. Схема блоков и запуск — в `README.md`.
+цель — дайджест клубных событий Гамбурга в Telegram. Работает на своём сервере `finance` (Hetzner, `ssh finance`,
+только Tailscale) в `~/projects/hamburg-clubnacht`, `docker-compose.hetzner.yml`, ветка `master`. Схема блоков и запуск — в `README.md`.
 
 ## Правила работы
 
@@ -24,9 +24,13 @@ Git Source = этот форк, ветка `master`. Схема блоков и 
 6. **Отклонения от спеки — до коммита.** Пришлось сделать иначе, чем написано → сначала сказать Kirill,
    потом коммит.
 7. **Никаких ключей в репо.** `OPENROUTER_API_KEY`, `TELEGRAM_TOKEN`, `DATABASE_URL` живут только
-   в переменных Coolify / локальном `.env` (он в `.gitignore`). Ключи не печатать в чат и в логи.
+   в `.env` на сервере / локальном `.env` (он в `.gitignore`). Ключи не печатать в чат и в логи.
 
 ## Деплой
 
-`git push` в `master` → в Coolify Redeploy → Scheduled Tasks → `collector` → Execute Now.
-Push в `master` Claude делает сам после зелёных тестов и коммита (Kirill, 04.12.2026; разрешение в `.claude/settings.local.json`).
+После зелёных тестов, коммита и `git push` в `master` Claude деплоит сам:
+`ssh finance 'cd ~/projects/hamburg-clubnacht && git pull -q && docker compose -f docker-compose.hetzner.yml up -d --build'`.
+Сбор — cron на сервере в 07:00 (Europe/Berlin), лог `~/projects/hamburg-clubnacht/collector.log`; вручную:
+`docker compose -f docker-compose.hetzner.yml exec -T worker python main.py collector`.
+База — контейнер `clubnacht-postgres-1`: `docker exec clubnacht-postgres-1 psql -U clubnacht -d desk_research`.
+С 15.12.2026 (SPEC часть 14); Coolify курса остановлен, не удалён.

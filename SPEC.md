@@ -602,6 +602,10 @@ Kirill 15.12: «wir brauchen keinen Coolify mehr, das war ja nur für Schulzweck
   3. `export` в Coolify → архив в Telegram → Kirill кладёт его в `~/Downloads` → Claude по `scp` на сервер → `import`.
   4. `docker compose -f docker-compose.hetzner.yml up -d`, `/status` в боте, ручной сбор.
   5. Приложение в Coolify **не удалять** неделю, пока замер «после» не зелёный. Удаление — отдельно, с подтверждением.
+  Сделано 15.12: Coolify остановлен 21:29 (без Docker Cleanup — сервер общий; том базы остался), архив по `scp` на
+  сервер, `import` → OK, все три сервиса подняты, второго опрашивающего бота нет (`getUpdates` без 409), cron
+  `0 7 * * *` записан, ручной сбор прошёл (новых 0, Kampnagel 0 — как в бэклоге). Ключ OpenRouter попал в чат при
+  вставке — после переезда заменить в OpenRouter (бэклог).
 - **T76 Деплой в `CLAUDE.md`:** `git push` → `ssh finance 'cd ~/projects/hamburg-clubnacht && git pull &&
   docker compose -f docker-compose.hetzner.yml up -d --build'`. Это делает Claude сам после зелёных тестов,
   как раньше push. Строку про Coolify убрать. Память `coolify-live-db` заменить на «база на finance».
@@ -609,7 +613,7 @@ Kirill 15.12: «wir brauchen keinen Coolify mehr, das war ja nur für Schulzweck
 ### KPI
 | KPI | Тип | Порог | До | После |
 |---|---|---|---|---|
-| Строки в `votes`, `taste_dna`, `vote_texts`, `taste_aspects`, `series_out`, `subscribers` после переезда | работает ли | 100 % | `export` 15.12 20:18 (`aef526e`, 400 910 байт, 3747 строк): votes 4, taste_dna 3, vote_texts 0, taste_aspects 0, series_out 3, subscribers 1 (findings / materials 1710, radar_cards 23) | |
+| Строки в `votes`, `taste_dna`, `vote_texts`, `taste_aspects`, `series_out`, `subscribers` после переезда | работает ли | 100 % | `export` 15.12 20:18 (`aef526e`, 400 910 байт, 3747 строк): votes 4, taste_dna 3, vote_texts 0, taste_aspects 0, series_out 3, subscribers 1 (findings / materials 1710, radar_cards 23) | **100 %** (15.12 21:30, `import` на finance: все 16 таблиц совпали, «OK»; следующий прогон — № 261) |
 | Дни после переезда со сбором в 06:00 и сообщением в 10:00 | работает ли | 7 из 7 | — | |
 | Коммит в `master` → работает на сервере | работает ли | тот же день, без Kirill | 5 дней (T66–T68) | |
 
@@ -625,6 +629,8 @@ Kirill 15.12: «wir brauchen keinen Coolify mehr, das war ja nur für Schulzweck
 ---
 
 ### Бэклог
+- **Ключ OpenRouter заменить** (15.12): старый попал в чат при вставке. Новый ключ в OpenRouter → `.env` на `finance` → `docker compose … up -d`, старый удалить.
+- **Сводка пишет «… и ещё N в ленте»**, а ленты (Mini App) больше нет (часть 14).
 - **Деплой не проверяется** (15.12): T66–T68 пять дней лежали в `master`, а в Coolify работал старый код. Идея:
   `/status` показывает коммит, который сейчас работает (`SOURCE_COMMIT` от Coolify), рядом с последним из `master`.
 - **Golden Pudel Club: вторая ступень читает пустую страницу** (замер 10.12, 6 из 6): текст события берётся только
