@@ -142,6 +142,8 @@ def setup(conn):
                 }
             },
         )
+    else:  # SPEC 2 part 14 T73: no Mini App on our server — Telegram keeps the old "Лента" button until told
+        api("setChatMenuButton", {"menu_button": {"type": "default"}})
     # before the first subscriber, old findings count as sent: the bot pushes only what comes later
     if not conn.execute("SELECT 1 FROM subscribers LIMIT 1").fetchone():
         marked = conn.execute(
