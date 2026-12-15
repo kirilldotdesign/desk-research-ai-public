@@ -8,7 +8,7 @@ import urllib.error
 from datetime import datetime
 
 import db
-from bot import push
+from bot import push, series
 from bot.events import BERLIN, event_line
 from worker import seen
 
@@ -17,8 +17,10 @@ HOUR = 10
 
 
 def today_rows(conn, day):
-    """(finding id, starts_at, venue, title, summary, url, artists) pushed, on this Hamburg day, no 👎."""
-    return conn.execute(
+    """(finding id, starts_at, venue, title, summary, url, artists) pushed, on this Hamburg day, no 👎
+    (T70: not on another evening of the series either)."""
+    out_series = series.out_keys(conn)
+    rows = conn.execute(
         """SELECT f.id, m.starts_at, coalesce(m.venue, f.entity), m.title, f.summary, m.url, m.artists
            FROM findings f JOIN materials m ON m.id = f.material_id
            WHERE f.taste_pushed_at IS NOT NULL
@@ -27,6 +29,7 @@ def today_rows(conn, day):
            ORDER BY m.starts_at""",
         (day,),
     ).fetchall()
+    return [row for row in rows if not series.is_out(out_series, row[2], row[3])]
 
 
 def text(row, act):

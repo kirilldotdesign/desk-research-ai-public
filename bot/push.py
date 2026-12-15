@@ -12,7 +12,7 @@ from functools import lru_cache
 
 import db
 from bot.events import event_line
-from bot import why
+from bot import series, why
 from worker import learn, seen as seen_acts
 from worker.taste import evidence, load, seen, stopped, wants_push
 
@@ -140,8 +140,11 @@ def candidates(conn, thresholds):
     ).fetchall()
     dna_words = learn.liked(conn)
     known = seen_acts.acts(taste())
+    out_series = series.out_keys(conn)  # SPEC 2 part 13 T70: 👎 = the whole series
     out = []
     for row in rows:
+        if series.is_out(out_series, row[4], row[5]):
+            continue
         if waits_for_second_step(row[1], row[8], row[4], row[9], thresholds, dna_words, row[5]):
             continue
         act = sameheads_act(row[1], row[11], row[5], thresholds, known)
@@ -188,6 +191,7 @@ def store_vote(conn, finding_id, chat_id, channel, vote, shown=None, thresholds=
            DO UPDATE SET vote = EXCLUDED.vote, voted_at = now(), seen = coalesce(votes.seen, EXCLUDED.seen)""",
         (finding_id, chat_id, channel, vote, None if snapshot is None else json.dumps(snapshot)),
     )
+    series.mark(conn, finding_id, chat_id, vote)  # SPEC 2 part 13 T70
 
 
 def record_vote(conn, chat_id, data):

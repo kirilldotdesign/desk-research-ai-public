@@ -1,7 +1,9 @@
-"""SPEC 2 part 6 T47: /taste — Kirill's taste DNA as a word cloud, each word can be switched off (✕)."""
+"""SPEC 2 part 6 T47: /taste — Kirill's taste DNA as a word cloud, each word can be switched off (✕).
+SPEC 2 part 13 T70: the series a 👎 keeps out, each with ↺ to let it back in."""
 
 import html
 
+from bot import series
 from worker import learn
 
 LABELS = {
@@ -51,10 +53,22 @@ def texts_part(conn, chat_id):
     return lines, [[{"text": f"🗑 {title[:24]}", "callback_data": f"kd{text_id}"}] for text_id, title, _t in rows]
 
 
+def series_part(conn):
+    """T70: "Ausgeschlossen: Punkerstammtisch · Hafenklang" with [↺ Punkerstammtisch] per series."""
+    rows = series.active(conn)
+    if not rows:
+        return [], []
+    lines = ["", "<b>Ausgeschlossen</b> (👎 gilt für alle Termine)"]
+    lines += [f"• {html.escape(title[:40])} · {html.escape(venue or '')}" for _fid, title, venue in rows]
+    return lines, [[{"text": f"↺ {title[:24]}", "callback_data": f"so{fid}"}] for fid, title, _venue in rows]
+
+
 def view(conn, chat_id=None):
     """(text, keyboard) of /taste."""
     words = list(learn.words(conn).items())
     why_lines, why_buttons = texts_part(conn, chat_id)
+    out_lines, out_buttons = series_part(conn)
+    why_lines, why_buttons = out_lines + why_lines, out_buttons + why_buttons
     if not words:
         text = ("<b>Deine Geschmacks-DNA</b>\n\nNoch leer. Drück 👍 oder 👎 unter einem Event und bestätige, "
                 "was ich mir merken soll.")
@@ -75,7 +89,12 @@ def view(conn, chat_id=None):
 
 
 def press(conn, data, chat_id=None):
-    """'tm<key>' -> (toast, text, keyboard) after switching the word; None for a foreign button."""
+    """'tm<key>' -> (toast, text, keyboard) after switching the word; 'so<finding id>' -> the series is back (T70);
+    None for a foreign button."""
+    if data and data.startswith("so") and data[2:].isdigit():
+        title = series.lift(conn, int(data[2:]))
+        text, keyboard = view(conn, chat_id)
+        return (f"{title[:40]}: wieder dabei" if title else ""), text, keyboard
     if not data or not data.startswith("tm") or len(data) != 10:
         return None
     word = learn.toggle(conn, data[2:])

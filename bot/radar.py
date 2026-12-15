@@ -22,7 +22,7 @@ import urllib.error
 from datetime import datetime, timedelta, timezone
 
 import db
-from bot import push, why
+from bot import push, series, why
 from bot.events import BERLIN, when
 from worker import learn
 from worker.taste import evidence, is_stop, stop_max, wants_push
@@ -86,12 +86,14 @@ def pick(conn, thresholds, now=None, size=SIZE, fresh=False):
         (now, now + timedelta(days=DAYS)),
     ).fetchall()
     strong = learn.liked(conn, at_least=learn.STAGE_RADAR)
+    out_series, own_vote = series.out_keys(conn), series.voted(conn)  # SPEC 2 part 13 T70: 👎 = the whole series
     scored = [
         (closeness(jev, thresholds) + (BOOST if strong and learn.matches(text, strong, limit=1) else 0.0),
          starts_at, (fid, starts_at, venue, title, summary, url, jev))
         for fid, jev, artist, starts_at, venue, title, summary, url, text, own, extra in rows
         if stop_max(jev, thresholds) < RADAR_NEVER
         and fid not in skip
+        and (fid in own_vote or not series.is_out(out_series, venue, title))
         and (not fresh or above_floor(jev, thresholds))
         # SPEC 2 part 9 T57: only with evidence (as a push, T55); a match with evidence is a push, not a card
         and evidence(jev, artist, thresholds, title, own, extra)

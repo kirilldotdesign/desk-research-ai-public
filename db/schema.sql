@@ -245,3 +245,17 @@ WITH done AS (INSERT INTO schema_fixes (name) VALUES ('T66 hafenklang vorschau')
 UPDATE findings f SET extra = NULL, enriched_at = NULL
 FROM materials m, done
 WHERE m.id = f.material_id AND m.url LIKE 'https://www.hafenklang.com/%' AND m.starts_at >= now();
+
+-- SPEC 2 part 13 T70: a 👎 keeps the whole series out (same venue + title, compared in bot/series.py);
+-- undone_at: lifted with ↺ in /taste or by a 👍 on the same evening. Every 👎 given before T70 counts too.
+CREATE TABLE IF NOT EXISTS series_out (
+    finding_id  INTEGER NOT NULL REFERENCES findings(id) ON DELETE CASCADE,
+    chat_id     BIGINT NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    undone_at   TIMESTAMPTZ,
+    PRIMARY KEY (finding_id, chat_id)
+);
+WITH done AS (INSERT INTO schema_fixes (name) VALUES ('T70 series out') ON CONFLICT DO NOTHING RETURNING name)
+INSERT INTO series_out (finding_id, chat_id, created_at)
+SELECT v.finding_id, v.chat_id, v.voted_at FROM votes v, done WHERE v.vote < 0
+ON CONFLICT DO NOTHING;
