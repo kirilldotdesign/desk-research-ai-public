@@ -1,7 +1,7 @@
 # hamburg-clubnacht
 
 Форк `vasilievyakov/desk-research-ai-public` (курс AI Builders Lab). Сейчас это шаблон «разговоры об AI»,
-цель — дайджест клубных событий Гамбурга в Telegram. Работает на своём сервере `hetzner` (`ssh hetzner`, старое имя `finance` тоже работает;
+цель — дайджест клубных событий Гамбурга в Telegram. Работает на своём сервере `hetzner` (`ssh hetzner`,
 только Tailscale) в `~/projects/hamburg-clubnacht`, `docker-compose.hetzner.yml`, ветка `master`. Схема блоков и запуск — в `README.md`.
 
 ## Правила работы
