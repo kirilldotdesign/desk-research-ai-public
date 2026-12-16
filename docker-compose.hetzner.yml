@@ -1,8 +1,8 @@
-# SPEC 2 part 14 T73: the whole system on our own server (hetzner; Tailscale name still finance), without the course's Coolify.
+# SPEC 2 part 14 T73: the whole system on our own server (hetzner), without the course's Coolify.
 # Values come from .env next to this file (not in the repo): POSTGRES_USER, POSTGRES_PASSWORD, TELEGRAM_TOKEN,
 # OPENROUTER_API_KEY. No port is open to the internet: the bot polls Telegram itself, the Mini App is off (Kirill 15.12:
 # "nie benutzt"). The overview page (SPEC 2 part 15) listens on 127.0.0.1:8471 only; tailscale serve publishes it in
-# the tailnet: tailscale serve --bg --https=8444 http://127.0.0.1:8471 -> https://finance.tail2310c6.ts.net:8444
+# the tailnet: tailscale serve --bg --https=8444 http://127.0.0.1:8471 -> https://hetzner.tail2310c6.ts.net:8444
 # The daily collection is a cron job on the host, 07:00 Berlin (06:00 UTC, as on Coolify):
 #   0 7 * * * cd ~/projects/hamburg-clubnacht && docker compose -f docker-compose.hetzner.yml exec -T worker python main.py collector
 # Deploy: git pull && docker compose -f docker-compose.hetzner.yml up -d --build
