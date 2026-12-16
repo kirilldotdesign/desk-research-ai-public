@@ -1,7 +1,7 @@
 # hamburg-clubnacht
 
 Форк `vasilievyakov/desk-research-ai-public` (курс AI Builders Lab). Сейчас это шаблон «разговоры об AI»,
-цель — дайджест клубных событий Гамбурга в Telegram. Работает на своём сервере `finance` (Hetzner, `ssh finance`,
+цель — дайджест клубных событий Гамбурга в Telegram. Работает на своём сервере `hetzner` (`ssh hetzner`, старое имя `finance` тоже работает;
 только Tailscale) в `~/projects/hamburg-clubnacht`, `docker-compose.hetzner.yml`, ветка `master`. Схема блоков и запуск — в `README.md`.
 
 ## Правила работы
@@ -29,7 +29,7 @@
 ## Деплой
 
 После зелёных тестов, коммита и `git push` в `master` Claude деплоит сам:
-`ssh finance 'cd ~/projects/hamburg-clubnacht && git pull -q && docker compose -f docker-compose.hetzner.yml up -d --build'`.
+`ssh hetzner 'cd ~/projects/hamburg-clubnacht && git pull -q && docker compose -f docker-compose.hetzner.yml up -d --build'`.
 Сбор — cron на сервере в 07:00 (Europe/Berlin), лог `~/projects/hamburg-clubnacht/collector.log`; вручную:
 `docker compose -f docker-compose.hetzner.yml exec -T worker python main.py collector`.
 База — контейнер `clubnacht-postgres-1`: `docker exec clubnacht-postgres-1 psql -U clubnacht -d desk_research`.

@@ -1,4 +1,4 @@
-# SPEC 2 part 14 T73: the whole system on our own server (finance, Hetzner), without the course's Coolify.
+# SPEC 2 part 14 T73: the whole system on our own server (hetzner; Tailscale name still finance), without the course's Coolify.
 # Values come from .env next to this file (not in the repo): POSTGRES_USER, POSTGRES_PASSWORD, TELEGRAM_TOKEN,
 # OPENROUTER_API_KEY. No port is open to the internet: the bot polls Telegram itself, the Mini App is off (Kirill 15.12:
 # "nie benutzt"). The overview page (SPEC 2 part 15) listens on 127.0.0.1:8471 only; tailscale serve publishes it in
