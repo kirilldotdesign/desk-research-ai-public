@@ -1,83 +1,5 @@
 [
  {
-  "starts_at": "2026-12-15T00:00:00+01:00",
-  "title": "Ariana Baborie",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-15-ariana-baborie-markthalle",
-  "venue": "Markthalle"
- },
- {
-  "starts_at": "2026-12-15T00:00:00+01:00",
-  "title": "Fejká",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-15-fejk-ms-stubnitz",
-  "venue": "MS Stubnitz"
- },
- {
-  "starts_at": "2026-12-15T00:00:00+01:00",
-  "title": "LORD OF THE LOST",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-15-lord-of-the-lost-logo",
-  "venue": "Logo"
- },
- {
-  "starts_at": "2026-12-15T00:00:00+01:00",
-  "title": "Michy Reincke & Die Band",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-15-michy-reincke-die-band-schmidts-tivoli",
-  "venue": "Schmidts Tivoli"
- },
- {
-  "starts_at": "2026-12-15T00:00:00+01:00",
-  "title": "Rea Garvey's Christmas Calling",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-15-rea-garvey-s-christmas-calling-cch-congress-centrum",
-  "venue": "CCH Congress Centrum"
- },
- {
-  "starts_at": "2026-12-15T00:00:00+01:00",
-  "title": "RIAN - Blumendisko Tour 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-15-rian-blumendisko-tour-2026-grosse-freiheit-36",
-  "venue": "Grosse Freiheit 36"
- },
- {
-  "starts_at": "2026-12-15T00:00:00+01:00",
-  "title": "Sing dela Sing: Alle singen - all night long",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-15-sing-dela-sing-alle-singen-all-night-long-gruenspan",
-  "venue": "Gruenspan"
- },
- {
-  "starts_at": "2026-12-15T00:00:00+01:00",
-  "title": "Tingvall Trio - Hamburg Special 26",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-15-tingvall-trio-hamburg-special-26-fabrik",
-  "venue": "Fabrik"
- },
- {
-  "starts_at": "2026-12-16T00:00:00+01:00",
-  "title": "Beaks (at)",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-16-beaks-at-ms-stubnitz",
-  "venue": "MS Stubnitz"
- },
- {
-  "starts_at": "2026-12-16T00:00:00+01:00",
-  "title": "Big Daddy Wilson",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-16-big-daddy-wilson-nica-jazz-club",
-  "venue": "Nica Jazz Club"
- },
- {
-  "starts_at": "2026-12-16T00:00:00+01:00",
-  "title": "Combichrist",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-16-combichrist-knust",
-  "venue": "Knust"
- },
- {
-  "starts_at": "2026-12-16T00:00:00+01:00",
-  "title": "Karwendel",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-16-karwendel-nachtasyl",
-  "venue": "Nachtasyl"
- },
- {
-  "starts_at": "2026-12-16T00:00:00+01:00",
-  "title": "Rebekka Bakken",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-16-rebekka-bakken-elbphilharmonie",
-  "venue": "Elbphilharmonie"
- },
- {
   "starts_at": "2026-12-17T00:00:00+01:00",
   "title": "APÉRO + LOVEBOMB + PIPI",
   "url": "https://www.concert-news.de/konzertkalender/#2026-12-17-ap-ro-lovebomb-pipi-hafenklang",
@@ -2287,12 +2209,6 @@
  },
  {
   "starts_at": "2027-02-25T00:00:00+01:00",
-  "title": "Boondawg",
-  "url": "https://www.concert-news.de/konzertkalender/#2027-02-25-boondawg-fabrik",
-  "venue": "Fabrik"
- },
- {
-  "starts_at": "2027-02-25T00:00:00+01:00",
   "title": "Chris Cain & Band (USA) - Good Intentions Gone Bad Tour 2027",
   "url": "https://www.concert-news.de/konzertkalender/#2027-02-25-chris-cain-band-usa-good-intentions-gone-bad-tour-2027-logo",
   "venue": "Logo"
@@ -4429,6 +4345,12 @@
  },
  {
   "starts_at": "2027-04-17T00:00:00+02:00",
+  "title": "Northlane",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-04-17-northlane-grosse-freiheit-36",
+  "venue": "Grosse Freiheit 36"
+ },
+ {
+  "starts_at": "2027-04-17T00:00:00+02:00",
   "title": "RIKU RAJAMAA",
   "url": "https://www.concert-news.de/konzertkalender/#2027-04-17-riku-rajamaa-logo",
   "venue": "Logo"
@@ -5431,6 +5353,12 @@
  },
  {
   "starts_at": "2027-05-28T00:00:00+02:00",
+  "title": "Kygo",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-05-28-kygo-stadtpark",
+  "venue": "Stadtpark"
+ },
+ {
+  "starts_at": "2027-05-28T00:00:00+02:00",
   "title": "WISECRÄCKER",
   "url": "https://www.concert-news.de/konzertkalender/#2027-05-28-wisecr-cker-logo",
   "venue": "Logo"
@@ -5446,6 +5374,12 @@
   "title": "Bee Gees by Maincourse - Europas Tribute Band des Jahres",
   "url": "https://www.concert-news.de/konzertkalender/#2027-05-29-bee-gees-by-maincourse-europas-tribute-band-des-jahres-cch-congress-centrum",
   "venue": "CCH Congress Centrum"
+ },
+ {
+  "starts_at": "2027-05-29T00:00:00+02:00",
+  "title": "Boondawg",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-05-29-boondawg-fabrik",
+  "venue": "Fabrik"
  },
  {
   "starts_at": "2027-05-29T00:00:00+02:00",
@@ -5599,6 +5533,12 @@
  },
  {
   "starts_at": "2027-06-11T00:00:00+02:00",
+  "title": "Pur",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-06-11-pur-stadtpark",
+  "venue": "Stadtpark"
+ },
+ {
+  "starts_at": "2027-06-11T00:00:00+02:00",
   "title": "The Musical Box",
   "url": "https://www.concert-news.de/konzertkalender/#2027-06-11-the-musical-box-laeiszhalle",
   "venue": "Laeiszhalle"
@@ -5686,6 +5626,12 @@
   "title": "The Hooters - Every Ticket Tells A Story",
   "url": "https://www.concert-news.de/konzertkalender/#2027-07-02-the-hooters-every-ticket-tells-a-story-laeiszhalle",
   "venue": "Laeiszhalle"
+ },
+ {
+  "starts_at": "2027-07-04T00:00:00+02:00",
+  "title": "Primus",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-07-04-primus-stadtpark",
+  "venue": "Stadtpark"
  },
  {
   "starts_at": "2027-07-06T00:00:00+02:00",
@@ -6010,6 +5956,12 @@
   "title": "Tord Gustavsen Trio",
   "url": "https://www.concert-news.de/konzertkalender/#2027-09-19-tord-gustavsen-trio-laeiszhalle",
   "venue": "Laeiszhalle"
+ },
+ {
+  "starts_at": "2027-09-23T00:00:00+02:00",
+  "title": "Anne West",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-09-23-anne-west-hebeb-hne",
+  "venue": "Hebebühne"
  },
  {
   "starts_at": "2027-09-23T00:00:00+02:00",
