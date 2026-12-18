@@ -1,77 +1,5 @@
 [
  {
-  "starts_at": "2026-12-18T00:00:00+01:00",
-  "title": "A'coma - Nordberliner Hochkultour",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-18-a-coma-nordberliner-hochkultour-bahnhof-pauli",
-  "venue": "Bahnhof Pauli"
- },
- {
-  "starts_at": "2026-12-18T00:00:00+01:00",
-  "title": "BON SCOTT",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-18-bon-scott-logo",
-  "venue": "Logo"
- },
- {
-  "starts_at": "2026-12-18T00:00:00+01:00",
-  "title": "Bonez MC & RAF Camora",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-18-bonez-mc-raf-camora-barclays-arena",
-  "venue": "Barclays Arena"
- },
- {
-  "starts_at": "2026-12-18T00:00:00+01:00",
-  "title": "Dramatist & Wisent",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-18-dramatist-wisent-betty",
-  "venue": "BETTY"
- },
- {
-  "starts_at": "2026-12-18T00:00:00+01:00",
-  "title": "Fortuna Ehrenfeld - solo am Klavier - Stillste Nacht",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-18-fortuna-ehrenfeld-solo-am-klavier-stillste-nacht-laeiszhalle",
-  "venue": "Laeiszhalle"
- },
- {
-  "starts_at": "2026-12-18T00:00:00+01:00",
-  "title": "Gregory Porter & Orchestra \"The Spirit of Christmas\"",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-18-gregory-porter-orchestra-the-spirit-of-christmas-elbphilharmonie",
-  "venue": "Elbphilharmonie"
- },
- {
-  "starts_at": "2026-12-18T00:00:00+01:00",
-  "title": "Greta",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-18-greta-molotow",
-  "venue": "Molotow"
- },
- {
-  "starts_at": "2026-12-18T00:00:00+01:00",
-  "title": "Kuult",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-18-kuult-knust",
-  "venue": "Knust"
- },
- {
-  "starts_at": "2026-12-18T00:00:00+01:00",
-  "title": "Montreal",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-18-montreal-markthalle",
-  "venue": "Markthalle"
- },
- {
-  "starts_at": "2026-12-18T00:00:00+01:00",
-  "title": "Stockmann & Friends",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-18-stockmann-friends-ms-stubnitz",
-  "venue": "MS Stubnitz"
- },
- {
-  "starts_at": "2026-12-18T00:00:00+01:00",
-  "title": "Torfrock",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-18-torfrock-sporthalle-hamburg",
-  "venue": "Sporthalle Hamburg"
- },
- {
-  "starts_at": "2026-12-18T00:00:00+01:00",
-  "title": "Wolfgang Muthspiel Confluence",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-18-wolfgang-muthspiel-confluence-nica-jazz-club",
-  "venue": "Nica Jazz Club"
- },
- {
   "starts_at": "2026-12-19T00:00:00+01:00",
   "title": "Abramowicz",
   "url": "https://www.concert-news.de/konzertkalender/#2026-12-19-abramowicz-molotow",
@@ -472,6 +400,12 @@
   "title": "DIE TOTEN ÄRZTE",
   "url": "https://www.concert-news.de/konzertkalender/#2027-01-09-die-toten-rzte-logo",
   "venue": "Logo"
+ },
+ {
+  "starts_at": "2027-01-09T00:00:00+01:00",
+  "title": "Flick Knives",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-01-09-flick-knives-monkeys-music-club",
+  "venue": "Monkeys Music Club"
  },
  {
   "starts_at": "2027-01-09T00:00:00+01:00",
@@ -4144,6 +4078,12 @@
   "title": "Kellermensch",
   "url": "https://www.concert-news.de/konzertkalender/#2027-04-14-kellermensch-logo",
   "venue": "Logo"
+ },
+ {
+  "starts_at": "2027-04-14T00:00:00+02:00",
+  "title": "Shudder To Think",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-04-14-shudder-to-think-molotow",
+  "venue": "Molotow"
  },
  {
   "starts_at": "2027-04-14T00:00:00+02:00",
