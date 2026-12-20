@@ -1,131 +1,5 @@
 [
  {
-  "starts_at": "2026-12-19T00:00:00+01:00",
-  "title": "Abramowicz",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-19-abramowicz-molotow",
-  "venue": "Molotow"
- },
- {
-  "starts_at": "2026-12-19T00:00:00+01:00",
-  "title": "Alex Diehl - Diehlicious Christmas",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-19-alex-diehl-diehlicious-christmas-hebeb-hne",
-  "venue": "Hebebühne"
- },
- {
-  "starts_at": "2026-12-19T00:00:00+01:00",
-  "title": "BON SCOTT",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-19-bon-scott-logo",
-  "venue": "Logo"
- },
- {
-  "starts_at": "2026-12-19T00:00:00+01:00",
-  "title": "DEINE COUSINE",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-19-deine-cousine-sporthalle-hamburg",
-  "venue": "Sporthalle Hamburg"
- },
- {
-  "starts_at": "2026-12-19T00:00:00+01:00",
-  "title": "GREENLEAF",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-19-greenleaf-knust",
-  "venue": "Knust"
- },
- {
-  "starts_at": "2026-12-19T00:00:00+01:00",
-  "title": "hanniou - one night only",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-19-hanniou-one-night-only-nochtspeicher",
-  "venue": "Nochtspeicher"
- },
- {
-  "starts_at": "2026-12-19T00:00:00+01:00",
-  "title": "Jamin - Roadrunner Tour 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-19-jamin-roadrunner-tour-2026-bahnhof-pauli",
-  "venue": "Bahnhof Pauli"
- },
- {
-  "starts_at": "2026-12-19T00:00:00+01:00",
-  "title": "Jungesterne Show",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-19-jungesterne-show-uebel-gef-hrlich",
-  "venue": "Uebel & Gefährlich"
- },
- {
-  "starts_at": "2026-12-19T00:00:00+01:00",
-  "title": "Montreal",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-19-montreal-markthalle",
-  "venue": "Markthalle"
- },
- {
-  "starts_at": "2026-12-19T00:00:00+01:00",
-  "title": "Nicolas Julian",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-19-nicolas-julian-georg-elser-halle",
-  "venue": "Georg Elser Halle"
- },
- {
-  "starts_at": "2026-12-19T00:00:00+01:00",
-  "title": "Psy-Spirits 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-19-psy-spirits-2026-edelfettwerk",
-  "venue": "Edelfettwerk"
- },
- {
-  "starts_at": "2026-12-19T00:00:00+01:00",
-  "title": "Swiss & Die Andern",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-19-swiss-die-andern-inselpark-arena",
-  "venue": "Inselpark Arena"
- },
- {
-  "starts_at": "2026-12-19T00:00:00+01:00",
-  "title": "THE OCEAN",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-19-the-ocean-gruenspan",
-  "venue": "Gruenspan"
- },
- {
-  "starts_at": "2026-12-20T00:00:00+01:00",
-  "title": "Addi Münsters Old Merry Tale Jazzband",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-20-addi-m-nsters-old-merry-tale-jazzband-fabrik",
-  "venue": "Fabrik"
- },
- {
-  "starts_at": "2026-12-20T00:00:00+01:00",
-  "title": "Peter And The Test Tube Babys",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-20-peter-and-the-test-tube-babys-molotow",
-  "venue": "Molotow"
- },
- {
-  "starts_at": "2026-12-20T00:00:00+01:00",
-  "title": "Remode - The Music of Depeche Mode",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-20-remode-the-music-of-depeche-mode-grosse-freiheit-36",
-  "venue": "Grosse Freiheit 36"
- },
- {
-  "starts_at": "2026-12-20T00:00:00+01:00",
-  "title": "St. Pauli Gospel Choir",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-20-st-pauli-gospel-choir-markthalle",
-  "venue": "Markthalle"
- },
- {
-  "starts_at": "2026-12-20T00:00:00+01:00",
-  "title": "SYLVAN",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-20-sylvan-knust",
-  "venue": "Knust"
- },
- {
-  "starts_at": "2026-12-20T00:00:00+01:00",
-  "title": "Ulrich Tukur & Die Rhythmus Boys",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-20-ulrich-tukur-die-rhythmus-boys-st-pauli-theater",
-  "venue": "St. Pauli Theater"
- },
- {
-  "starts_at": "2026-12-20T00:00:00+01:00",
-  "title": "Veysel - Imigrante Tour 2026",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-20-veysel-imigrante-tour-2026-bahnhof-pauli",
-  "venue": "Bahnhof Pauli"
- },
- {
-  "starts_at": "2026-12-20T00:00:00+01:00",
-  "title": "VNV NATION",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-20-vnv-nation-logo",
-  "venue": "Logo"
- },
- {
   "starts_at": "2026-12-21T00:00:00+01:00",
   "title": "Debby Smith",
   "url": "https://www.concert-news.de/konzertkalender/#2026-12-21-debby-smith-nica-jazz-club",
@@ -3673,6 +3547,12 @@
  },
  {
   "starts_at": "2027-04-02T00:00:00+02:00",
+  "title": "Harvey Brittain",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-04-02-harvey-brittain-uebel-gef-hrlich",
+  "venue": "Uebel & Gefährlich"
+ },
+ {
+  "starts_at": "2027-04-02T00:00:00+02:00",
   "title": "Leony - When The Lights Go Out Tour 2027",
   "url": "https://www.concert-news.de/konzertkalender/#2027-04-02-leony-when-the-lights-go-out-tour-2027-grosse-freiheit-36",
   "venue": "Grosse Freiheit 36"
@@ -5610,6 +5490,12 @@
   "venue": "Barclays Arena"
  },
  {
+  "starts_at": "2027-08-12T00:00:00+02:00",
+  "title": "Marc Rebillet",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-08-12-marc-rebillet-stadtpark",
+  "venue": "Stadtpark"
+ },
+ {
   "starts_at": "2027-08-13T00:00:00+02:00",
   "title": "Jan Delay & Disko No.1",
   "url": "https://www.concert-news.de/konzertkalender/#2027-08-13-jan-delay-disko-no-1-ms-uferpark",
@@ -6366,6 +6252,12 @@
   "venue": "Kaiserkeller"
  },
  {
+  "starts_at": "2027-11-21T00:00:00+01:00",
+  "title": "The High Kings",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-11-21-the-high-kings-fabrik",
+  "venue": "Fabrik"
+ },
+ {
   "starts_at": "2027-11-23T00:00:00+01:00",
   "title": "The Rolling Stones Story",
   "url": "https://www.concert-news.de/konzertkalender/#2027-11-23-the-rolling-stones-story-grosse-freiheit-36",
@@ -6393,6 +6285,12 @@
   "starts_at": "2027-11-27T00:00:00+01:00",
   "title": "Vogelfrey",
   "url": "https://www.concert-news.de/konzertkalender/#2027-11-27-vogelfrey-bahnhof-pauli",
+  "venue": "Bahnhof Pauli"
+ },
+ {
+  "starts_at": "2027-11-28T00:00:00+01:00",
+  "title": "Knappe",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-11-28-knappe-bahnhof-pauli",
   "venue": "Bahnhof Pauli"
  },
  {
