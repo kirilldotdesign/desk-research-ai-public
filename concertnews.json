@@ -1,23 +1,5 @@
 [
  {
-  "starts_at": "2026-12-21T00:00:00+01:00",
-  "title": "Debby Smith",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-21-debby-smith-nica-jazz-club",
-  "venue": "Nica Jazz Club"
- },
- {
-  "starts_at": "2026-12-21T00:00:00+01:00",
-  "title": "Ulrich Tukur & Die Rhythmus Boys",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-21-ulrich-tukur-die-rhythmus-boys-st-pauli-theater",
-  "venue": "St. Pauli Theater"
- },
- {
-  "starts_at": "2026-12-21T00:00:00+01:00",
-  "title": "VNV NATION",
-  "url": "https://www.concert-news.de/konzertkalender/#2026-12-21-vnv-nation-logo",
-  "venue": "Logo"
- },
- {
   "starts_at": "2026-12-22T00:00:00+01:00",
   "title": "Philipp Poisel",
   "url": "https://www.concert-news.de/konzertkalender/#2026-12-22-philipp-poisel-elbphilharmonie",
@@ -6132,6 +6114,12 @@
   "venue": "Markthalle"
  },
  {
+  "starts_at": "2027-10-31T00:00:00+02:00",
+  "title": "Mike",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-10-31-mike-uebel-gef-hrlich",
+  "venue": "Uebel & Gefährlich"
+ },
+ {
   "starts_at": "2027-11-01T00:00:00+01:00",
   "title": "Wolfgang Haffner",
   "url": "https://www.concert-news.de/konzertkalender/#2027-11-01-wolfgang-haffner-elbphilharmonie",
@@ -6376,6 +6364,12 @@
   "title": "ENKAY",
   "url": "https://www.concert-news.de/konzertkalender/#2027-12-17-enkay-fabrik",
   "venue": "Fabrik"
+ },
+ {
+  "starts_at": "2027-12-17T00:00:00+01:00",
+  "title": "Torfrock",
+  "url": "https://www.concert-news.de/konzertkalender/#2027-12-17-torfrock-sporthalle-hamburg",
+  "venue": "Sporthalle Hamburg"
  },
  {
   "starts_at": "2027-12-18T00:00:00+01:00",
